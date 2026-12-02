@@ -16,16 +16,16 @@
   function overlay(message) {
     if (!box) {
       box = document.createElement('div');
-      box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f5f6fa;display:flex;align-items:center;justify-content:center;font-family:Onest,system-ui,sans-serif;color:#1f2233';
+      box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b0d12;display:flex;align-items:center;justify-content:center;font-family:Onest,system-ui,sans-serif;color:#e8eaf2';
       box.innerHTML =
-        '<form id="tablo-login" style="background:#fff;border:1px solid #e4e6ef;border-radius:14px;padding:28px 28px 24px;width:320px;max-width:90vw;box-sizing:border-box">' +
+        '<form id="tablo-login" style="background:#14171f;border:1px solid #262b38;border-radius:14px;padding:28px 28px 24px;width:320px;max-width:90vw;box-sizing:border-box">' +
         '<div style="font-size:20px;font-weight:700">Lumpurini</div>' +
-        '<div style="font-size:14px;color:#6b7086;margin:2px 0 18px">Табло продажів</div>' +
+        '<div style="font-size:14px;color:#9aa1b5;margin:2px 0 18px">Табло продажів</div>' +
         '<input type="text" name="username" autocomplete="username" value="tablo" style="display:none">' +
-        '<label for="tablo-pw" style="font-size:13px;color:#4a4e60">Пароль</label>' +
-        '<input id="tablo-pw" type="password" name="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:10px 12px;border:1px solid #cfd3e1;border-radius:8px;font-size:15px">' +
-        '<div id="tablo-msg" style="min-height:18px;font-size:13px;color:#b3261e;margin-bottom:10px"></div>' +
-        '<button id="tablo-go" type="submit" style="width:100%;padding:10px 12px;border:0;border-radius:8px;background:#3f46c8;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Увійти</button>' +
+        '<label for="tablo-pw" style="font-size:13px;color:#9aa1b5">Пароль</label>' +
+        '<input id="tablo-pw" type="password" name="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:10px 12px;border:1px solid #262b38;border-radius:8px;font-size:15px;background:#0b0d12;color:#e8eaf2">' +
+        '<div id="tablo-msg" style="min-height:18px;font-size:13px;color:#f87171;margin-bottom:10px"></div>' +
+        '<button id="tablo-go" type="submit" style="width:100%;padding:10px 12px;border:0;border-radius:8px;background:#3b82f6;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Увійти</button>' +
         '</form>';
       (document.body || document.documentElement).appendChild(box);
       box.querySelector('#tablo-login').addEventListener('submit', function (ev) {
@@ -63,6 +63,7 @@
         window.LUMPURINI_SOURCE = 'db';
         window.LUMPURINI_DATA = r.body;
         hide();
+        try { window.dispatchEvent(new Event('tablo-data')); } catch (e) {}
       } else if (r.body && r.body.code === '28P01') {
         save(null);
         overlay(password ? 'Невірний пароль.' : '');
