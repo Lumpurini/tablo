@@ -258,6 +258,7 @@ function srcTable(r,q,qLabel,full){var t=S.view==='ch'?tree(r,q):types(r,q),sum=
   t.forEach(function(x){if(S.view==='ty'&&!x.net&&!x.prev)return;h+=tr(x,'ch',false,S.view==='ch');x.kids.forEach(function(k){if(k.net||k.prev||k.spend)h+=tr(k,'',true,false)})});
   h+='<tr class="sum"><td>Разом</td><td>'+money(sum)+'</td><td></td>'+(S.view==='ch'?'<td>'+num(orders(r))+'</td>':'')+(full&&S.view==='ch'?'<td>'+money(agg(r).gp)+'</td>':'')+'<td>'+(sumS?money(sumS):'—')+'</td><td></td><td class="mut">'+money(sumP)+'</td><td>'+delta(sum,sumP)+'</td>'+(S.view==='ch'?'<td></td>':'')+'</tr></table></div>';
   return h}
+function missing(t){var have={};t.forEach(function(x){have[x.name]=1});var m=CH_ORDER.filter(function(c){return !have[c]});return m.length?'<div class="note">У таблиці лише канали і джерела, де були продажі або витрати. Без продажів за цей період: '+m.join(', ')+'. Щойно з\'явиться перший продаж, канал чи джерело з\'явиться в таблиці сам.</div>':'<div class="note">Нове джерело з\'явиться в таблиці само, щойно по ньому буде перший продаж.</div>'}
 function monthChips(){var c=closed();return '<div class="navg" style="margin-bottom:16px"><span class="navl">Місяць</span>'+c.map(function(m){return '<button class="chip'+(S.m===m?' on':'')+'" data-set="m='+m+'">'+cap(mName(m))+(partialFirst(m)?'*':'')+' '+m.slice(0,4)+'</button>'}).join('')+'</div>'}
 function prevOf(m){var a=months(),i=a.indexOf(m);return i>0?a[i-1]:null}
 
@@ -276,8 +277,8 @@ function pageHome(){var M=D.meta,r=M.current,q=M.previous,pm=M.previousMonth,cm=
     pv.push(agg({from:pmm+'-'+fd,to:pmm+'-'+pe}).net);cv.push(d.started?agg({from:cm+'-'+fd,to:cm+'-'+('0'+d.toDay).slice(-2)}).net:0)});
   var decC=card('Декади','Повна декада '+mName(pmm,MG)+' — орієнтир, який треба випередити',bars({cats:cats,stacked:false,series:[{name:cap(mName(pmm))+', повна декада',color:'var(--c-prev)',values:pv,dash:true},{name:cap(mName(cm)),color:'var(--c-sales)',values:cv}]}),
     'Різницю між декадами до 10–15 % не читаємо як сигнал: у них різна кількість сильних і слабких днів тижня.');
-  var src='<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start"><div><h3>Канали і джерела</h3><div class="desc">'+cap(mName(cm))+', '+dayR(r)+'. Коефіцієнт — скільки продажів приніс один '+unit()+' реклами</div></div>'+viewSwitch()+'</div>'+srcTable(r,q,'Ті самі дні '+mName(pmm,MG),false)+
-    '<div class="note">Кнопка «Картка →» у рядку каналу відкриває картку каналу з графіками по місяцях. Поділ Allegro «з рекламою / без реклами» — за даними кабінету Allegro Ads'+adFresh(r)+'.</div></div>';
+  var src='<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start"><div><h3>Канали і джерела</h3><div class="desc">'+cap(mName(cm))+', '+dayR(r)+'. Коефіцієнт — скільки продажів приніс один '+unit()+' реклами</div></div>'+viewSwitch()+'</div>'+srcTable(r,q,'Ті самі дні '+mName(pmm,MG),false)+missing(tree(r,q))+
+    '<div class="note">Кнопка «Картка →» у рядку каналу відкриває картку каналу з графіками по місяцях. Поділ Allegro «з рекламою / без реклами» — за даними кабінету Allegro Ads'+adFresh(r)+'. Як читати рекламу — на вкладці «Реклама».</div></div>';
   var chs=channels(),cb=card('Канали: '+mName(cm)+' проти тих самих днів '+mName(pmm,MG),'Продажі без ПДВ по каналах продажу',bars({cats:chs,stacked:false,series:[{name:cap(mName(pmm))+', ті самі дні',color:'var(--c-prev)',values:chs.map(function(c){return agg(q,isCh(c)).net}),dash:true},{name:cap(mName(cm)),color:'var(--c-sales)',values:chs.map(function(c){return agg(r,isCh(c)).net})}]}));
   var cr=card('Частки каналів','Продажі '+mName(cm,MG)+' по каналах',chanRing(r));
   return kp+'<div class="row">'+line+decC+'</div><div class="row">'+cb+cr+'</div>'+src}
@@ -308,7 +309,7 @@ function pageMonths(){var m=S.m,r=mRange(m),pm=prevOf(m),q=pm?mRange(pm):null,a=
   return monthChips()+'<div class="sub" style="margin:-6px 0 14px">'+cap(mName(m))+' '+m.slice(0,4)+' цілком '+lab+'</div>'+kp+'<div class="row">'+ch1+ch2+'</div>'+card('Усі місяці поруч','Клік по рядку перемикає місяць',t)}
 
 function pageMSources(){var m=S.m,pm=prevOf(m);
-  return monthChips()+'<div class="row">'+card('Частки каналів','Продажі за '+mName(m)+' по каналах продажу',chanRing(mRange(m)))+card('Джерела інтернет-магазину','Звідки прийшли покупці інтернет-магазину за '+mName(m),shopRing(mRange(m)))+'</div><div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start"><div><h3>Канали і джерела: '+mName(m)+' '+m.slice(0,4)+' цілком</h3><div class="desc">Канал — де оформлено покупку. Джерело — звідки покупець прийшов на канал. Кнопка «Картка →» відкриває картку каналу</div></div>'+viewSwitch()+'</div>'+srcTable(mRange(m),pm?mRange(pm):null,pm?cap(mName(pm)):'—',true)+
+  return monthChips()+'<div class="row">'+card('Частки каналів','Продажі за '+mName(m)+' по каналах продажу',chanRing(mRange(m)))+card('Джерела інтернет-магазину','Звідки прийшли покупці інтернет-магазину за '+mName(m),shopRing(mRange(m)))+'</div><div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start"><div><h3>Канали і джерела: '+mName(m)+' '+m.slice(0,4)+' цілком</h3><div class="desc">Канал — де оформлено покупку. Джерело — звідки покупець прийшов на канал. Кнопка «Картка →» відкриває картку каналу</div></div>'+viewSwitch()+'</div>'+srcTable(mRange(m),pm?mRange(pm):null,pm?cap(mName(pm)):'—',true)+missing(tree(mRange(m),pm?mRange(pm):null))+
    '<div class="note">Валовий прибуток у рядку з рекламою показано вже після витрат на рекламу. Для Allegro прибуток ділиться між «з рекламою» і «без реклами» пропорційно продажам.</div></div>'}
 
 function pageMGoods(){var m=S.m,pm=prevOf(m),p=products(mRange(m)),pp={};if(pm)products(mRange(pm)).forEach(function(x){pp[x.sku]=x});
@@ -338,7 +339,11 @@ function pageAds(){var m=S.m,lines=adLines(),ms=monthSeries(function(rr){return 
     if(cells.some(function(c){return c.indexOf('—</span>')<0||c.indexOf('→')>=0}))w+='<tr><td>'+esc(l.name)+'</td>'+cells.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'});
   w+='</table></div>';
   var pend=(D.ads&&D.ads.pending&&D.ads.pending.length)?'<div class="warn">Ще не підключено: '+esc(D.ads.pending.join(', '))+'.</div>':'';
-  return monthChips()+pend+'<div class="row">'+ch+t1+'</div>'+card('Останні 4 тижні','Витрати → продажі з реклами · коефіцієнт. Останній тиждень неповний за змістом: продажі від реклами доганяють один-два тижні',w)}
+  var how='<div class="card" style="margin-bottom:16px"><h3>Як читати рекламу</h3><ul style="margin:10px 0 0;padding-left:20px;color:#cfd3e0;line-height:1.7">'+
+    '<li><b>Meta:</b> витрати оновлюються щоночі.</li>'+
+    '<li><b>Allegro:</b> витрати й продажі з реклами приходять раз на тиждень, у понеділок, за минулий тиждень. Поточний тиждень Allegro до понеділка показаний як «без реклами».</li>'+
+    '<li><b>Не оцінюйте рекламу за останні дні.</b> Покупки після кліку доганяють один-два тижні. Надійні цифри: закритий місяць або тижні, що закінчилися щонайменше два тижні тому.</li></ul></div>';
+  return how+monthChips()+pend+'<div class="row">'+ch+t1+'</div>'+card('Останні 4 тижні','Витрати → продажі з реклами · коефіцієнт. Останній тиждень неповний за змістом: продажі від реклами доганяють один-два тижні',w)}
 
 function cardSource(c){var ms=monthSeries(function(rr){return chan(c,rr)}),x=ms.vals,col=CH_COLOR[c]||'#94a3b8';
   var free=[{name:'Без реклами',color:'var(--c-free)'},{name:'З рекламою',color:'var(--c-paid)'}];
@@ -380,9 +385,12 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
   var body;if(S.card){var ck=S.card.charAt(0),cid=S.card.slice(2);body=ck==='s'?cardSource(cid):ck==='q'?cardProductNow(cid):cardProduct(cid)}
   else body={home:pageHome,goods:pageGoods,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds}[S.tab]();
   var upd=M.updatedAt?M.updatedAt.slice(8,10)+'.'+M.updatedAt.slice(5,7)+' о '+M.updatedAt.slice(11):'—';
+  var stale=false;try{var nowW=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),u=M.updatedAt?new Date(M.updatedAt.replace('T',' ')+':00'):null;stale=!u||(nowW-u)/36e5>30}catch(e){}
+  var head=stale?'<div class="warn" style="margin:10px 0 0">Дані не оновлювалися з '+upd+'. Цифри можуть бути неповні. Повідомте, будь ласка, Ігоря.</div>':
+    '<div class="sub">Продажі показано по вчорашній день включно. Табло оновлюється щоночі, сьогоднішніх замовлень тут ще немає.</div><div class="sub" style="font-size:12px;color:var(--dim)">Останнє оновлення: '+upd+' (час Польщі)</div>';
   var sec=secOf();
   function tabs(g){return TABS.filter(function(t){return t[2]===sec&&t[3]===g}).map(function(t){return '<button class="tab '+(g?'mon':'now')+(!S.card&&S.tab===t[0]?' on':'')+'" data-go="tab='+t[0]+'">'+t[1]+'</button>'}).join('')}
-  document.getElementById('app').innerHTML='<div class="top"><div><h1>Lumpurini · Табло продажів</h1><div class="sub">Канали продажу, джерела покупців і товари. Дані з бази, оновлено '+upd+' (час Польщі). Поточний місяць рахуємо по '+M.current.to.slice(8)+'.'+M.current.to.slice(5,7)+' включно</div></div>'+
+  document.getElementById('app').innerHTML='<div class="top"><div><h1>Lumpurini · Табло продажів</h1>'+head+'</div>'+
     '<div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div></div>'+
     '<div class="secs"><button data-go="tab=home" class="'+(sec==='eco'?'on':'')+'">Економіка</button><button data-go="tab=goods" class="'+(sec==='unit'?'on':'')+'">Юніт-економіка</button></div>'+
     '<div class="nav"><div class="navg">'+tabs(0)+'<span class="sep"></span>'+tabs(1)+'</div></div>'+body}
