@@ -181,18 +181,26 @@ function stockRow(sku){if(!D.stock||!D.stock.items)return null;return D.stock.it
 function stockOf(sku){var x=stockRow(sku);return x&&x.qty!=null?+x.qty:null}
 function zl(x){return (x==null||isNaN(x))?'—':nf(Math.round(x))+' zł'}
 function addDays(d,n){var t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
+/* Реклама по товарах (вітрина offer_ads_days): витрати й продажі з реклами по товару за період */
+function itemsCover(){var a=D.adsItems||[];if(!a.length)return null;var mn=a[0].d,mx=a[0].d;a.forEach(function(x){if(x.d<mn)mn=x.d;if(x.d>mx)mx=x.d});return {from:mn,to:mx}}
+function adItem(sku,r,ch){var o={spend:0,sales:0,units:0};(D.adsItems||[]).forEach(function(x){if(x.sku!==sku||!inR(x.d,r)||(ch&&x.channel!==ch))return;o.spend+=v(x.spend);o.sales+=v(x.sales);o.units+=+x.units||0});return o}
+function coverNote(r){var c=itemsCover();if(!c)return 'Реклама Allegro по товарах ще не завантажена, тому продажі Allegro не поділено на «з рекламою / без реклами».';if(r.to<c.from||r.from>c.to)return 'За цей період реклама Allegro по товарах не завантажена (є з '+dm(c.from)+' по '+dm(c.to)+'), тому Allegro не поділено на «з рекламою / без реклами».';
+  if(r.from<c.from||r.to>c.to)return 'Реклама Allegro по товарах є з '+dm(c.from)+' по '+dm(c.to)+'. За решту днів періоду продажі Allegro стоять як «без реклами».';return 'Продажі з реклами Allegro зараховано товару, на оголошення якого клікнули.'}
 /* Зріз товару по каналах і джерелах за період */
-function prodSlice(sku,r){var chs=channels(),chIt=[],srcIt=[],h='<div class="tw"><table><tr><th>Канал / джерело</th><th>Штук</th><th>Продажі без ПДВ</th><th>Частка</th><th>Середня ціна з ПДВ</th></tr>',tot=agg(r,function(x){return x.sku===sku});
-  function tr(name,a,cls,inn,col){return '<tr class="'+cls+'"><td class="'+(inn?'in':'')+'">'+(col?'<span class="dot" style="background:'+col+'"></span>':'')+esc(name)+'</td><td>'+num(a.units)+'</td><td>'+money(a.net)+'</td><td class="mut">'+pct(tot.net?a.net/tot.net:null)+'</td><td>'+(a.units?money(a.gross/a.units):'—')+'</td></tr>'}
-  chs.forEach(function(c){var a=agg(r,function(x){return x.sku===sku&&x.channel===c});if(!a.units&&!a.net)return;chIt.push({name:c,value:a.net,color:CH_COLOR[c]});h+=tr(c,a,'ch',false,CH_COLOR[c]);
-    if(MP.indexOf(c)>=0){srcIt.push({name:c,value:a.net});return}
+function prodSlice(sku,r){var chs=channels(),chIt=[],srcIt=[],h='<div class="tw"><table><tr><th>Канал / джерело</th><th>Штук</th><th>Продажі без ПДВ</th><th>Частка</th><th>Середня ціна з ПДВ</th><th>Реклама</th><th>Коефіцієнт</th></tr>',tot=agg(r,function(x){return x.sku===sku}),cov=itemsCover(),hasCov=cov&&!(r.to<cov.from||r.from>cov.to);
+  function tr(name,a,cls,inn,col,ad){return '<tr class="'+cls+'"><td class="'+(inn?'in':'')+'">'+(col?'<span class="dot" style="background:'+col+'"></span>':'')+esc(name)+'</td><td>'+num(a.units)+'</td><td>'+money(a.net)+'</td><td class="mut">'+pct(tot.net?a.net/tot.net:null)+'</td><td>'+(a.units&&a.gross?money(a.gross/a.units):'<span class="mut">—</span>')+'</td><td>'+(ad&&ad.spend>0?money(ad.spend):'<span class="mut">—</span>')+'</td><td>'+(ad&&ad.spend>0?coef(ad.sales,ad.spend):'—')+'</td></tr>'}
+  chs.forEach(function(c){var a=agg(r,function(x){return x.sku===sku&&x.channel===c});if(!a.units&&!a.net)return;chIt.push({name:c,value:a.net,color:CH_COLOR[c]});
+    if(MP.indexOf(c)>=0){var ad=hasCov?adItem(sku,r,c):null;h+=tr(c,a,'ch',false,CH_COLOR[c],ad);
+      if(ad){var pn=Math.min(ad.sales,Math.max(a.net,0)),pu=Math.min(ad.units,a.units);h+=tr('Реклама '+c,{units:pu,net:pn,gross:0},'',true,null,ad)+tr('Без реклами',{units:a.units-pu,net:a.net-pn,gross:0},'',true);srcIt.push({name:c+': реклама',value:pn});srcIt.push({name:c+': без реклами',value:a.net-pn})}
+      else srcIt.push({name:c,value:a.net});return}
+    h+=tr(c,a,'ch',false,CH_COLOR[c]);
     var m={};D.daily.forEach(function(x){if(x.sku===sku&&x.channel===c&&inR(x.d,r))m[srcLabel(x)]=1});
     Object.keys(m).sort().forEach(function(k){var b=agg(r,function(x){return x.sku===sku&&x.channel===c&&srcLabel(x)===k});srcIt.push({name:k,value:b.net});h+=tr(k,b,'',true)})});
-  if(!chIt.length)h+='<tr><td colspan="5" class="mut">За цей період продажів не було</td></tr>';
+  if(!chIt.length)h+='<tr><td colspan="7" class="mut">За цей період продажів не було</td></tr>';
   h+='</table></div>';
   srcIt.sort(function(a,b){return b.value-a.value});
   return '<div class="row">'+card('Канали продажу','Де купували цей товар',ring(chIt,short(tot.net)+' '+unit(),num(tot.units)+' шт'))+card('Джерела','Звідки прийшли покупці',ring(srcIt,short(tot.net)+' '+unit(),'продажі без ПДВ'))+'</div>'+
-    card('Канали і джерела у цифрах','',h,'Продажі цього товару на Allegro не діляться на «з рекламою / без реклами»: у базі реклама Allegro лежить по днях, а не по товарах.')}
+    card('Канали і джерела у цифрах','Коефіцієнт — скільки продажів приніс один '+unit()+' реклами цього товару',h,coverNote(r))}
 function products(r){var m={};D.daily.forEach(function(x){if(!inR(x.d,r)||!x.sku)return;var o=m[x.sku]||(m[x.sku]={sku:x.sku,units:0,net:0,gross:0,gp:0});o.units+=+x.units||0;o.net+=v(x.net);o.gross+=v(x.gross);if(x.cost)o.gp+=v(x.net)-v(x.cost)});
   return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.net-a.net})}
 
@@ -317,10 +325,10 @@ function pageMSources(){var m=S.m,pm=prevOf(m);
    '<div class="note">Валовий прибуток у рядку з рекламою показано вже після витрат на рекламу. Для Allegro прибуток ділиться між «з рекламою» і «без реклами» пропорційно продажам.</div></div>'}
 
 function pageMGoods(){var m=S.m,pm=prevOf(m),p=products(mRange(m)),pp={};if(pm)products(mRange(pm)).forEach(function(x){pp[x.sku]=x});
-  var h='<div class="tw"><table><tr><th>Товар</th><th>Штук</th><th>'+(pm?cap(mName(pm))+', шт':'')+'</th><th>Продажі без ПДВ</th><th>Валовий прибуток</th><th>Маржа</th><th>Середня ціна з ПДВ</th><th></th></tr>';
+  var h='<div class="tw"><table><tr><th>Товар</th><th>Штук</th><th>'+(pm?cap(mName(pm))+', шт':'')+'</th><th>Продажі без ПДВ</th><th>Валовий прибуток</th><th>Маржа</th><th>Середня ціна з ПДВ</th><th>Реклама Allegro</th><th>Коефіцієнт</th><th></th></tr>';
   h='<input class="find" type="search" placeholder="Знайти товар за назвою або кодом" data-find>'+h;
-  p.forEach(function(x){var o=pp[x.sku];h+='<tr class="go" data-go="card=p:'+esc(x.sku)+'"><td>'+pcell(x.sku)+'</td><td>'+num(x.units)+'</td><td class="mut">'+(pm?num(o?o.units:0):'')+'</td><td>'+money(x.net)+'</td><td>'+money(x.gp)+'</td><td>'+pct(x.net?x.gp/x.net:null)+'</td><td>'+(x.units?money(x.gross/x.units):'—')+'</td><td><span class="open">Картка →</span></td></tr>'});
-  h+='</table></div>';
+  p.forEach(function(x){var o=pp[x.sku],ai=adItem(x.sku,mRange(m),'Allegro');h+='<tr class="go" data-go="card=p:'+esc(x.sku)+'"><td>'+pcell(x.sku)+'</td><td>'+num(x.units)+'</td><td class="mut">'+(pm?num(o?o.units:0):'')+'</td><td>'+money(x.net)+'</td><td>'+money(x.gp)+'</td><td>'+pct(x.net?x.gp/x.net:null)+'</td><td>'+(x.units?money(x.gross/x.units):'—')+'</td><td>'+(ai.spend>0?money(ai.spend):'<span class="mut">—</span>')+'</td><td>'+(ai.spend>0?coef(ai.sales,ai.spend):'—')+'</td><td><span class="open">Картка →</span></td></tr>'});
+  h+='</table></div><div class="note">'+coverNote(mRange(m))+'</div>';
   return monthChips()+card('Товари: '+mName(m)+' '+m.slice(0,4)+' цілком','Кнопка «Картка →» відкриває порівняння місяців: штуки, продажі, прибуток, канали і джерела',h)}
 
 function adLines(){var s={};D.adsDaily.forEach(function(x){s[x.channel+'|'+(x.source||'')+'|'+(x.country||'')]=1});return Object.keys(s).sort().map(function(k){var p=k.split('|');return {channel:p[0],source:p[1],country:p[2],name:(MP.indexOf(p[0])>=0?p[0]:p[1])+(p[2]?' · '+p[2]:''),
