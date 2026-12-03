@@ -20,7 +20,7 @@
       box.innerHTML =
         '<form id="tablo-login" style="background:#14171f;border:1px solid #262b38;border-radius:14px;padding:28px 28px 24px;width:320px;max-width:90vw;box-sizing:border-box">' +
         '<div style="font-size:20px;font-weight:700">Lumpurini</div>' +
-        '<div style="font-size:14px;color:#9aa1b5;margin:2px 0 18px">Табло продажів</div>' +
+        '<div style="font-size:14px;color:#9aa1b5;margin:2px 0 18px">Табло показників</div>' +
         '<input type="text" name="username" autocomplete="username" value="tablo" style="display:none">' +
         '<label for="tablo-pw" style="font-size:13px;color:#9aa1b5">Пароль</label>' +
         '<input id="tablo-pw" type="password" name="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:10px 12px;border:1px solid #262b38;border-radius:8px;font-size:15px;background:#0b0d12;color:#e8eaf2">' +
