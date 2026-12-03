@@ -155,7 +155,7 @@ function tree(r,q){var out=[];channels().forEach(function(c){var a=chan(c,r),b=q
   out.push({name:c,net:a.net,prev:b?b.net:null,gp:a.gp,after:a.after,orders:a.orders,spend:a.spend,sales:a.netPaid,kids:kids});
 });return out}
 /* Зріз за типом продажів */
-function dirOf(x){if(MP.indexOf(x.channel)>=0)return 'demand';if(x.type==='family')return 'family';if(x.source==='Блогери')return 'blog';if(x.type==='brand')return 'content';if(x.type==='demand')return 'demand';return 'none'}
+function dirOf(x){if(MP.indexOf(x.channel)>=0)return 'demand';if(x.dir==='Lumpurini Family'||x.type==='family')return 'family';if(x.dir==='Блогери'||x.source==='Блогери')return 'blog';if(x.type==='brand')return 'content';if(x.type==='demand')return 'demand';return 'none'}
 function types(r,q){
   function part(rr){var o={demand:{paid:0,free:0,spend:0},content:{paid:0,free:0,spend:0},blog:0,family:0,none:0};
     D.daily.forEach(function(x){if(!inR(x.d,rr))return;var n=v(x.net),d=dirOf(x);if(d==='blog'||d==='family'||d==='none'){o[d]+=n;return}
@@ -177,7 +177,9 @@ function types(r,q){
 function pinfo(sku){if(!sku)return {big:'Без коду товару',small:'знижки та інші рядки замовлень без товару'};var c=(D.catalog||[]).filter(function(x){return x.sku===sku})[0]||{};return {big:c.own||c.name||sku,small:c.own?(c.title&&c.title!==c.own?c.title:(c.name||'')):''}}
 function pname(sku){return pinfo(sku).big}
 function pcell(sku){var p=pinfo(sku);return '<div class="pn"><b class="lnk">'+esc(p.big)+'</b><div>'+esc([p.small,sku].filter(Boolean).join(' · '))+'</div></div>'}
-function stockOf(sku){if(!D.stock||!D.stock.items)return null;var x=D.stock.items.filter(function(i){return i.sku===sku})[0];return x?+x.qty:null}
+function stockRow(sku){if(!D.stock||!D.stock.items)return null;return D.stock.items.filter(function(i){return i.sku===sku})[0]||null}
+function stockOf(sku){var x=stockRow(sku);return x&&x.qty!=null?+x.qty:null}
+function zl(x){return (x==null||isNaN(x))?'—':nf(Math.round(x))+' zł'}
 function addDays(d,n){var t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
 /* Зріз товару по каналах і джерелах за період */
 function prodSlice(sku,r){var chs=channels(),chIt=[],srcIt=[],h='<div class="tw"><table><tr><th>Канал / джерело</th><th>Штук</th><th>Продажі без ПДВ</th><th>Частка</th><th>Середня ціна з ПДВ</th></tr>',tot=agg(r,function(x){return x.sku===sku});
@@ -262,7 +264,9 @@ function missing(t){var have={};t.forEach(function(x){have[x.name]=1});var m=CH_
 function monthChips(){var c=closed();return '<div class="navg" style="margin-bottom:16px"><span class="navl">Місяць</span>'+c.map(function(m){return '<button class="chip'+(S.m===m?' on':'')+'" data-set="m='+m+'">'+cap(mName(m))+(partialFirst(m)?'*':'')+' '+m.slice(0,4)+'</button>'}).join('')+'</div>'}
 function prevOf(m){var a=months(),i=a.indexOf(m);return i>0?a[i-1]:null}
 
-function adFresh(r){var mx='';D.adsDaily.forEach(function(x){if(x.channel==='Allegro'&&x.d>mx)mx=x.d});return mx&&mx<r.to?'; файл реклами є по '+mx.slice(8)+'.'+mx.slice(5,7)+', пізніші продажі поки всі стоять як «без реклами»':''}
+function fresh(code){return ((D.meta.freshness||[]).filter(function(f){return f.code===code})[0]||{}).dataUntil||''}
+function dm(d){return d?d.slice(8,10)+'.'+d.slice(5,7):'—'}
+function adFresh(r){var mx=fresh('allegro_ads');if(!mx)D.adsDaily.forEach(function(x){if(x.channel==='Allegro'&&x.d>mx)mx=x.d});return mx&&mx<r.to?'; файл реклами є по '+mx.slice(8)+'.'+mx.slice(5,7)+', пізніші продажі поки всі стоять як «без реклами»':''}
 function pageHome(){var M=D.meta,r=M.current,q=M.previous,pm=M.previousMonth,cm=ym(r.from),pmm=ym(pm.from);
   var a=total(r),b=total(q),f=total(pm),dTo=+r.to.slice(8);
   var kp='<div class="grid">'+
@@ -284,11 +288,11 @@ function pageHome(){var M=D.meta,r=M.current,q=M.previous,pm=M.previousMonth,cm=
   return kp+'<div class="row">'+line+decC+'</div><div class="row">'+cb+cr+'</div>'+src}
 
 function pageGoods(){var r=D.meta.current,p=products(r),cm=ym(r.from);
-  var h='<input class="find" type="search" placeholder="Знайти товар за назвою або кодом" data-find>'+'<div class="tw"><table><tr><th>Товар</th><th>Штук</th><th>Продажі без ПДВ</th><th>Середня ціна з ПДВ</th><th>Залишок на складі</th><th></th></tr>';
-  p.forEach(function(x){var st=stockOf(x.sku);h+='<tr class="go" data-go="card=q:'+esc(x.sku)+'"><td>'+pcell(x.sku)+'</td><td>'+num(x.units)+'</td><td>'+money(x.net)+'</td><td>'+(x.units?money(x.gross/x.units):'—')+'</td><td>'+(st==null?'<span class="mut">—</span>':num(st)+' шт')+'</td><td><span class="open">Картка →</span></td></tr>'});
-  if(!p.length)h+='<tr><td colspan="6" class="mut">Продажів ще немає</td></tr>';
+  var h='<input class="find" type="search" placeholder="Знайти товар за назвою або кодом" data-find>'+'<div class="tw"><table><tr><th>Товар</th><th>Штук</th><th>Продажі без ПДВ</th><th>Середня ціна з ПДВ</th><th>Залишок на складі</th><th>Гроші в залишку</th><th></th></tr>';
+  p.forEach(function(x){var st=stockOf(x.sku),sr=stockRow(x.sku);h+='<tr class="go" data-go="card=q:'+esc(x.sku)+'"><td>'+pcell(x.sku)+'</td><td>'+num(x.units)+'</td><td>'+money(x.net)+'</td><td>'+(x.units?money(x.gross/x.units):'—')+'</td><td>'+(st==null?'<span class="mut">—</span>':num(st)+' шт')+'</td><td class="mut">'+(sr&&sr.value!=null?zl(sr.value):'—')+'</td><td><span class="open">Картка →</span></td></tr>'});
+  if(!p.length)h+='<tr><td colspan="7" class="mut">Продажів ще немає</td></tr>';
   h+='</table></div>';
-  return card('Що продається зараз: '+mName(cm),dayR(r)+', без порівнянь: за неповний місяць вони нічого не кажуть',h,'Кнопка «Картка →» показує, через які канали і джерела товар продається цього місяця, і залишок на складі.')}
+  return card('Що продається зараз: '+mName(cm),dayR(r)+', без порівнянь: за неповний місяць вони нічого не кажуть',h+'<div class="note">Гроші в залишку — залишок на складі за собівартістю. Разом по всіх товарах: '+zl((D.stock&&D.stock.items||[]).reduce(function(a,i){return a+(+i.value||0)},0))+'.</div>','Кнопка «Картка →» показує, через які канали і джерела товар продається цього місяця, і залишок на складі.')}
 
 function monthSeries(fn){var ms=months(),c=curM();return {ms:ms,cats:ms.map(function(m){return mShort(m)+(partialFirst(m)?'*':'')}),fade:ms.map(function(m,i){return m===c?i:-1}).filter(function(i){return i>=0}),vals:ms.map(function(m){var r=m===c?D.meta.current:mRange(m);return fn(r,m)})}}
 
@@ -342,6 +346,7 @@ function pageAds(){var m=S.m,lines=adLines(),ms=monthSeries(function(rr){return 
   var how='<div class="card" style="margin-bottom:16px"><h3>Як читати рекламу</h3><ul style="margin:10px 0 0;padding-left:20px;color:#cfd3e0;line-height:1.7">'+
     '<li><b>Meta:</b> витрати оновлюються щоночі.</li>'+
     '<li><b>Allegro:</b> витрати й продажі з реклами приходять раз на тиждень, у понеділок, за минулий тиждень. Поточний тиждень Allegro до понеділка показаний як «без реклами».</li>'+
+    '<li><b>Зараз у базі:</b> реклама Meta по '+dm(fresh('meta_ads'))+', реклама Allegro по '+dm(fresh('allegro_ads'))+', замовлення по '+dm(fresh('baselinker'))+'.</li>'+
     '<li><b>Не оцінюйте рекламу за останні дні.</b> Покупки після кліку доганяють один-два тижні. Надійні цифри: закритий місяць або тижні, що закінчилися щонайменше два тижні тому.</li></ul></div>';
   return how+monthChips()+pend+'<div class="row">'+ch+t1+'</div>'+card('Останні 4 тижні','Витрати → продажі з реклами · коефіцієнт. Останній тиждень неповний за змістом: продажі від реклами доганяють один-два тижні',w)}
 
@@ -371,11 +376,12 @@ function cardProduct(sku){var f=function(x){return x.sku===sku},chs=channels().f
   return '<button class="back" data-go="tab=mgoods">← До товарів</button> <button class="back" data-go="card=q:'+esc(sku)+'">Цей місяць →</button><div class="top" style="margin-bottom:14px"><div><h1>'+esc(pi.big)+'</h1><div class="sub">'+esc(pi.small?pi.small+' · ':'')+'код '+esc(sku)+' · порівняння місяців · з '+D.meta.dataFrom.slice(8)+'.'+D.meta.dataFrom.slice(5,7)+'.'+D.meta.dataFrom.slice(0,4)+' продано '+num(all.units)+' шт на '+money(all.net)+'</div></div></div>'+
     '<div class="row">'+c1+c2+'</div>'+card('По місяцях у цифрах','Середня ціна — фактична, з ПДВ, окремо по кожному каналу',t)+
     '<h3 style="margin:22px 0 10px;font-size:16px">Канали і джерела за місяць</h3>'+monthChips()+prodSlice(sku,mRange(S.m))}
-function cardProductNow(sku){var r=D.meta.current,f=function(x){return x.sku===sku},a=agg(r,f),pi=pinfo(sku),cm=ym(r.from),st=stockOf(sku);
+function cardProductNow(sku){var r=D.meta.current,f=function(x){return x.sku===sku},a=agg(r,f),pi=pinfo(sku),cm=ym(r.from),st=stockOf(sku),sr0=stockRow(sku);
   var r30={from:addDays(r.to,-29),to:r.to},u30=agg(r30,f).units,cover=st!=null&&u30>0?Math.round(st/(u30/30)):null;
   var sd=D.stock&&D.stock.date?D.stock.date.slice(8)+'.'+D.stock.date.slice(5,7):'';
   var kp='<div class="grid">'+kpi('Продано за '+mName(cm),num(a.units)+' шт','',dayR(r))+kpi('Продажі без ПДВ',money(a.net),'','валовий прибуток '+money(a.gp))+kpi('Середня ціна з ПДВ',a.units?money(a.gross/a.units):'—','','фактична ціна продажу')+
-    kpi('Залишок на складі',st==null?'—':num(st)+' шт','',st==null?'немає даних про залишок':'станом на '+sd+(st<=0?' · товар закінчився; за останні 30 днів продано '+num(u30)+' шт':cover!=null?' · вистачить приблизно на '+cover+' дн. за темпом останніх 30 днів ('+num(u30)+' шт)':' · за останні 30 днів продажів не було'))+'</div>';
+    kpi('Залишок на складі',st==null?'—':num(st)+' шт','',st==null?'немає даних про залишок':'станом на '+sd+(st<=0?' · товар закінчився; за останні 30 днів продано '+num(u30)+' шт':cover!=null?' · вистачить приблизно на '+cover+' дн. за темпом останніх 30 днів ('+num(u30)+' шт)':' · за останні 30 днів продажів не було'))+
+    kpi('Гроші в залишку',sr0&&sr0.value!=null?zl(sr0.value):'—','','залишок за собівартістю, у злотих')+'</div>';
   return '<button class="back" data-go="tab=goods">← До товарів</button> <button class="back" data-go="card=p:'+esc(sku)+'">Порівняння місяців →</button><div class="top" style="margin-bottom:14px"><div><h1>'+esc(pi.big)+'</h1><div class="sub">'+esc(pi.small?pi.small+' · ':'')+'код '+esc(sku)+' · '+mName(cm)+', '+dayR(r)+'</div></div></div>'+kp+prodSlice(sku,r)}
 
 /* ---------- каркас ---------- */
