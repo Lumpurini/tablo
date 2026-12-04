@@ -475,14 +475,14 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
   its.forEach(function(x){var ms=(x.months||[]).map(function(m){return {month:m.month,units:m.units,isCurrent:!!cur[m.month]}}),out=+x.stock===0,low=x.daysWithoutStock30>0;
     t+='<tr class="fr"><td><div class="pn"><b>'+esc(x.name||x.title||x.sku)+'</b>'+(out&&+x.sold90>0?'<span class="st bad">закінчився</span>':'')+'<div>'+esc([x.name?x.title:'',x.sku].filter(Boolean).join(' · '))+'</div></div></td>'+
       '<td>'+num(x.stock)+' шт</td><td>'+nn(x.sold30)+'</td><td>'+nn(x.sold90)+'</td><td>'+(ms.length?spark(ms):'—')+'</td>'+
-      '<td>'+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+(low?'<div class="sm">темп занижений: '+num(x.daysWithoutStock30)+' дн. із 30 товару не було</div>':'')+'</td>'+
+      '<td>'+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+(low?'<div class="sm">темп може бути занижений: '+num(x.daysWithoutStock30)+' дн. з останніх '+num(x.historyDays30)+' товару не було</div>':'')+'</td>'+
       '<td class="mut">'+(out?'—':x.endsOn?dmy(x.endsOn):'—')+'</td>'+
       '<td>'+(x.incomingUnits?num(x.incomingUnits)+' шт<div class="sm">'+dmy(x.incomingArrival)+'</div>':'<span class="mut">—</span>')+'</td>'+
       '<td>'+(x.lastsUntilArrival===true?'<span class="st on">так</span>':x.lastsUntilArrival===false?'<span class="st bad">ні</span>':'<span class="mut">—</span>')+'</td>'+
       '<td>'+mv(x.value)+'</td></tr>'});
   t+='</table></div>';
   h+=card('Залишки і темп продажів','Прогноз «вистачить на днів» рахується за темпом останніх 30 днів. Продажі за 90 днів — це цикл постачання: стільки проходить від замовлення до приходу товару.',t,
-    'Стовпчики «Продажі по місяцях» — останні '+((M.months||[]).length)+' місяців, світлий стовпчик — поточний неповний місяць; наведіть мишку, щоб побачити цифри. «—» у колонці «Вистачить на днів» означає, що за 30 днів продажів не було. Позначок «мало / багато» тут немає: лише факти.');
+    'Стовпчики «Продажі по місяцях» — останні '+((M.months||[]).length)+' місяців, світлий стовпчик — поточний неповний місяць; наведіть мишку, щоб побачити цифри. «—» у колонці «Вистачить на днів» означає, що за 30 днів продажів не було. Позначок «мало / багато» тут немає: лише факти. Залишки по днях база збирає з 19.11.2026, тому примітка про дні без товару поки бачить лише останні тижні.');
   (ST.incoming||[]).forEach(function(sh){var by={};(ST.items||[]).forEach(function(x){by[x.sku]=x});
     var tt='<div class="tw"><table><tr><th>Товар</th><th>Їде, штук</th><th>Зараз на складі</th><th>Продано за 30 днів</th><th>Продано за 90 днів</th><th>Вистачить на днів</th></tr>';
     (sh.items||[]).forEach(function(i){var x=by[i.sku];tt+='<tr><td><div class="pn"><b>'+esc(i.name||i.sku)+'</b>'+(i.isNew?'<span class="st on">новинка</span>':'')+'<div>'+esc(i.sku)+'</div></div></td><td>'+num(i.units)+'</td><td>'+(x?num(x.stock)+' шт':'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold30):'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold90):'<span class="mut">—</span>')+'</td><td>'+(x&&x.daysOfStock!=null?num(x.daysOfStock):'<span class="mut">—</span>')+'</td></tr>'});
