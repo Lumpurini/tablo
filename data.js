@@ -12,6 +12,20 @@
   var lastPw = '';
 
   // Розділ «Креативи»: окрема функція бази. Без дат база сама бере останні 7 днів по вчора.
+  // Розділ «Запаси»: окрема функція бази.
+  window.__tabloStock = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_stock', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) {
+        if (res.ok && body && body.meta) return body;
+        throw new Error('stock');
+      });
+    });
+  };
+
   window.__tabloCreatives = function (from, to) {
     return fetch(API_CRE, {
       method: 'POST',

@@ -77,7 +77,7 @@ svg.hov .hit.act{opacity:1}
 #tip .tr span:last-child{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 #tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 .ring{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.ring svg{width:200px;flex:0 0 200px}.rl{flex:1;min-width:170px}.rl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line)}.rl div:last-child{border-bottom:0}.rl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}.rl b{font-variant-numeric:tabular-nums}
-.secs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}.secs button{background:transparent;border:0;border-radius:9px;padding:9px 20px;font-size:15px;font-weight:600;color:var(--mute)}.secs button.on{background:var(--fg);color:#0b0d12}
+.secs{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}.secs button{background:transparent;border:0;border-radius:9px;padding:9px 20px;font-size:15px;font-weight:600;color:var(--mute)}.secs button.on{background:var(--fg);color:#0b0d12}
 .lnk{color:#93c5fd;text-decoration:underline;text-decoration-color:rgba(147,197,253,.45);text-underline-offset:3px}tr.go:hover .lnk{color:#fff}
 .open{display:inline-block;border:1px solid #3b4a6b;border-radius:7px;padding:3px 10px;font-size:12px;font-weight:600;color:#93c5fd;white-space:nowrap}tr.go:hover .open{background:#3b82f6;color:#fff;border-color:#3b82f6}
 .cards{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.cards .chip{color:var(--fg)}.cards .chip:hover{border-color:#3b82f6}
@@ -87,6 +87,8 @@ svg.hov .hit.act{opacity:1}
 .prog{height:10px;border-radius:999px;background:var(--panel2);overflow:hidden;margin:10px 0 6px}.prog i{display:block;height:100%;background:#3b82f6;border-radius:999px}
 .fn{display:grid;grid-template-columns:minmax(150px,220px) 1fr 90px 90px;gap:8px 14px;align-items:center;font-variant-numeric:tabular-nums}.fn .b{height:22px;border-radius:5px;min-width:2px}.fn .n{text-align:right;font-weight:600}.fn .p{text-align:right;color:var(--mute);font-size:12px}.fn .h{color:var(--mute);font-size:12px}
 details.old{margin-top:16px}details.old summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px 0}details.old summary:hover{color:var(--fg)}
+.sp{display:inline-flex;align-items:flex-end;gap:3px;height:30px;vertical-align:middle}.sp i{display:block;width:12px;border-radius:2px 2px 0 0;background:#3b82f6;min-height:1px}.sp i.cur{background:#93c5fd;opacity:.75}
+.st.bad{color:var(--bad);background:var(--badbg);border-color:transparent}.sm{font-size:11px;color:var(--mute);white-space:normal;max-width:190px}
 .load{padding:80px 0;text-align:center;color:var(--mute)}
 </style>
 </head>
@@ -97,7 +99,7 @@ details.old{margin-top:16px}details.old summary{cursor:pointer;color:var(--mute)
 <script>
 (function(){
 'use strict';
-var D=null, S={tab:'home',m:null,view:'ch',cur:'pln',card:null,cp:'7',cv:'total'};
+var D=null, S={tab:'home',m:null,view:'ch',cur:'pln',card:null,cp:'7',cv:'total',so:'end'};
 var MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 var MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
 var MS=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
@@ -455,11 +457,44 @@ function cardCreative(key){crLoad();var X=CR[S.cp],back='<div><button class="bac
     '<div class="tw"><table><tr><th>Оголошення</th><th>Кампанія</th><th>Країна</th><th>Стан</th></tr>'+c.ads.map(function(a){return '<tr><td>'+esc(a.name)+'</td><td style="white-space:normal;text-align:left">'+esc(a.campaign||'—')+'</td><td>'+esc(a.country||'—')+'</td><td>'+esc(ST_UA[a.status]||a.status||'—')+'</td></tr>'}).join('')+'</table></div>');
   return h}
 
-var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0]];
+// ===== Розділ «Запаси». Цифри рахує база (функція tablo_stock), сторінка лише показує.
+var ST=null,STbusy=0,STerr=0;
+function stLoad(){if(ST||STbusy||!window.__tabloStock)return;STbusy=1;STerr=0;window.__tabloStock().then(function(b){ST=b;STbusy=0;render()}).catch(function(){STbusy=0;STerr=1;render()})}
+function spark(ms){var mx=Math.max.apply(null,ms.map(function(m){return +m.units||0}))||1;
+  return '<span class="sp"'+tipAttr('Продано штук по місяцях',ms.map(function(m){return [cap(mName(m.month))+(m.isCurrent?' (неповний)':''),m.units==null?'—':num(m.units)+' шт',m.isCurrent?'#93c5fd':'#3b82f6']}))+'>'+ms.map(function(m){return '<i class="'+(m.isCurrent?'cur':'')+'" style="height:'+Math.round((+m.units||0)/mx*30)+'px"></i>'}).join('')+'</span>'}
+function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">'+(STerr?'Не вдалося отримати дані про запаси. Оновіть сторінку за хвилину.':'Завантаження даних про запаси…')+'</div></div>';
+  var M=ST.meta,T=ST.totals||{},cur={};(M.months||[]).forEach(function(m){if(m.isCurrent)cur[m.month]=1});
+  var h='<div class="note" style="margin:0 0 14px">Залишок на '+dmy(M.stockDay)+'. Продажі — усі канали разом, по вчорашній день включно.</div>';
+  h+='<div class="grid">'+kpi('На складі',num(T.units)+' шт','','гроші в залишку: '+mv(T.value)+' за собівартістю')+
+    kpi('Їде в поставках',T.incomingUnits!=null?num(T.incomingUnits)+' шт':'—','',T.nextArrival?'найближче прибуття '+dmy(T.nextArrival)+(T.daysToArrival!=null?', через '+num(T.daysToArrival)+' дн.':''):'поставок у дорозі немає')+
+    kpi('Закінчилися',num(T.outOfStock),'','товари із залишком 0, які продавалися за останні 90 днів')+
+    kpi('Не вистачить до прибуття',num(T.wontLast),'','товари, що їдуть, але закінчаться раніше за нинішнього темпу')+'</div>';
+  var its=(ST.items||[]).slice();if(S.so==='val')its.sort(function(a,b){return ((b.value||{}).pln||0)-((a.value||{}).pln||0)});
+  var sw='<div class="seg" style="margin:0 12px 12px 0"><button data-set="so=end" class="'+(S.so!=='val'?'on':'')+'">Що закінчується раніше</button><button data-set="so=val" class="'+(S.so==='val'?'on':'')+'">Де лежать гроші</button></div>';
+  var t='<input class="find" type="search" placeholder="Знайти товар за назвою або кодом" data-find><div>'+sw+'</div><div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th>Продано<br>за 90 днів</th><th>Продажі<br>по місяцях</th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Їде</th><th>Вистачить<br>до прибуття</th><th>Гроші<br>в залишку</th></tr>';
+  its.forEach(function(x){var ms=(x.months||[]).map(function(m){return {month:m.month,units:m.units,isCurrent:!!cur[m.month]}}),out=+x.stock===0,low=x.daysWithoutStock30>0;
+    t+='<tr class="fr"><td><div class="pn"><b>'+esc(x.name||x.title||x.sku)+'</b>'+(out&&+x.sold90>0?'<span class="st bad">закінчився</span>':'')+'<div>'+esc([x.name?x.title:'',x.sku].filter(Boolean).join(' · '))+'</div></div></td>'+
+      '<td>'+num(x.stock)+' шт</td><td>'+nn(x.sold30)+'</td><td>'+nn(x.sold90)+'</td><td>'+(ms.length?spark(ms):'—')+'</td>'+
+      '<td>'+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+(low?'<div class="sm">темп занижений: '+num(x.daysWithoutStock30)+' дн. із 30 товару не було</div>':'')+'</td>'+
+      '<td class="mut">'+(out?'—':x.endsOn?dmy(x.endsOn):'—')+'</td>'+
+      '<td>'+(x.incomingUnits?num(x.incomingUnits)+' шт<div class="sm">'+dmy(x.incomingArrival)+'</div>':'<span class="mut">—</span>')+'</td>'+
+      '<td>'+(x.lastsUntilArrival===true?'<span class="st on">так</span>':x.lastsUntilArrival===false?'<span class="st bad">ні</span>':'<span class="mut">—</span>')+'</td>'+
+      '<td>'+mv(x.value)+'</td></tr>'});
+  t+='</table></div>';
+  h+=card('Залишки і темп продажів','Прогноз «вистачить на днів» рахується за темпом останніх 30 днів. Продажі за 90 днів — це цикл постачання: стільки проходить від замовлення до приходу товару.',t,
+    'Стовпчики «Продажі по місяцях» — останні '+((M.months||[]).length)+' місяців, світлий стовпчик — поточний неповний місяць; наведіть мишку, щоб побачити цифри. «—» у колонці «Вистачить на днів» означає, що за 30 днів продажів не було. Позначок «мало / багато» тут немає: лише факти.');
+  (ST.incoming||[]).forEach(function(sh){var by={};(ST.items||[]).forEach(function(x){by[x.sku]=x});
+    var tt='<div class="tw"><table><tr><th>Товар</th><th>Їде, штук</th><th>Зараз на складі</th><th>Продано за 30 днів</th><th>Продано за 90 днів</th><th>Вистачить на днів</th></tr>';
+    (sh.items||[]).forEach(function(i){var x=by[i.sku];tt+='<tr><td><div class="pn"><b>'+esc(i.name||i.sku)+'</b>'+(i.isNew?'<span class="st on">новинка</span>':'')+'<div>'+esc(i.sku)+'</div></div></td><td>'+num(i.units)+'</td><td>'+(x?num(x.stock)+' шт':'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold30):'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold90):'<span class="mut">—</span>')+'</td><td>'+(x&&x.daysOfStock!=null?num(x.daysOfStock):'<span class="mut">—</span>')+'</td></tr>'});
+    tt+='<tr class="sum"><td>Разом</td><td>'+num(sh.units)+'</td><td></td><td></td><td></td><td></td></tr></table></div>';
+    h+='<div style="height:16px"></div>'+card('Товар у дорозі: '+esc(sh.code||''),esc(sh.name||'')+' · планове прибуття '+dmy(sh.plannedArrival)+(sh.daysToArrival!=null?', через '+num(sh.daysToArrival)+' дн.':'')+(sh.status?' · '+esc(sh.status):''),tt)});
+  return h}
+
+var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Запаси','stock',0]];
 function secOf(){if(S.card){var k0=S.card.charAt(0);return k0==='s'?'eco':k0==='c'?'cre':'unit'}var t=TABS.filter(function(x){return x[0]===S.tab})[0];return t?t[2]:'eco'}
 function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(S.m)<0)S.m=closed().slice(-1)[0]||cm;
   var body;if(S.card){var ck=S.card.charAt(0),cid=S.card.slice(2);body=ck==='s'?cardSource(cid):ck==='c'?cardCreative(cid):ck==='q'?cardProductNow(cid):cardProduct(cid)}
-  else body={home:pageHome,goods:pageGoods,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCreatives}[S.tab]();
+  else body={home:pageHome,goods:pageGoods,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCreatives,stock:pageStock}[S.tab]();
   var upd=M.updatedAt?M.updatedAt.slice(8,10)+'.'+M.updatedAt.slice(5,7)+' о '+M.updatedAt.slice(11):'—';
   var stale=false;try{var nowW=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),u=M.updatedAt?new Date(M.updatedAt.replace('T',' ')+':00'):null;stale=!u||(nowW-u)/36e5>30}catch(e){}
   var head=stale?'<div class="warn" style="margin:10px 0 0">Дані не оновлювалися з '+upd+'. Цифри можуть бути неповні. Повідомте, будь ласка, Ігоря.</div>':
@@ -468,14 +503,14 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
   function tabs(g){return TABS.filter(function(t){return t[2]===sec&&t[3]===g}).map(function(t){return '<button class="tab '+(g?'mon':'now')+(!S.card&&S.tab===t[0]?' on':'')+'" data-go="tab='+t[0]+'">'+t[1]+'</button>'}).join('')}
   document.getElementById('app').innerHTML='<div class="top"><div><h1>Lumpurini · Табло показників</h1>'+head+'</div>'+
     '<div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div></div>'+
-    '<div class="secs"><button data-go="tab=home" class="'+(sec==='eco'?'on':'')+'">Продажі</button><button data-go="tab=goods" class="'+(sec==='unit'?'on':'')+'">Юніт-економіка</button><button data-go="tab=cre" class="'+(sec==='cre'?'on':'')+'">Креативи</button></div>'+
-    (sec==='cre'?'':'<div class="nav"><div class="navg">'+tabs(0)+'<span class="sep"></span>'+tabs(1)+'</div></div>')+body}
-function toHash(){return '#'+['tab='+S.tab,'m='+(S.m||''),'view='+S.view,'cur='+S.cur,'cp='+S.cp,'cv='+S.cv,'card='+encodeURIComponent(S.card||'')].join('&')}
+    '<div class="secs"><button data-go="tab=home" class="'+(sec==='eco'?'on':'')+'">Продажі</button><button data-go="tab=goods" class="'+(sec==='unit'?'on':'')+'">Юніт-економіка</button><button data-go="tab=stock" class="'+(sec==='stock'?'on':'')+'">Запаси</button><button data-go="tab=cre" class="'+(sec==='cre'?'on':'')+'">Креативи</button></div>'+
+    (sec==='cre'||sec==='stock'?'':'<div class="nav"><div class="navg">'+tabs(0)+'<span class="sep"></span>'+tabs(1)+'</div></div>')+body}
+function toHash(){return '#'+['tab='+S.tab,'m='+(S.m||''),'view='+S.view,'cur='+S.cur,'cp='+S.cp,'cv='+S.cv,'so='+S.so,'card='+encodeURIComponent(S.card||'')].join('&')}
 function fromHash(){location.hash.replace(/^#/,'').split('&').forEach(function(p){var i=p.indexOf('=');if(i<0)return;var k=p.slice(0,i),val=decodeURIComponent(p.slice(i+1));if(k in S)S[k]=val||(k==='card'?null:S[k])});render();window.scrollTo(0,0)}
 function go(spec,push){var i=spec.indexOf('='),k=spec.slice(0,i),val=spec.slice(i+1);if(k==='tab'){S.tab=val;S.card=null}else S[k]=val||null;var h=toHash();if(push){location.hash=h}else{history.replaceState(null,'',h);render()}}
 document.addEventListener('click',function(e){var t=e.target.closest('[data-go],[data-set]');if(!t)return;if(t.dataset.go!=null)go(t.dataset.go,true);else go(t.dataset.set,false)});
 window.addEventListener('hashchange',fromHash);
-document.addEventListener('input',function(e){var t=e.target;if(!t.matches||!t.matches('[data-find]'))return;var q=t.value.trim().toLowerCase(),c=t.closest('.card');if(!c)return;c.querySelectorAll('tr.go').forEach(function(r){r.style.display=!q||r.textContent.toLowerCase().indexOf(q)>=0?'':'none'})});
+document.addEventListener('input',function(e){var t=e.target;if(!t.matches||!t.matches('[data-find]'))return;var q=t.value.trim().toLowerCase(),c=t.closest('.card');if(!c)return;c.querySelectorAll('tr.go,tr.fr').forEach(function(r){r.style.display=!q||r.textContent.toLowerCase().indexOf(q)>=0?'':'none'})});
 var tip=document.getElementById('tip');
 document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');
   document.querySelectorAll('svg.hov').forEach(function(s){s.classList.remove('hov')});document.querySelectorAll('.hit.act').forEach(function(s){s.classList.remove('act')});
