@@ -8,6 +8,22 @@
   var API = 'https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_data';
   var KEY = 'sb_publishable_9I_7JlSOJ67bfE-HgQh5yg_3px6bAft';
   var STORE = 'lumpurini_tablo_password';
+  var API_CRE = 'https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_creatives';
+  var lastPw = '';
+
+  // Розділ «Креативи»: окрема функція бази. Без дат база сама бере останні 7 днів по вчора.
+  window.__tabloCreatives = function (from, to) {
+    return fetch(API_CRE, {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null })
+    }).then(function (res) {
+      return res.json().then(function (body) {
+        if (res.ok && body && body.meta) return body;
+        throw new Error('creatives');
+      });
+    });
+  };
 
   function saved() { try { return localStorage.getItem(STORE); } catch (e) { return null; } }
   function save(v) { try { v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); } catch (e) {} }
@@ -60,6 +76,7 @@
     }).then(function (r) {
       if (r.ok && r.body && r.body.meta) {
         save(password);
+        lastPw = password;
         window.LUMPURINI_SOURCE = 'db';
         window.LUMPURINI_DATA = r.body;
         hide();
