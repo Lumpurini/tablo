@@ -545,7 +545,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
 
 var FN=null,FNbusy=0,FNerr=0;
 function fnLoad(){if(FN||FNbusy||!window.__tabloFunnel)return;FNbusy=1;FNerr=0;window.__tabloFunnel().then(function(b){FN=b;FNbusy=0;render()}).catch(function(){FNbusy=0;FNerr=1;render()})}
-function fnPeriods(){if(!FN)return [];var o=[],w=(FN.weeks||[])[0],ms=FN.months||[];if(w)o.push(['w','Тиждень',w]);ms.forEach(function(m,i){if(i<2)o.push(['m'+i,i?'Минулий місяць':'Місяць',m])});return o}
+function fnPeriods(){if(!FN)return [];var o=[],w=(FN.weeks||[])[0],ms=FN.months||[];if(w)o.push(['w','Тиждень',w]);ms.forEach(function(m,i){if(i<2)o.push(['m'+i,i?'Минулий місяць':'Місяць',m])});(FN.ranges||[]).forEach(function(r){var k=r.period_type==='3m'?'3 місяці':r.period_type==='6m'?'6 місяців':null;if(k)o.push([r.period_type,k,r])});return o}
 function fnSide(){var p=fnPeriods();if(!p.length)return '';return '<div class="sctl"><span class="navl">Період</span><div class="g one">'+p.map(function(x){return '<button class="chip'+(S.fp===x[0]?' on':'')+'" data-set="fp='+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
 var PAY_UA={'Cash on Delivery (COD)':'Оплата при отриманні','Shopify Payments':'Оплата онлайн (картка, BLIK)','manual':'Внесено вручну'};
 var SRC_UA={meta:'Meta',tiktok:'TikTok',other:'Решта'};
@@ -561,7 +561,9 @@ function pageFunnel(){fnLoad();
   if(!FN)return '<div class="card"><div class="mut">'+(FNerr?'Не вдалося отримати дані воронки. Оновіть сторінку за хвилину.':'Завантаження даних воронки…')+'</div></div>';
   var ps=fnPeriods(),cur=ps.filter(function(x){return x[0]===S.fp})[0]||ps[0];if(!cur)return '<div class="card"><div class="mut">Даних воронки ще немає.</div></div>';
   var P=cur[2],ab=P.abandoned||{},gs=P.groups||[],all=gs.filter(function(g){return g.source_group==='all'})[0],ga=P.ga4_loaded&&all;
-  var h='<div class="sub" style="margin:0 0 14px">Інтернет-магазин lumpurini.com, Польща · '+dmy(P.period_start)+' – '+dmy(P.period_end)+(P.is_complete?'':' · місяць неповний, по вчора')+'</div>';
+  var h='<div class="sub" style="margin:0 0 14px">Інтернет-магазин lumpurini.com, Польща · '+dmy(P.period_start)+' – '+dmy(P.period_end)+(P.is_complete===false?' · по вчора':'')+'</div>';
+  var df=P.data_from||{},dn=[];[['ga4','кроки воронки'],['orders','замовлення'],['abandoned','кинуті оформлення']].forEach(function(x){if(df[x[0]]&&df[x[0]]>P.period_start)dn.push(x[1]+' з '+dmy(df[x[0]]))});
+  if(dn.length)h+='<div class="sub" style="margin:-8px 0 14px;color:var(--dim)">Дані за цей період неповні: '+dn.join(', ')+'.</div>';
   var noGa='Даних Google Analytics за цей період ще немає. Кроки воронки з\'являться тут після завантаження.';
   h+='<div class="grid">'+(ga?kpi('Зайшли на сайт',num(all.steps[0].users),'','людей за період'):'')+
     kpi('Купили за Google Analytics',ga?num(all.purchases):'—','',ga?'покупок':'даних ще немає')+
