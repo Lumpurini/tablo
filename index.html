@@ -103,6 +103,7 @@ body{display:flex;align-items:flex-start}
 .sb:hover{color:var(--fg);background:var(--panel2)}
 .sb.on{color:var(--fg);background:var(--panel2)}
 .sb.on svg{color:#93c5fd}
+.sb span{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px}.soon{font-size:10px;font-weight:500;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .subs{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px 20px;padding-left:10px;border-left:1px solid var(--line)}
 .subs .tab{text-align:left;padding:7px 10px;width:100%}
 .sctl{margin:8px 4px 10px 30px}
@@ -130,7 +131,7 @@ body{display:block}
 .side,body.min .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:268px;flex-basis:auto;padding:14px 10px;transform:translateX(-102%);transition:transform .18s ease;box-shadow:0 0 40px rgba(0,0,0,.6)}
 body.sopen .side{transform:none}
 body.sopen .shade{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:25}
-body.min .side .br{display:block}body.min .sb span{display:inline}body.min .subs{display:flex}body.min .sctl{display:block}body.min .side .ft .navl{display:inline}body.min .side .ft .seg{display:inline-flex}
+body.min .side .br{display:block}body.min .sb span{display:flex}body.min .subs{display:flex}body.min .sctl{display:block}body.min .side .ft .navl{display:inline}body.min .side .ft .seg{display:inline-flex}
 body.min .side .cur1{display:none}body.min .sb{justify-content:flex-start;padding:10px}body.min .side .sh{justify-content:space-between;margin:0 4px 14px}body.min .side .ft{justify-content:flex-start;padding:14px 4px 2px}
 .wrap{padding:14px 12px 50px}
 }
@@ -536,11 +537,13 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
     h+='<div style="height:16px"></div>'+card('Товар у дорозі: '+esc(sh.code||''),esc(sh.name||'')+' · планове прибуття '+dmy(sh.plannedArrival)+(sh.daysToArrival!=null?', через '+num(sh.daysToArrival)+' дн.':'')+(sh.status?' · '+esc(sh.status):''),tt)});
   return h}
 
-var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Запаси','stock',0]];
+var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Запаси','stock',0],['deliv','Доставка','deliv',0],['ret','Повернення','ret',0],['price','Ціноутворення','price',0]];
+var SOON={deliv:'Тут будуть показники доставки замовлень.',ret:'Тут будуть повернення товарів і їхні причини.',price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'};
+function pageSoon(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ у розробці</h3><div class="mut">'+SOON[S.tab]+' Ми вже працюємо над цим розділом, він з\'явиться тут, щойно будуть готові дані.</div></div>'}
 function secOf(){if(S.card){var k0=S.card.charAt(0);return k0==='s'?'eco':k0==='c'?'cre':'unit'}var t=TABS.filter(function(x){return x[0]===S.tab})[0];return t?t[2]:'eco'}
 function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(S.m)<0)S.m=closed().slice(-1)[0]||cm;
   var body;if(S.card){var ck=S.card.charAt(0),cid=S.card.slice(2);body=ck==='s'?cardSource(cid):ck==='c'?cardCreative(cid):ck==='q'?cardProductNow(cid):cardProduct(cid)}
-  else body={home:pageHome,goods:pageGoods,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCreatives,stock:pageStock}[S.tab]();
+  else body={home:pageHome,goods:pageGoods,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCreatives,stock:pageStock,deliv:pageSoon,ret:pageSoon,price:pageSoon}[S.tab]();
   var upd=M.updatedAt?M.updatedAt.slice(8,10)+'.'+M.updatedAt.slice(5,7)+' о '+M.updatedAt.slice(11):'—';
   var stale=false;try{var nowW=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),u=M.updatedAt?new Date(M.updatedAt.replace('T',' ')+':00'):null;stale=!u||(nowW-u)/36e5>30}catch(e){}
   var head=stale?'<div class="warn" style="margin:10px 0 0">Дані не оновлювалися з '+upd+'. Цифри можуть бути неповні. Повідомте, будь ласка, Ігоря.</div>':
@@ -549,11 +552,14 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
   var IC={eco:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     unit:'<svg viewBox="0 0 24 24"><path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3 12.8V4h8.8l8.7 8.7a.6.6 0 0 1 0 .8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>',
     stock:'<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
-    cre:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>'};
-  var SECS=[['eco','Продажі','home'],['unit','Юніт-економіка','goods'],['stock','Запаси','stock'],['cre','Креативи','cre']];
+    cre:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
+    deliv:'<svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+    ret:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+    price:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6"/><circle cx="9.3" cy="9.3" r=".9"/><circle cx="14.7" cy="14.7" r=".9"/></svg>'};
+  var SECS=[['eco','Продажі','home'],['unit','Юніт-економіка','goods'],['stock','Запаси','stock'],['cre','Креативи','cre'],['deliv','Доставка','deliv'],['ret','Повернення','ret'],['price','Ціноутворення','price']];
   var monTab=!S.card&&TABS.some(function(t){return t[0]===S.tab&&t[3]===1}),prodCmp=S.card&&S.card.charAt(0)==='p';
   var sd='<div class="sh"><span class="br">Lumpurini<small>Табло показників</small></span><button class="tg" data-side="toggle" title="Згорнути або розгорнути меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>';
-  SECS.forEach(function(x){var on=sec===x[0];sd+='<button class="sb'+(on?' on':'')+'" data-go="tab='+x[2]+'" data-sec="'+x[0]+'" title="'+x[1]+'">'+IC[x[0]]+'<span>'+x[1]+'</span></button>';
+  SECS.forEach(function(x){var on=sec===x[0];sd+='<button class="sb'+(on?' on':'')+'" data-go="tab='+x[2]+'" data-sec="'+x[0]+'" title="'+x[1]+'">'+IC[x[0]]+'<span>'+x[1]+(SOON[x[0]]?'<small class="soon">у розробці</small>':'')+'</span></button>';
     if(!on)return;var tb=TABS.filter(function(t){return t[2]===x[0]});
     if(tb.length>1)sd+='<div class="subs">'+tb.map(function(t){return '<button class="tab '+(t[3]?'mon':'now')+(!S.card&&S.tab===t[0]?' on':'')+'" data-go="tab='+t[0]+'" data-sub="1">'+t[1]+'</button>'}).join('')+'</div>';
     if(monTab||prodCmp)sd+=monthChipsSide();
