@@ -590,7 +590,7 @@ function pageFunnel(){fnLoad();
     kpi('Кинуті оформлення',num(ab.count),'','на суму '+num(ab.total_pln)+' zł')+'</div>';
   var f;if(ga)f=fnDiagram(all.steps,false);
   else f='<div class="mut">'+noGa+'</div>';
-  h+=card('Шлях покупця','Скільки людей дійшло до кожного кроку і який відсоток перейшов із попереднього',f,ga?'Число всередині — люди, що дійшли до кроку. Людина рахується один раз за період. Ширина смуг умовна: звуження показане наочно, не в точному масштабі.':'');
+  h+=card('Шлях покупця','Скільки людей дійшло до кожного кроку і який відсоток перейшов із попереднього',f,ga?'Число всередині — люди, що дійшли до кроку. Людина рахується один раз за період. Ширина смуг умовна: звуження показане наочно, не в точному масштабі.'+(all.steps.some(function(x){return x.pct_of_prev_step>100})?' Крок може бути більшим за попередній: Google Analytics фіксує подію «вказали оплату» не в усіх покупців.':''):'');
   var sg=gs.filter(function(g){return g.source_group!=='all'}),t;
   if(ga&&sg.length)t='<div class="row" style="margin-bottom:0">'+sg.map(function(g){return '<div class="fsrc"><h4>'+(SRC_UA[g.source_group]||esc(g.source_group))+'</h4>'+fnDiagram(g.steps||[],true)+'</div>'}).join('')+'</div>';
   else t='<div class="mut">'+noGa+'</div>';
