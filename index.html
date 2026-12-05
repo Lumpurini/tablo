@@ -61,6 +61,7 @@ td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-rig
 .tw{overflow-x:auto}
 .card.lead{font-size:16px;margin-bottom:16px;padding:14px 18px}.card.lead b{font-size:18px}
 .badn{color:var(--bad)}
+.tsw{display:flex;gap:8px;margin:0 0 12px}
 .mkt{font-size:15px;margin:0 0 12px;padding:10px 14px;border-left:4px solid #3b82f6;background:rgba(59,130,246,.1);border-radius:0 10px 10px 0}.mkt b{color:#93c5fd}
 .lead2{font-size:19px;line-height:1.4;margin:0 0 18px;padding:14px 18px;border-left:4px solid #f87171;background:rgba(248,113,113,.08);border-radius:0 10px 10px 0}.lead2 b{color:#fca5a5}
 .big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}.bgc .kl{font-size:15px;margin-bottom:12px}.bgr{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.dn{width:170px;flex:0 0 170px}.dnv{fill:var(--fg);font-size:26px;font-weight:700}.dns{fill:var(--mute);font-size:12px}
@@ -584,7 +585,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
       '<div class="card bgc"><div class="kl">Гроші на складі</div><div class="bgr">'+donut(suV,allV,'#f87171',pc+' %','зайве')+'<div class="bgt"><div><span class="lg" style="background:#f87171"></span>Надлишок<b class="rd">'+num(suV)+' zł</b></div><div><span class="lg" style="background:#2a3040"></span>Увесь склад<b>'+num(allV)+' zł</b></div><p>Більше половини грошей складу лежить у товарі, якого вистачить довше ніж на 5 місяців.</p></div></div></div>'+
       '<div class="card bgc"><div class="kl">Товари</div><div class="bgr">'+donut(nS,nAll,'#fbbf24',num(nS),'із '+num(nAll))+'<div class="bgt"><div><span class="lg" style="background:#fbbf24"></span>Товарів із надлишком<b>'+num(nS)+' із '+num(nAll)+'</b></div>'+(+T.surplusIncomingUnits>0?'<div class="inc">і ще їде<b class="grow">'+num(T.surplusIncomingUnits)+' шт</b></div><p>До '+num(nG)+' товарів, які вже в надлишку, їде поставка: надлишок зросте.</p>':'<p>До товарів у надлишку зараз нічого не їде.</p>')+'</div></div></div>'+
       '<div class="card bgc stg'+(noT?' wait':'')+'"><div class="kl">Зберігання надлишку за місяць</div>'+(noT?'<div class="bgw">чекаємо тариф складу від Антона</div><p>Щойно буде тариф за кубічний метр, тут з’явиться сума, яку ми щомісяця платимо за зберігання зайвого товару.</p>':'<div class="bgn">'+num(T.storageCostPerMonth)+' zł</div><p>Об’єм надлишку × тариф складу '+f2(T.storageTariffPlnPerM3,2)+' zł за м³.</p>')+'</div></div>';
-    t='<div class="tw"><table><tr><th>Товар</th><th>Залишок, шт</th><th>Ще їде, шт</th><th>Надлишок, zł</th><th>Продано<br>за 30 днів</th><th>Вистачить,<br>місяців</th><th>Зберігання,<br>zł/міс</th><th>Акція</th></tr>';
+    t='<div class="tsw"><button class="chip'+(S.so!=='val'?' on':'')+'" data-set="so=end">Найповільніші</button><button class="chip'+(S.so==='val'?' on':'')+'" data-set="so=val">Найбільша сума</button></div><div class="tw"><table><tr><th>Товар</th><th>Залишок, шт</th><th>Ще їде, шт</th><th>Надлишок, zł</th><th>Продано<br>за 30 днів</th><th>Вистачить,<br>місяців</th><th>Зберігання,<br>zł/міс</th><th>Акція</th></tr>';
     its.forEach(function(x){var pr=x.activePromo;
       t+='<tr class="fr">'+nm(x)+'<td>'+num(x.stock)+'</td>'+
         '<td>'+(+x.incomingUnits>0?'<b class="grow"'+tipAttr('Надлишок ще зросте',[['Їде, шт',num(x.incomingUnits),'#fbbf24'],['Прибуття',dmy(x.nextArrivalDate||x.incomingArrival),'#7f8aa3']])+'>'+num(x.incomingUnits)+'</b>':'<span class="mut">—</span>')+'</td>'+
@@ -594,7 +595,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
         '<td class="act pr">'+(pr?'<span class="pn1">'+esc(pr.name)+'</span>'+(pr.until?'<div class="sm" style="max-width:none">до '+dsh(pr.until)+'</div>':''):'<span class="cl">Акції немає</span><span class="qm"'+tipAttr('Акції немає',[],'Чому немає акції?')+'>?</span>')+'</td></tr>'});
     t+='</table></div>';
     h+=card('Довідка по товарах: що залишиться після 5 місяців продажів','Сума — за собівартістю.',t,
-      'Жовте число в колонці «Ще їде» означає, що товар уже в надлишку, а поставка з ним ще в дорозі: надлишок зросте. '+(noT?'Вартість зберігання з’явиться, щойно буде внесено тариф складу за кубічний метр. ':'')+'Порядок рядків («Найповільніші» або «Найбільша сума») перемикається в меню ліворуч.');
+      'Жовте число в колонці «Ще їде» означає, що товар уже в надлишку, а поставка з ним ще в дорозі: надлишок зросте. '+(noT?'Вартість зберігання з’явиться, щойно буде внесено тариф складу за кубічний метр. ':'')+'Порядок рядків перемикається кнопками над таблицею.');
     return h}
   if(!soon){
     h+='<div class="warn">Цифри пораховано за приблизною формулою. Вона не знає, що товар знято з виробництва, що планується реклама чи новий канал продажу. Перед замовленням обговоріть його з агентом: кнопка праворуч унизу.</div>';
@@ -734,7 +735,6 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
     if(x[0]==='cre')sd+=crPeriodSide();
     if(!S.card&&S.tab==='funnel')sd+=fnSide();
     if(!S.card&&S.tab==='europe')sd+=euSide();
-    if(!S.card&&S.tab==='surplus')sd+='<div class="sctl"><div class="g one"><button class="chip'+(S.so!=='val'?' on':'')+'" data-set="so=end">Найповільніші</button><button class="chip'+(S.so==='val'?' on':'')+'" data-set="so=val">Найбільша сума</button></div></div>';
     });
   sd+='<div class="ft"><span class="navl">Валюта</span><div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div><button class="cur1" data-set="cur='+(S.cur==='pln'?'eur':'pln')+'" title="Перемкнути валюту">'+(S.cur==='pln'?'zł':'€')+'</button></div>';
   var sideEl=document.getElementById('side'),st0=sideEl.scrollTop;sideEl.innerHTML=sd;sideEl.scrollTop=st0;
