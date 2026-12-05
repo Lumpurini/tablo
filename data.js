@@ -76,11 +76,11 @@
   };
 
   // Підрозділ «Повернення»: окрема функція бази.
-  window.__tabloReturns = function () {
+  window.__tabloReturns = function (from, to, channel, country) {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_returns', {
       method: 'POST',
       headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_password: lastPw })
+      body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null, p_channel: channel || null, p_country: country || null })
     }).then(function (res) {
       return res.json().then(function (body) {
         if (res.ok && body && body.meta) return body;
