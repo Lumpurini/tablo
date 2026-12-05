@@ -706,7 +706,7 @@ function pageFunnel(){fnLoad();
   h+='<div style="height:16px"></div>'+card('Воронка за джерелами','',t,ga?'Суму по джерелах із загальною воронкою не порівнюйте: одна людина могла прийти з кількох джерел.':'');
   return h}
 
-var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['funnel','Воронка','eco',2],['europe','Продажі в Європі','eco',2],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Замовлення зараз','stock',0],['soon','Скоро закінчиться','stock',0],['surplus','Надлишок','stock',0],['deliv','Доставка','deliv',0],['ret','Повернення','ret',0],['price','Ціноутворення','price',0]];
+var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['funnel','Воронка','eco',2],['europe','Продажі в Європі','eco',2],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Замовлення зараз','stock',0],['soon','Скоро закінчиться','stock',0],['surplus','Надлишок','stock',0],['deliv','Доставка','deliv',0],['ret','Повернення','deliv',0],['price','Ціноутворення','price',0]];
 var SOON={deliv:'Тут будуть показники доставки замовлень.',ret:'Тут будуть повернення товарів і їхні причини.',price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'};
 function pageSoon(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ у розробці</h3><div class="mut">'+SOON[S.tab]+' Ми вже працюємо над цим розділом, він з\'явиться тут, щойно будуть готові дані.</div></div>'}
 function secOf(){if(S.card){var k0=S.card.charAt(0);return k0==='s'?'eco':k0==='c'?'cre':'unit'}var t=TABS.filter(function(x){return x[0]===S.tab})[0];return t?t[2]:'eco'}
@@ -725,7 +725,7 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
     deliv:'<svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
     ret:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
     price:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6"/><circle cx="9.3" cy="9.3" r=".9"/><circle cx="14.7" cy="14.7" r=".9"/></svg>'};
-  var SECS=[['eco','Продажі','home'],['unit','Юніт-економіка','goods'],['stock','Запаси','stock'],['cre','Креативи','cre'],['deliv','Доставка','deliv'],['ret','Повернення','ret'],['price','Ціноутворення','price']];
+  var SECS=[['eco','Продажі','home'],['unit','Юніт-економіка','goods'],['stock','Запаси','stock'],['cre','Креативи','cre'],['deliv','Доставка','deliv'],['price','Ціноутворення','price']];
   var monTab=!S.card&&TABS.some(function(t){return t[0]===S.tab&&t[3]===1}),prodCmp=S.card&&S.card.charAt(0)==='p';
   var sd='<div class="sh"><span class="br">Lumpurini<small>Табло показників</small></span><button class="tg" data-side="toggle" title="Згорнути або розгорнути меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>';
   SECS.forEach(function(x){var on=sec===x[0];sd+='<button class="sb'+(on?' on':'')+'" data-go="tab='+x[2]+'" data-sec="'+x[0]+'" title="'+x[1]+'">'+IC[x[0]]+'<span>'+x[1]+(SOON[x[0]]?'<small class="soon">у розробці</small>':'')+'</span></button>';
@@ -742,7 +742,7 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
   document.getElementById('mbar').innerHTML='<button data-side="open" title="Меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>'+secName+'</b>'+(tn&&tn!==secName?'<span>'+tn+'</span>':'');
   document.body.classList.toggle('min',SB.min);document.body.classList.toggle('sopen',SB.open);
   document.body.classList.toggle('agshow',!!window.__tabloAgent&&sec==='stock'&&!S.card);
-  var h1=secName;if(!S.card&&S.tab==='soon')h1='Скоро закінчиться';if(!S.card&&S.tab==='surplus')h1='Надлишок';if(!S.card&&S.tab==='europe')h1='Продажі в Європі';if(!S.card&&S.tab==='funnel')h1='Воронка';if(!S.card&&S.tab==='stock'&&ST&&ST.meta&&ST.meta.order&&ST.meta.order.arrivalIfOrderedToday)h1='Замовлення на '+dmy(ST.meta.order.arrivalIfOrderedToday)+'. Запас розраховано до '+dmy(ST.meta.order.coverUntil);
+  var h1=secName;if(!S.card&&S.tab==='soon')h1='Скоро закінчиться';if(!S.card&&S.tab==='surplus')h1='Надлишок';if(!S.card&&S.tab==='ret')h1='Повернення';if(!S.card&&S.tab==='europe')h1='Продажі в Європі';if(!S.card&&S.tab==='funnel')h1='Воронка';if(!S.card&&S.tab==='stock'&&ST&&ST.meta&&ST.meta.order&&ST.meta.order.arrivalIfOrderedToday)h1='Замовлення на '+dmy(ST.meta.order.arrivalIfOrderedToday)+'. Запас розраховано до '+dmy(ST.meta.order.coverUntil);
   document.getElementById('app').innerHTML='<div class="top"><div><h1>'+h1+'</h1>'+head+'</div></div>'+body}
 var SB={min:false,open:false};try{SB.min=localStorage.getItem('tabloSideMin')==='1'}catch(e){}
 function sideAct(a){var mob=window.matchMedia('(max-width:820px)').matches;if(a==='open')SB.open=true;else if(a==='close')SB.open=false;else if(mob)SB.open=!SB.open;else{SB.min=!SB.min;try{localStorage.setItem('tabloSideMin',SB.min?'1':'0')}catch(e){}}
