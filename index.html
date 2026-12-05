@@ -59,6 +59,10 @@ td.in{padding-left:28px;color:#cfd3e0}
 td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .mut{color:var(--mute)}
 .tw{overflow-x:auto}
+#tip .tx{color:var(--mute);max-width:290px;white-space:normal;line-height:1.45}
+.hq{display:inline-block;cursor:help;border-bottom:1px dotted var(--mute)}
+.kv .hq{border-bottom:0}
+td.ord b{font-size:15px}
 .st.yn{font-size:14px;font-weight:700;padding:3px 14px;margin-left:0;vertical-align:0}
 .tw th.stk{position:relative;z-index:6;background:#1a1f2c;color:var(--fg);box-shadow:0 1px 0 var(--line),0 6px 12px rgba(0,0,0,.45)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--mute)}
@@ -286,7 +290,7 @@ function products(r){var m={};D.daily.forEach(function(x){if(!inR(x.d,r)||!x.sku
 
 /* ---------- графіки ---------- */
 var gid=0;
-function tipAttr(title,rows){return ' data-tip="'+esc(JSON.stringify({t:title,r:rows}))+'"'}
+function tipAttr(title,rows,text){return ' data-tip="'+esc(JSON.stringify({t:title,r:rows||[],x:text||''}))+'"'}
 function axis(max,min){var span=(max-min)||1,step=Math.pow(10,Math.floor(Math.log10(span/4))),k=span/4/step;step*=k>5?10:k>2?5:k>1?2:1;var t=[],s=Math.ceil(min/step)*step;for(var x=s;x<=max+1e-9;x+=step)t.push(x);return t}
 function short(x){var a=Math.abs(x);return a>=1000?nf(x/1000,a>=10000?0:1)+' тис':nf(x)}
 /* Стовпчики: stacked=true — частини одна над одною; інакше поруч. fade — індекси неповних місяців */
@@ -532,37 +536,42 @@ function cardCreative(key){crLoad();var X=CR[S.cp],back='<div><button class="bac
     '<div class="tw"><table><tr><th>Оголошення</th><th>Кампанія</th><th>Країна</th><th>Стан</th></tr>'+c.ads.map(function(a){return '<tr><td>'+esc(a.name)+'</td><td style="white-space:normal;text-align:left">'+esc(a.campaign||'—')+'</td><td>'+esc(a.country||'—')+'</td><td>'+esc(ST_UA[a.status]||a.status||'—')+'</td></tr>'}).join('')+'</table></div>');
   return h}
 
-// ===== Розділ «Запаси». Цифри рахує база (функція tablo_stock), сторінка лише показує.
+// ===== Розділ «Замовлення зараз» (раніше «Запаси»). Цифри рахує база (функція tablo_stock), сторінка лише показує.
 var ST=null,STbusy=0,STerr=0;
 function stLoad(){if(ST||STbusy||!window.__tabloStock)return;STbusy=1;STerr=0;window.__tabloStock().then(function(b){ST=b;STbusy=0;render()}).catch(function(){STbusy=0;STerr=1;render()})}
 function spark(ms){var mx=Math.max.apply(null,ms.map(function(m){return +m.units||0}))||1;
   return '<span class="sp"'+tipAttr('Продано штук по місяцях',ms.map(function(m){return [cap(mName(m.month))+(m.isCurrent?' (неповний)':''),m.units==null?'—':num(m.units)+' шт',m.isCurrent?'#93c5fd':'#3b82f6']}))+'>'+ms.map(function(m){return '<i class="'+(m.isCurrent?'cur':'')+'" style="height:'+Math.round((+m.units||0)/mx*30)+'px"></i>'}).join('')+'</span>'}
 function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">'+(STerr?'Не вдалося отримати дані про запаси. Оновіть сторінку за хвилину.':'Завантаження даних про запаси…')+'</div></div>';
-  var M=ST.meta,T=ST.totals||{},cur={};(M.months||[]).forEach(function(m){if(m.isCurrent)cur[m.month]=1});
+  var M=ST.meta,T=ST.totals||{},O=M.order||{},tr=O.trend!=null?+O.trend:1,pm=O.paceMonth||'';
+  var trS='×'+tr.toFixed(2).replace('.',','),pmN=pm?mName(pm):'минулий місяць';
+  var trTip=tipAttr('Тренд місяця',[['З початку місяця, штук на день',O.curPerDay!=null?String(O.curPerDay).replace('.',','):'—','#3b82f6'],[cap(pmN)+', штук на день',O.prevPerDay!=null?String(O.prevPerDay).replace('.',','):'—','#7f8aa3']],'Середні продажі за день із початку цього місяця проти минулого місяця, усі товари разом.'+(O.trendIsDefault?' Поки минуло менше 3 повних днів місяця, тренд дорівнює 1.':''));
   var h='<div class="note" style="margin:0 0 14px">Залишок на '+dmy(M.stockDay)+'. Продажі — усі канали разом, по вчорашній день включно.</div>';
-  h+='<div class="grid">'+kpi('На складі',num(T.units)+' шт','','гроші в залишку: '+mv(T.value)+' за собівартістю')+
+  h+='<div class="grid">'+kpi('Тренд місяця','<span class="hq"'+trTip+'>'+trS+'</span>','','продажі за день проти минулого місяця; наведіть мишку')+
+    kpi('Замовити за формулою',T.orderByFormula!=null?num(T.orderByFormula)+' шт':'—','','усі товари разом, без поправок людини')+
     kpi('Їде в поставках',T.incomingUnits!=null?num(T.incomingUnits)+' шт':'—','',T.nextArrival?'найближче прибуття '+dmy(T.nextArrival)+(T.daysToArrival!=null?', через '+num(T.daysToArrival)+' дн.':''):'поставок у дорозі немає')+
-    kpi('Закінчилися',num(T.outOfStock),'','товари із залишком 0, які продавалися за останні 90 днів')+
-    kpi('Не вистачить до прибуття',num(T.wontLast),'','товари, що їдуть, але закінчаться раніше за нинішнього темпу')+'</div>';
-  var its=(ST.items||[]).slice();if(S.so==='val')its.sort(function(a,b){return ((b.value||{}).pln||0)-((a.value||{}).pln||0)});
-  var sw='';
-  var t='<input class="find" type="search" placeholder="Знайти товар за назвою або кодом" data-find><div>'+sw+'</div><div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th>Продано<br>за 90 днів</th><th>Продажі<br>по місяцях</th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Їде</th><th>Вистачить<br>до прибуття</th><th>Гроші<br>в залишку</th></tr>';
-  its.forEach(function(x){var ms=(x.months||[]).map(function(m){return {month:m.month,units:m.units,isCurrent:!!cur[m.month]}}),out=+x.stock===0,low=x.daysWithoutStock30>0;
+    kpi('Закінчиться до приходу',num(T.wontLast),'','товари, що їдуть, але закінчаться раніше')+'</div>';
+  var its=(ST.items||[]).slice();its.sort(function(a,b){var d=(b.orderByFormula||0)-(a.orderByFormula||0);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
+  var ordTip=tipAttr('Замовити за формулою',[],'Темп на день × тренд місяця × 150 днів, мінус залишок, мінус товар у дорозі. Без поправок людини: остаточне замовлення складається в розмові з агентом.');
+  var t='<input class="find" type="search" placeholder="Знайти товар за назвою або кодом" data-find><div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>У дорозі</th><th>Продано<br>за 30 днів</th><th>Продано<br>за 90 днів</th><th>Темп<br>на день</th><th>Потреба<br>на 5 міс.</th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Закінчиться<br>до приходу</th><th><span class="hq"'+ordTip+'>Замовити<br>за формулою</span></th></tr>';
+  its.forEach(function(x){var out=+x.stock===0,pc=x.pace==null?'<span class="mut">—</span>':(+x.pace).toFixed(2).replace('.',',');
+    if(x.paceUnreliable)pc='<span class="wm"'+tipAttr('Темп ненадійний',[['Днів у наявності за '+pmN,nn(x.paceInStockDays),'#f87171'],['Продано за '+pmN,nn(x.paceSold),'#7f8aa3']],'Товар був у наявності замало днів, тож темп може бути далеким від справжнього.')+'>'+pc+'<i></i></span>';
     t+='<tr class="fr"><td><div class="pn"><b>'+esc(x.name||x.title||x.sku)+'</b>'+(out&&+x.sold90>0?'<span class="st bad">закінчився</span>':'')+'<div>'+esc([x.name?x.title:'',x.sku].filter(Boolean).join(' · '))+'</div></div></td>'+
-      '<td>'+num(x.stock)+' шт</td><td>'+nn(x.sold30)+'</td><td>'+nn(x.sold90)+'</td><td>'+(ms.length?spark(ms):'—')+'</td>'+
-      '<td>'+(low?'<span class="wm"'+tipAttr('Темп може бути занижений',[['Днів без товару з останніх '+num(x.historyDays30),num(x.daysWithoutStock30),'#f87171']])+'>':'')+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+(low?'<i></i></span>':'')+'</td>'+
-      '<td class="mut">'+(out?'—':x.endsOn?dmy(x.endsOn):'—')+'</td>'+
+      '<td>'+num(x.stock)+' шт</td>'+
       '<td>'+(x.incomingUnits?num(x.incomingUnits)+' шт<div class="sm">'+dmy(x.incomingArrival)+'</div>':'<span class="mut">—</span>')+'</td>'+
-      '<td>'+(x.lastsUntilArrival===true?'<span class="st on yn">Так</span>':x.lastsUntilArrival===false?'<span class="st bad yn">Ні</span>':'<span class="mut">—</span>')+'</td>'+
-      '<td>'+mv(x.value)+'</td></tr>'});
+      '<td>'+nn(x.sold30)+'</td><td>'+nn(x.sold90)+'</td><td>'+pc+'</td>'+
+      '<td>'+(x.need5m==null?'<span class="mut">—</span>':num(x.need5m)+' шт')+'</td>'+
+      '<td>'+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+'</td>'+
+      '<td class="mut">'+(out?'—':x.endsOn?dmy(x.endsOn):'—')+'</td>'+
+      '<td>'+(x.endsBeforeArrival===true?'<span class="st bad yn">Так</span>':x.endsBeforeArrival===false?'<span class="st on yn">Ні</span>':'<span class="mut">—</span>')+'</td>'+
+      '<td class="ord">'+(x.orderByFormula==null?'<span class="mut">—</span>':+x.orderByFormula>0?'<b>'+num(x.orderByFormula)+' шт</b>':'<span class="mut">0</span>')+'</td></tr>'});
   t+='</table></div>';
-  h+=card('Залишки і темп продажів','Прогноз «вистачить на днів» рахується за темпом останніх 30 днів. Продажі за 90 днів — це цикл постачання: стільки проходить від замовлення до приходу товару.',t,
-    'Стовпчики «Продажі по місяцях» — останні '+((M.months||[]).length)+' місяців, світлий стовпчик — поточний неповний місяць; наведіть мишку, щоб побачити цифри. «—» у колонці «Вистачить на днів» означає, що за 30 днів продажів не було. Червона крапка біля цифри «Вистачить на днів» означає, що частину останніх 30 днів товару не було на складі, тому темп може бути занижений; наведіть мишку на цифру. Позначок «мало / багато» тут немає: лише факти.');
+  h+=card('Замовлення за формулою','Темп на день — продажі за '+pmN+', поділені на дні, коли товар був у наявності. «Потреба», «Вистачить на днів» і «Закінчиться» — прогноз: темп × тренд місяця ('+trS+').',t,
+    'Спершу йдуть товари, які формула радить замовити, далі за датою «Закінчиться». «Закінчиться до приходу»: «Так» означає, що залишок скінчиться раніше, ніж прибуде найближча поставка; «—» означає, що поставки в дорозі немає. Червона крапка біля темпу: товар був у наявності замало днів, наведіть мишку на цифру. Формула не враховує поправок людини: остаточне замовлення складається в розмові з агентом (кнопка праворуч унизу).');
   (ST.incoming||[]).forEach(function(sh){var by={};(ST.items||[]).forEach(function(x){by[x.sku]=x});
     var tt='<div class="tw"><table><tr><th>Товар</th><th>Їде, штук</th><th>Зараз на складі</th><th>Продано за 30 днів</th><th>Продано за 90 днів</th><th>Вистачить на днів</th></tr>';
     (sh.items||[]).forEach(function(i){var x=by[i.sku];tt+='<tr><td><div class="pn"><b>'+esc(i.name||i.sku)+'</b>'+(i.isNew?'<span class="st on">новинка</span>':'')+'<div>'+esc(i.sku)+'</div></div></td><td>'+num(i.units)+'</td><td>'+(x?num(x.stock)+' шт':'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold30):'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold90):'<span class="mut">—</span>')+'</td><td>'+(x&&x.daysOfStock!=null?num(x.daysOfStock):'<span class="mut">—</span>')+'</td></tr>'});
     tt+='<tr class="sum"><td>Разом</td><td>'+num(sh.units)+'</td><td></td><td></td><td></td><td></td></tr></table></div>';
-    h+='<div style="height:16px"></div>'+card('Товар у дорозі: '+esc(sh.code||''),esc(sh.name||'')+' · планове прибуття '+dmy(sh.plannedArrival)+(sh.daysToArrival!=null?', через '+num(sh.daysToArrival)+' дн.':'')+(sh.status?' · '+esc(sh.status):''),tt)});
+    h+='<div style="height:16px"></div>'+card('У дорозі: '+esc(sh.code||''),esc(sh.name||'')+' · планове прибуття '+dmy(sh.plannedArrival)+(sh.daysToArrival!=null?', через '+num(sh.daysToArrival)+' дн.':'')+(sh.status?' · '+esc(sh.status):''),tt)});
   return h}
 
 var FN=null,FNbusy=0,FNerr=0;
@@ -603,7 +612,7 @@ function pageFunnel(){fnLoad();
   h+='<div style="height:16px"></div><div class="row">'+card('Кинуті оформлення','Покупець почав оформлення в Shopify і не завершив. Перевірочні покупки команди не враховано. Дані з 03.11.2026',a1)+card('Покупки за способами оплати','Замовлення сайту, які відбулися',a2)+'</div>';
   return h}
 
-var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['funnel','Воронка','eco',2],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Запаси','stock',0],['deliv','Доставка','deliv',0],['ret','Повернення','ret',0],['price','Ціноутворення','price',0]];
+var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['funnel','Воронка','eco',2],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Замовлення зараз','stock',0],['deliv','Доставка','deliv',0],['ret','Повернення','ret',0],['price','Ціноутворення','price',0]];
 var SOON={deliv:'Тут будуть показники доставки замовлень.',ret:'Тут будуть повернення товарів і їхні причини.',price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'};
 function pageSoon(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ у розробці</h3><div class="mut">'+SOON[S.tab]+' Ми вже працюємо над цим розділом, він з\'явиться тут, щойно будуть готові дані.</div></div>'}
 function secOf(){if(S.card){var k0=S.card.charAt(0);return k0==='s'?'eco':k0==='c'?'cre':'unit'}var t=TABS.filter(function(x){return x[0]===S.tab})[0];return t?t[2]:'eco'}
@@ -622,7 +631,7 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
     deliv:'<svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
     ret:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
     price:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6"/><circle cx="9.3" cy="9.3" r=".9"/><circle cx="14.7" cy="14.7" r=".9"/></svg>'};
-  var SECS=[['eco','Продажі','home'],['unit','Юніт-економіка','goods'],['stock','Запаси','stock'],['cre','Креативи','cre'],['deliv','Доставка','deliv'],['ret','Повернення','ret'],['price','Ціноутворення','price']];
+  var SECS=[['eco','Продажі','home'],['unit','Юніт-економіка','goods'],['stock','Замовлення зараз','stock'],['cre','Креативи','cre'],['deliv','Доставка','deliv'],['ret','Повернення','ret'],['price','Ціноутворення','price']];
   var monTab=!S.card&&TABS.some(function(t){return t[0]===S.tab&&t[3]===1}),prodCmp=S.card&&S.card.charAt(0)==='p';
   var sd='<div class="sh"><span class="br">Lumpurini<small>Табло показників</small></span><button class="tg" data-side="toggle" title="Згорнути або розгорнути меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>';
   SECS.forEach(function(x){var on=sec===x[0];sd+='<button class="sb'+(on?' on':'')+'" data-go="tab='+x[2]+'" data-sec="'+x[0]+'" title="'+x[1]+'">'+IC[x[0]]+'<span>'+x[1]+(SOON[x[0]]?'<small class="soon">у розробці</small>':'')+'</span></button>';
@@ -631,7 +640,7 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
     if(monTab||prodCmp)sd+=monthChipsSide();
     if(x[0]==='cre')sd+=crPeriodSide();
     if(!S.card&&S.tab==='funnel')sd+=fnSide();
-    if(x[0]==='stock'&&!S.card)sd+='<div class="sctl"><span class="navl">Порядок</span><div class="g one"><button class="chip'+(S.so!=='val'?' on':'')+'" data-set="so=end">Що закінчується раніше</button><button class="chip'+(S.so==='val'?' on':'')+'" data-set="so=val">Де лежать гроші</button></div></div>'});
+    });
   sd+='<div class="ft"><span class="navl">Валюта</span><div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div><button class="cur1" data-set="cur='+(S.cur==='pln'?'eur':'pln')+'" title="Перемкнути валюту">'+(S.cur==='pln'?'zł':'€')+'</button></div>';
   var sideEl=document.getElementById('side'),st0=sideEl.scrollTop;sideEl.innerHTML=sd;sideEl.scrollTop=st0;
   var secName=SECS.filter(function(x){return x[0]===sec})[0][1],tn=S.card?'':(TABS.filter(function(t){return t[0]===S.tab})[0]||[])[1]||'';
@@ -657,7 +666,7 @@ var tip=document.getElementById('tip');
 document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');
   document.querySelectorAll('svg.hov').forEach(function(s){s.classList.remove('hov')});document.querySelectorAll('.hit.act').forEach(function(s){s.classList.remove('act')});
   if(!t){tip.style.display='none';return}var d=JSON.parse(t.dataset.tip);t.classList.add('act');var sv=t.closest('svg');if(sv&&t.tagName!=='rect')sv.classList.add('hov');
-  tip.innerHTML='<b>'+esc(d.t)+'</b>'+d.r.map(function(r){return '<div class="tr"><span><i style="background:'+r[2]+'"></i>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>'}).join('');
+  tip.innerHTML='<b>'+esc(d.t)+'</b>'+(d.x?'<div class="tx">'+esc(d.x)+'</div>':'')+d.r.map(function(r){return '<div class="tr"><span><i style="background:'+r[2]+'"></i>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>'}).join('');
   tip.style.display='block';var w=tip.offsetWidth,h=tip.offsetHeight,x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'});
 /* Вікно агента. Сервер підключається через window.__tabloAgent (data.js): send({page,name,conversation,text}) -> {text,message,file}; rate({message,rating,comment}). */
 var AG={open:false,name:null,code:null,conv:null,busy:false,msgs:[],started:false,slow:null};
