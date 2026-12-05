@@ -61,6 +61,8 @@ td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-rig
 .tw{overflow-x:auto}
 .card.lead{font-size:16px;margin-bottom:16px;padding:14px 18px}.card.lead b{font-size:18px}
 .badn{color:var(--bad)}
+.fsrc h4 small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
+.rmini .rl{display:none}.rmini .ring{margin-top:8px}.rmini .ring svg{width:150px;flex:0 0 150px}
 .qm{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid #fbbf24;color:#fbbf24;font-size:12px;font-weight:700;margin-left:7px;cursor:help;vertical-align:1px}
 .grow{color:#fbbf24}
 td.act.pr{font-size:13px;font-weight:600;max-width:260px}
@@ -650,18 +652,6 @@ function fnDiagram(steps,small){var u0=+steps[0].users||0;if(!u0)return '<div cl
     h+='<div class="frw"><div class="fs"><div class="ftz" style="background:'+c+';clip-path:polygon('+(50-a/2).toFixed(1)+'% 0,'+(50+a/2).toFixed(1)+'% 0,'+(50+b/2).toFixed(1)+'% 100%,'+(50-b/2).toFixed(1)+'% 100%)"></div><b>'+num(st.users)+'</b></div>'+
       '<div class="fx"><div class="fnm"><i style="background:'+c+'"></i>'+esc(st.step_name)+'</div><div class="fp">'+(i?'<span style="color:'+c+'">'+p1(st.pct_of_prev_step)+'</span> від попереднього кроку'+(small?'':' · '+p1(st.pct_of_first_step)+' від усіх, хто зайшов'):(small?'початок шляху':'усі, хто зайшов на сайт'))+'</div></div></div>'});
   return h+'</div>'}
-var CN_UA={'Poland':'Польща','United States':'США','Czechia':'Чехія','Germany':'Німеччина','United Kingdom':'Велика Британія','Ireland':'Ірландія','Sweden':'Швеція','India':'Індія','China':'Китай','(not set)':'Не визначено','Singapore':'Сінгапур','Spain':'Іспанія','South Korea':'Південна Корея','France':'Франція','Cyprus':'Кіпр','Hong Kong':'Гонконг','Slovakia':'Словаччина','Hungary':'Угорщина','Canada':'Канада','Brazil':'Бразилія','Japan':'Японія','Austria':'Австрія','Netherlands':'Нідерланди','Norway':'Норвегія','Italy':'Італія','Romania':'Румунія','Lithuania':'Литва','Belgium':'Бельгія','Switzerland':'Швейцарія','Denmark':'Данія','Finland':'Фінляндія','Australia':'Австралія','Armenia':'Вірменія','Egypt':'Єгипет','Türkiye':'Туреччина','Turkey':'Туреччина','Latvia':'Латвія','Estonia':'Естонія','Bulgaria':'Болгарія','Portugal':'Португалія','Greece':'Греція'};
-function fnCountries(){var C=(FN&&FN.countries)||[];if(!C.length)return '';
-  var wk=[],seen={};C.forEach(function(x){if(!seen[x.week_start]){seen[x.week_start]=1;wk.push(x.week_start)}});wk.sort().reverse();wk=wk.slice(0,8);
-  var by={},tot={},pur={};C.forEach(function(x){if(wk.indexOf(x.week_start)<0)return;(by[x.country]=by[x.country]||{})[x.week_start]=x;tot[x.country]=(tot[x.country]||0)+(+x.users||0);pur[x.country]=(pur[x.country]||0)+(+x.purchases||0)});
-  var all=Object.keys(by).sort(function(a,b){return tot[b]-tot[a]}),top=all.filter(function(c,i){return c!=='(not set)'&&(i<8||pur[c]>0)}),rest=all.filter(function(c){return top.indexOf(c)<0});
-  function wl(w,i){var e=new Date(w+'T00:00:00Z');e.setUTCDate(e.getUTCDate()+6);var es=e.toISOString().slice(0,10);return (i===0?'Цей тиждень<br>':'')+w.slice(8,10)+'.'+w.slice(5,7)+'–'+es.slice(8,10)+'.'+es.slice(5,7)}
-  function cell(u,p){return '<td>'+(u?num(u):'<span class="mut">—</span>')+(p?'<div class="cb">'+num(p)+' '+(p===1?'покупка':p<5?'покупки':'покупок')+'</div>':'')+'</td>'}
-  var t='<div class="tw"><table><tr><th>Країна</th>'+wk.map(function(w,i){return '<th>'+wl(w,i)+'</th>'}).join('')+'</tr>';
-  top.forEach(function(c){t+='<tr><td><b>'+esc(CN_UA[c]||c)+'</b></td>'+wk.map(function(w){var x=by[c][w];return cell(x?+x.users:0,x?+x.purchases:0)}).join('')+'</tr>'});
-  if(rest.length)t+='<tr><td><b>Інші країни</b><div class="sm" style="max-width:none">'+num(rest.length)+' країн</div></td>'+wk.map(function(w){var u=0,pp=0;rest.forEach(function(c){var x=by[c][w];if(x){u+=+x.users||0;pp+=+x.purchases||0}});return cell(u,pp)}).join('')+'</tr>';
-  t+='</table></div>';
-  return '<div style="height:16px"></div>'+card('Країни: відвідали й купили','Довідка з Google Analytics по тижнях, не залежить від обраного періоду. Велике число — відвідувачі, зелений підпис — покупки.',t,'Показано країни з найбільшою кількістю відвідувачів і всі країни, де були покупки; решта зібрана в «Інші країни». Україну не враховано. Відвідувачів між тижнями додавати не можна: одна людина може прийти в різні тижні.')}
 function pageFunnel(){fnLoad();
   if(!FN)return '<div class="card"><div class="mut">'+(FNerr?'Не вдалося отримати дані воронки. Оновіть сторінку за хвилину.':'Завантаження даних воронки…')+'</div></div>';
   var ps=fnPeriods(),cur=ps.filter(function(x){return x[0]===S.fp})[0]||ps[0];if(!cur)return '<div class="card"><div class="mut">Даних воронки ще немає.</div></div>';
@@ -670,21 +660,17 @@ function pageFunnel(){fnLoad();
   var df=P.data_from||{},dn=[];[['ga4','кроки воронки'],['orders','замовлення'],['abandoned','кинуті оформлення']].forEach(function(x){if(df[x[0]]&&df[x[0]]>P.period_start)dn.push(x[1]+' з '+dmy(df[x[0]]))});
   if(dn.length)h+='<div class="sub" style="margin:-8px 0 14px;color:var(--dim)">Дані за цей період неповні: '+dn.join(', ')+'.</div>';
   var noGa='Даних Google Analytics за цей період ще немає. Кроки воронки з\'являться тут після завантаження.';
-  h+='<div class="grid">'+(ga?kpi('Зайшли на сайт',num(all.steps[0].users),'','людей за період'):'')+
-    kpi('Купили за Google Analytics',ga?num(all.purchases):'—','',ga?'покупок':'даних ще немає')+
-    kpi('Замовлень у Shopify',num(P.shopify_orders),'','для звірки з покупками Google Analytics · без скасованих')+
-    kpi('Кинуті оформлення',num(ab.count),'','на суму '+num(ab.total_pln)+' zł')+'</div>';
+  var pm=P.payment_methods||[],a2=pm.length?ring(pm.map(function(x){return {name:PAY_UA[x.payment_method]||x.payment_method,value:+x.orders||0,tl:'Замовлень',tv:num(x.orders)}}),num(P.shopify_orders),'замовлень'):'<div class="mut">Замовлень за період не було.</div>';
+  h+='<div class="grid ftop">'+(ga?kpi('Зайшли на сайт',num(all.steps[0].users),'','людей за період'):'')+
+    kpi('Кинуті оформлення',num(ab.count),'','на суму '+num(ab.total_pln)+' zł · без перевірочних покупок команди')+
+    '<div class="card rmini"><div class="kl">Покупки за способами оплати</div>'+a2+'</div></div>';
   var f;if(ga)f=fnDiagram(all.steps,false);
   else f='<div class="mut">'+noGa+'</div>';
   h+=card('Шлях покупця','Скільки людей дійшло до кожного кроку і який відсоток перейшов із попереднього',f,ga?'Число всередині — люди, що дійшли до кроку. Людина рахується один раз за період. Ширина смуг умовна: звуження показане наочно, не в точному масштабі.'+(all.steps.some(function(x){return x.pct_of_prev_step>100})?' Крок може бути більшим за попередній: Google Analytics фіксує подію «вказали оплату» не в усіх покупців.':''):'');
   var sg=gs.filter(function(g){return g.source_group!=='all'}),t;
-  if(ga&&sg.length)t='<div class="row" style="margin-bottom:0">'+sg.map(function(g){return '<div class="fsrc"><h4>'+(SRC_UA[g.source_group]||esc(g.source_group))+'</h4>'+fnDiagram(g.steps||[],true)+'</div>'}).join('')+'</div>';
+  if(ga&&sg.length)t='<div class="row" style="margin-bottom:0">'+sg.map(function(g){return '<div class="fsrc"><h4>'+(SRC_UA[g.source_group]||esc(g.source_group))+'<small>'+({meta:'Facebook та Instagram',tiktok:'реклама TikTok',other:'прямі заходи, пошук Google, інші сайти'}[g.source_group]||'&nbsp;')+'</small></h4>'+fnDiagram(g.steps||[],true)+'</div>'}).join('')+'</div>';
   else t='<div class="mut">'+noGa+'</div>';
-  h+='<div style="height:16px"></div>'+card('Воронка за джерелами','Meta — Facebook та Instagram; решта — усі інші джерела разом із прямими заходами',t,ga?'Суму по джерелах із загальною воронкою не порівнюйте: одна людина могла прийти з кількох джерел.':'');
-  var a1='<div class="ab"><div><b>'+num(ab.count)+'</b><span>кинутих оформлень</span></div><div><b>'+num(ab.with_address)+'</b><span>з указаною адресою</span></div><div><b>'+num(ab.without_address)+'</b><span>без адреси</span></div><div><b>'+num(ab.total_pln)+' zł</b><span>сума кинутих кошиків</span></div></div>';
-  var pm=P.payment_methods||[],a2=pm.length?ring(pm.map(function(x){return {name:PAY_UA[x.payment_method]||x.payment_method,value:+x.orders||0,tl:'Замовлень',tv:num(x.orders)}}),num(P.shopify_orders),'замовлень'):'<div class="mut">Замовлень за період не було.</div>';
-  h+='<div style="height:16px"></div><div class="row">'+card('Кинуті оформлення','Покупець почав оформлення в Shopify і не завершив. Перевірочні покупки команди не враховано. Дані з 03.11.2026',a1)+card('Покупки за способами оплати','Замовлення сайту, які відбулися',a2)+'</div>';
-  h+=fnCountries();
+  h+='<div style="height:16px"></div>'+card('Воронка за джерелами','',t,ga?'Суму по джерелах із загальною воронкою не порівнюйте: одна людина могла прийти з кількох джерел.':'');
   return h}
 
 var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['funnel','Воронка','eco',2],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Замовлення зараз','stock',0],['soon','Скоро закінчиться','stock',0],['surplus','Надлишок','stock',0],['deliv','Доставка','deliv',0],['ret','Повернення','ret',0],['price','Ціноутворення','price',0]];
