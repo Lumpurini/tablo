@@ -465,7 +465,7 @@ var ST_UA={ACTIVE:'активне',PAUSED:'на паузі',ADSET_PAUSED:'гру
 function stPill(s){return '<span class="st'+(s==='ACTIVE'?' on':'')+'">'+esc(ST_UA[s]||s||'—')+'</span>'}
 function crName(c){return c.code||((c.ads&&c.ads[0]&&c.ads[0].name)||c.key)}
 function crPeriodChips(){return ''}
-function crPeriodSide(){return '<div class="sctl"><span class="navl">Період</span><div class="g one">'+[['7','7 днів'],['28','28 днів'],['all','Увесь час']].map(function(p){return '<button class="chip'+(S.cp===p[0]?' on':'')+'" data-set="cp='+p[0]+'">'+p[1]+'</button>'}).join('')+'</div></div>'}
+function crPeriodSide(){return '<div class="sctl"><span class="navl">Період</span><div class="g one">'+[['7','Останні 7 днів'],['28','Останні 28 днів'],['all','Увесь час']].map(function(p){return '<button class="chip'+(S.cp===p[0]?' on':'')+'" data-set="cp='+p[0]+'">'+p[1]+'</button>'}).join('')+'</div></div>'}
 function crRows(list,sc){var h='';[['3 і більше','3 і більше реальних замовлень із запуску'],['1–2','1–2 реальні замовлення із запуску'],['0','Без реальних замовлень із запуску']].forEach(function(g){
     var a=list.filter(function(c){return c.group===g[0]}).sort(function(x,y){return ((y[sc].spend||{}).pln||0)-((x[sc].spend||{}).pln||0)});if(!a.length)return;
     h+='<tr class="grp"><td colspan="10">'+g[1]+' · '+a.length+'</td></tr>';
@@ -545,7 +545,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
 
 var FN=null,FNbusy=0,FNerr=0;
 function fnLoad(){if(FN||FNbusy||!window.__tabloFunnel)return;FNbusy=1;FNerr=0;window.__tabloFunnel().then(function(b){FN=b;FNbusy=0;render()}).catch(function(){FNbusy=0;FNerr=1;render()})}
-function fnPeriods(){if(!FN)return [];var o=[],w=(FN.weeks||[])[0],ms=FN.months||[];if(w)o.push(['w','Тиждень',w]);ms.forEach(function(m,i){if(i<2)o.push(['m'+i,i?'Минулий місяць':'Місяць',m])});(FN.ranges||[]).forEach(function(r){var k=r.period_type==='3m'?'3 місяці':r.period_type==='6m'?'6 місяців':null;if(k)o.push([r.period_type,k,r])});return o}
+function fnPeriods(){if(!FN)return [];var o=[],w=(FN.weeks||[])[0],ms=FN.months||[];if(w)o.push(['w','Минулий тиждень',w]);ms.forEach(function(m,i){if(i<2)o.push(['m'+i,i?'Минулий місяць':'Цей місяць',m])});(FN.ranges||[]).forEach(function(r){var k=r.period_type==='3m'?'Останні 3 місяці':r.period_type==='6m'?'Останні 6 місяців':null;if(k)o.push([r.period_type,k,r])});return o}
 function fnSide(){var p=fnPeriods();if(!p.length)return '';return '<div class="sctl"><span class="navl">Період</span><div class="g one">'+p.map(function(x){return '<button class="chip'+(S.fp===x[0]?' on':'')+'" data-set="fp='+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
 var PAY_UA={'Cash on Delivery (COD)':'Оплата при отриманні','Shopify Payments':'Оплата онлайн (картка, BLIK)','manual':'Внесено вручну'};
 var SRC_UA={meta:'Meta',tiktok:'TikTok',other:'Решта'};
