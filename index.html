@@ -67,6 +67,7 @@ td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-rig
 .big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}.bgc .kl{font-size:15px;margin-bottom:12px}.bgr{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.dn{width:170px;flex:0 0 170px}.dnv{fill:var(--fg);font-size:26px;font-weight:700}.dns{fill:var(--mute);font-size:12px}
 .bgt{flex:1;min-width:150px}.bgt>div{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;color:var(--mute);font-size:13px;margin-bottom:10px}.bgt b{display:block;flex-basis:100%;font-size:26px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}.bgt b.rd{color:#f87171}.bgt b.grow{color:#fbbf24}.bgt .lg{width:10px;height:10px;border-radius:3px;display:inline-block}.bgc p{color:var(--mute);font-size:13px;margin:6px 0 0;line-height:1.45}
 .bgc.stg{border-color:rgba(248,113,113,.5)}.bgc.stg.wait{border-style:dashed;border-color:var(--line)}.bgw{font-size:22px;font-weight:700;color:var(--mute);margin:26px 0 10px}.bgn{font-size:44px;font-weight:700;color:#f87171;margin:14px 0 6px}
+.rtl{font-size:13px;color:var(--mute);margin:14px 0 0;line-height:1.5}.rtl q{color:var(--fg);quotes:"«" "»"}.rtl div{margin-top:6px}
 .eurow>.eub{flex:1 1 300px;min-width:0}.eub h4{margin:0 0 10px;font-size:15px;font-weight:600}.eur{display:grid;grid-template-columns:118px 1fr 62px;gap:10px;align-items:center;padding:5px 0;font-size:13px}.eur .en{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ebar{display:block;height:14px;border-radius:4px;background:var(--panel2);overflow:hidden}.ebar i{display:block;height:100%;border-radius:4px}.eur b{text-align:right;font-variant-numeric:tabular-nums}
 .fsrc h4 small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
 .rmini .rl{display:none}.rmini .ring{margin-top:8px}.rmini .ring svg{width:150px;flex:0 0 150px}
@@ -684,6 +685,36 @@ function pageEurope(){fnLoad();
   var rs=rest.reduce(function(a,c){return a+(+c.revenue_pln||0)},0),r2=rs>0?ring(rest.map(function(c){return {name:c._n,value:+c.revenue_pln||0,color:c._col,tl:'Сума покупок',tv:num(c.revenue_pln)+' zł'}}),num(rs),'zł'):'<div class="mut">Покупок з інших країн Європи за період не було.</div>';
   h+='<div style="height:16px"></div><div class="row">'+card('Уся Європа','Частка країн у сумі покупок',r1)+card('Європа без Польщі','Ті самі країни, якщо Польщу прибрати',r2)+'</div>';
   return h}
+var RT=null,RTbusy=0,RTerr=0;
+function rtLoad(){if(RT||RTbusy||!window.__tabloReturns)return;RTbusy=1;RTerr=0;window.__tabloReturns().then(function(b){RT=b;RTbusy=0;render()}).catch(function(){RTbusy=0;RTerr=1;render()})}
+var RT_RS={'Pomyłka przy zakupie':'Помилка під час покупки','Zakup się nie spodobał':'Покупка не сподобалась','Inne':'Інше','Nie wybrano':'Причину не вказано','Opóźnienie w przesyłce':'Затримка доставки','Produkt uszkodzony':'Товар пошкоджений','Produkt niezgodny z opisem':'Товар не відповідає опису'};
+var RT_CN={PL:'Польща',SK:'Словаччина',CZ:'Чехія',HU:'Угорщина',DE:'Німеччина'};
+function pageReturns(){rtLoad();
+  if(!RT)return '<div class="card"><div class="mut">'+(RTerr?'Не вдалося отримати дані повернень. Оновіть сторінку за хвилину.':'Завантаження даних повернень…')+'</div></div>';
+  var M=RT.meta||{},T=RT.totals||{},sd=+M.stuck_days||14,stuck=RT.stuck||[];
+  function pc(x){return x==null?'—':(Math.round(x*1000)/10).toString().replace('.',',')+' %'}
+  function dnt(part,whole,colr,mid,sub){var rr=59,w=22,C=2*Math.PI*rr,f=whole?Math.min(1,part/whole):0;return '<svg viewBox="0 0 160 160" class="dn"><circle cx="80" cy="80" r="'+rr+'" fill="none" stroke="#2a3040" stroke-width="'+w+'"/><circle cx="80" cy="80" r="'+rr+'" fill="none" stroke="'+colr+'" stroke-width="'+w+'" stroke-dasharray="'+Math.max(f?4:0,C*f).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 80 80)"/><text x="80" y="78" text-anchor="middle" class="dnv">'+mid+'</text><text x="80" y="98" text-anchor="middle" class="dns">'+sub+'</text></svg>'}
+  var h='<div class="sub" style="margin:0 0 14px">Allegro та інтернет-магазин · '+dmy(M.from)+' – '+dmy(M.to)+'</div>';
+  var sv=stuck.reduce(function(a,x){return a+(+x.value_pln||0)},0),snr=stuck.filter(function(x){return !x.refunded}).length;
+  h+='<div class="big3">'+
+    '<div class="card bgc"><div class="kl">Замовлення</div><div class="bgr">'+dnt(+T.returns,+T.orders,'#f87171',pc(T.share_of_orders),'повернули')+'<div class="bgt"><div><span class="lg" style="background:#f87171"></span>Повернень<b class="rd">'+num(T.returns)+'</b></div><div><span class="lg" style="background:#2a3040"></span>Замовлень за період<b>'+num(T.orders)+'</b></div></div></div></div>'+
+    '<div class="card bgc"><div class="kl">Гроші</div><div class="bgr">'+dnt(+T.returned_value_pln,+T.sold_value_pln,'#fbbf24',pc(T.share_of_value),'продажів')+'<div class="bgt"><div><span class="lg" style="background:#fbbf24"></span>Повернули товару на<b class="grow">'+num(T.returned_value_pln)+' zł</b></div><div><span class="lg" style="background:#2a3040"></span>Продали на<b>'+num(T.sold_value_pln)+' zł</b></div><p>Гроші покупцям уже повернули за '+num(T.refunded_count)+' із '+num(T.returns)+' повернень: '+num(T.refund_pln)+' zł.</p></div></div></div>'+
+    '<div class="card bgc stg'+(stuck.length?'':' wait')+'"><div class="kl">Зависли довше '+sd+' днів</div>'+(stuck.length?'<div class="bgn">'+num(stuck.length)+'</div><p>Повернення на '+num(sv)+' zł досі не закриті. '+(snr?'У '+num(snr)+' з них гроші покупцеві ще не повернули.':'Гроші покупцям уже повернули за всі.')+' Список унизу сторінки.</p>':'<div class="bgw">немає</div><p>Усі повернення закриті вчасно.</p>')+'</div></div>';
+  var rs=(RT.reasons||[]).slice(),mx=Math.max.apply(null,rs.map(function(x){return +x.units||0}).concat([1])),cm=[];
+  var rb='<div class="eub">'+rs.map(function(x){var v=+x.units||0;(x.comments||[]).forEach(function(c){cm.push(c)});return '<div class="eur" style="grid-template-columns:190px 1fr 62px"><span class="en">'+esc(RT_RS[x.reason]||x.reason)+'</span><span class="ebar"><i style="width:'+(v?Math.max(1.5,v/mx*100):0)+'%;background:#f87171"></i></span><b>'+num(v)+' шт</b></div>'}).join('')+'</div>';
+  if(cm.length)rb+='<div class="rtl">Що написали покупці (мовою оригіналу):'+cm.map(function(c){return '<div>'+esc(c.name)+', '+dmy(c.date)+': <q>'+esc(c.comment)+'</q></div>'}).join('')+'</div>';
+  var IS={accepted:['Прийнято складом','#22c55e'],damaged:['Пошкоджено','#f87171'],not_set:['Стан не проставлено','#64748b']};
+  var ist=ring((RT.item_status||[]).map(function(x){var d=IS[x.key]||[x.status,'#94a3b8'];return {name:d[0],value:+x.units||0,color:d[1],tl:'Одиниць',tv:num(x.units)+' шт'}}),num(T.units_returned),'шт');
+  h+='<div class="row">'+card('Причини повернень','Що вказав покупець, у штуках товару',rb)+card('Стан поверненого товару','Що проставив склад після огляду',ist,'«Стан не проставлено» означає, що склад ще не оглянув товар або товар ще не надійшов.')+'</div>';
+  var t='<div class="tw"><table><tr><th>Товар</th><th>Повернули, шт</th><th>Продали, шт</th><th>Частка<br>повернень</th><th>Сума<br>повернень, zł</th></tr>';
+  (RT.products||[]).forEach(function(x){t+='<tr><td class="l"><b>'+esc(x.name)+'</b><div class="mut" style="font-size:12px">'+esc(x.sku)+'</div></td><td>'+num(x.units_returned)+'</td><td>'+num(x.units_sold)+'</td><td>'+pc(x.share_of_units)+'</td><td>'+num(x.returned_value_pln)+'</td></tr>'});
+  t+='</table></div>';
+  h+='<div style="height:16px"></div>'+card('Довідка: які товари повертають','Продажі й повернення за той самий період',t,'Частка рахується в штуках. У товарів із малими продажами одна річ уже дає великий відсоток.');
+  if(stuck.length){t='<div class="tw"><table><tr><th>Товар</th><th>Створено</th><th>Днів<br>відкрите</th><th>Канал</th><th>Країна</th><th>Сума, zł</th><th>Гроші<br>повернули</th></tr>';
+    stuck.forEach(function(x){t+='<tr><td class="l"><b>'+esc(x.items)+'</b><div class="mut" style="font-size:12px">'+esc(x.reference)+'</div></td><td>'+dmy(x.date)+'</td><td><b>'+num(x.days)+'</b></td><td>'+esc(x.channel)+'</td><td>'+esc(RT_CN[x.country]||x.country)+'</td><td>'+num(x.value_pln)+'</td><td><span class="st yn '+(x.refunded?'on':'bad')+'">'+(x.refunded?'Так':'Ні')+'</span></td></tr>'});
+    t+='</table></div>';
+    h+='<div style="height:16px"></div>'+card('Довідка: завислі повернення','Відкриті довше '+sd+' днів, найстаріші зверху',t)}
+  return h}
 function pageFunnel(){fnLoad();
   if(!FN)return '<div class="card"><div class="mut">'+(FNerr?'Не вдалося отримати дані воронки. Оновіть сторінку за хвилину.':'Завантаження даних воронки…')+'</div></div>';
   var ps=fnPeriods(),cur=ps.filter(function(x){return x[0]===S.fp})[0]||ps[0];if(!cur)return '<div class="card"><div class="mut">Даних воронки ще немає.</div></div>';
@@ -707,12 +738,12 @@ function pageFunnel(){fnLoad();
   return h}
 
 var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1],['msources','Канали і джерела','eco',1],['ads','Реклама','eco',1],['funnel','Воронка','eco',2],['europe','Продажі в Європі','eco',2],['goods','Товари: цей місяць','unit',0],['mgoods','Товари: по місяцях','unit',1],['cre','Креативи','cre',0],['stock','Замовлення зараз','stock',0],['soon','Скоро закінчиться','stock',0],['surplus','Надлишок','stock',0],['deliv','Доставка','deliv',0],['ret','Повернення','deliv',0],['price','Ціноутворення','price',0]];
-var SOON={deliv:'Тут будуть показники доставки замовлень.',ret:'Тут будуть повернення товарів і їхні причини.',price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'};
+var SOON={deliv:'Тут будуть показники доставки замовлень.',price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'};
 function pageSoon(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ у розробці</h3><div class="mut">'+SOON[S.tab]+' Ми вже працюємо над цим розділом, він з\'явиться тут, щойно будуть готові дані.</div></div>'}
 function secOf(){if(S.card){var k0=S.card.charAt(0);return k0==='s'?'eco':k0==='c'?'cre':'unit'}var t=TABS.filter(function(x){return x[0]===S.tab})[0];return t?t[2]:'eco'}
 function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(S.m)<0)S.m=closed().slice(-1)[0]||cm;
   var body;if(S.card){var ck=S.card.charAt(0),cid=S.card.slice(2);body=ck==='s'?cardSource(cid):ck==='c'?cardCreative(cid):ck==='q'?cardProductNow(cid):cardProduct(cid)}
-  else body={europe:pageEurope,soon:pageStock,surplus:pageStock,home:pageHome,goods:pageGoods,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCreatives,stock:pageStock,deliv:pageSoon,ret:pageSoon,price:pageSoon,funnel:pageFunnel}[S.tab]();
+  else body={europe:pageEurope,soon:pageStock,surplus:pageStock,home:pageHome,goods:pageGoods,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCreatives,stock:pageStock,deliv:pageSoon,ret:pageReturns,price:pageSoon,funnel:pageFunnel}[S.tab]();
   var upd=M.updatedAt?M.updatedAt.slice(8,10)+'.'+M.updatedAt.slice(5,7)+' о '+M.updatedAt.slice(11):'—';
   var stale=false;try{var nowW=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),u=M.updatedAt?new Date(M.updatedAt.replace('T',' ')+':00'):null;stale=!u||(nowW-u)/36e5>30}catch(e){}
   var head=stale?'<div class="warn" style="margin:10px 0 0">Дані не оновлювалися з '+upd+'. Цифри можуть бути неповні. Повідомте, будь ласка, Ігоря.</div>':

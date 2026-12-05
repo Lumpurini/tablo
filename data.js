@@ -75,6 +75,20 @@
     });
   };
 
+  // Підрозділ «Повернення»: окрема функція бази.
+  window.__tabloReturns = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_returns', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) {
+        if (res.ok && body && body.meta) return body;
+        throw new Error('returns');
+      });
+    });
+  };
+
   window.__tabloCreatives = function (from, to) {
     return fetch(API_CRE, {
       method: 'POST',
