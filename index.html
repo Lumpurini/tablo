@@ -573,17 +573,18 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
     h+=card('Скільки замовити сьогодні','Потреба на 5 місяців — поточний темп на день × 150 днів. Замовити — потреба мінус залишок і товар у дорозі.',t,
       'Спершу йдуть товари, які формула радить замовити. Червона крапка біля темпу: товар був у наявності замало днів, наведіть мишку на цифру. Формула не враховує поправок людини: остаточне замовлення складається в розмові з агентом (кнопка праворуч унизу).');
     return h}
-  its.sort(function(a,b){var d=(b.daysWithoutStockAhead||0)-(a.daysWithoutStockAhead||0);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
+  var arr0=O.arrivalIfOrderedToday||'';function urg(x){return x.noIncoming===true&&!!x.endsOn&&!!arr0&&x.endsOn<arr0}
+  its.sort(function(a,b){var d=(urg(b)?1:0)-(urg(a)?1:0);if(!d&&!urg(a))d=(b.daysWithoutStockAhead||0)-(a.daysWithoutStockAhead||0);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
   t='<input class="find" type="search" placeholder="Знайти товар за назвою або кодом" data-find><div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th>Продано<br>за 90 днів</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Найближчий<br>прихід</th><th>Днів<br>без товару</th></tr>';
   its.forEach(function(x){var out=+x.stock===0,dw=x.daysWithoutStockAhead;
     t+='<tr class="fr">'+nm(x)+'<td>'+num(x.stock)+' шт</td><td>'+nn(x.sold30)+'</td><td>'+nn(x.sold90)+'</td><td>'+pace(x)+'</td>'+
       '<td>'+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+'</td>'+
       '<td>'+(out?'<span class="mut">—</span>':x.endsOn?dsh(x.endsOn):'<span class="mut">—</span>')+'</td>'+
       '<td>'+(x.nextArrivalDate?dsh(x.nextArrivalDate)+'<div class="sm">'+nn(x.nextArrivalUnits)+' шт</div>':'<span class="mut">—</span>')+'</td>'+
-      '<td class="ord">'+(x.noIncoming===true?'<span class="st">приходу немає</span>':dw==null?'<span class="mut">—</span>':+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td></tr>'});
+      '<td class="ord">'+(x.noIncoming===true?'<span class="st'+(urg(x)?' bad':'')+'">приходу немає</span>':dw==null?'<span class="mut">—</span>':+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td></tr>'});
   t+='</table></div>';
   h+=card('Що закінчиться раніше, ніж приїде','«Вистачить на днів» і «Закінчиться» — прогноз за поточним темпом. «Днів без товару» — скільки днів товару не буде до найближчого приходу.',t,
-    'Спершу йдуть товари з найбільшою кількістю днів без товару, далі за датою «Закінчиться». «Приходу немає» означає, що товар має дату закінчення, а поставки з ним у дорозі немає. Дати наступних 12 місяців показано без року. Червона крапка біля темпу: товар був у наявності замало днів.');
+    'Спершу йдуть товари без приходу, які закінчаться раніше, ніж прийшло б замовлення, зроблене сьогодні (червона позначка «приходу немає»); далі товари з найбільшою кількістю днів без товару; далі решта за датою «Закінчиться». «Приходу немає» означає, що поставки з цим товаром у дорозі немає. Дати наступних 12 місяців показано без року. Червона крапка біля темпу: товар був у наявності замало днів.');
   (ST.incoming||[]).forEach(function(sh){var by={};(ST.items||[]).forEach(function(x){by[x.sku]=x});
     var tt='<div class="tw"><table><tr><th>Товар</th><th>Їде, штук</th><th>Зараз на складі</th><th>Продано за 30 днів</th><th>Продано за 90 днів</th><th>Вистачить на днів</th></tr>';
     (sh.items||[]).forEach(function(i){var x=by[i.sku];tt+='<tr><td><div class="pn"><b>'+esc(i.name||i.sku)+'</b>'+(i.isNew?'<span class="st on">новинка</span>':'')+'<div>'+esc(i.sku)+'</div></div></td><td>'+num(i.units)+'</td><td>'+(x?num(x.stock)+' шт':'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold30):'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold90):'<span class="mut">—</span>')+'</td><td>'+(x&&x.daysOfStock!=null?num(x.daysOfStock):'<span class="mut">—</span>')+'</td></tr>'});
