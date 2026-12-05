@@ -121,6 +121,11 @@ body.min .side .sh{justify-content:center;margin:0 0 14px}
 body.min .sb{justify-content:center;padding:11px 0}
 body.min .side .ft{justify-content:center;padding:14px 0 2px}
 body.min .side .cur1{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--fg);font-weight:600;padding:0}
+.fd{display:flex;flex-direction:column;gap:4px}.fr{display:flex;align-items:stretch;gap:18px}.fs{position:relative;flex:0 0 46%;height:58px}.ftz{position:absolute;inset:0}.fs b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+.fx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line)}.fr:last-child .fx{border-bottom:0}.fnm{font-weight:600;font-size:15px}.fnm i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}.fp{color:var(--mute);font-size:13px;margin-top:2px}.fp span{font-weight:700}
+.fd.cmp .fs{flex-basis:40%;height:44px}.fd.cmp .fs b{font-size:14px}.fd.cmp .fnm{font-size:13px}.fd.cmp .fp{font-size:12px}.fd.cmp .fr{gap:12px}
+.row>.fsrc{flex-basis:270px}.rl b{white-space:nowrap}.fsrc h4{margin:0 0 10px;font-size:15px;font-weight:600}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ab div{background:var(--panel2);border-radius:10px;padding:14px 16px}.ab b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.ab span{color:var(--mute);font-size:13px}
 .mbar{display:none}.shade{display:none}
 @media(max-width:820px){
 body{display:block}
@@ -302,9 +307,9 @@ function ring(items,center,sub){items=items.filter(function(x){return x.value>0}
   var R=92,r=63,cx=110,cy=110,a=-Math.PI/2,pad=items.length>1?0.03:0,g='';
   items.forEach(function(x,i){var col=x.color||RPAL[i%RPAL.length];x.color=col;var span=Math.min(x.value/tot*2*Math.PI,2*Math.PI-0.001),a0=a+pad/2,a1=a+span-pad/2;a+=span;if(a1<=a0)a1=a0+0.001;
     var lg=(a1-a0)>Math.PI?1:0,p=function(rad,ang){return (cx+rad*Math.cos(ang)).toFixed(2)+' '+(cy+rad*Math.sin(ang)).toFixed(2)};
-    g+='<path class="hit"'+tipAttr(x.name,[['Продажі',money(x.value),col],['Частка',pct(x.value/tot),'transparent']])+' d="M'+p(R,a0)+'A'+R+' '+R+' 0 '+lg+' 1 '+p(R,a1)+'L'+p(r,a1)+'A'+r+' '+r+' 0 '+lg+' 0 '+p(r,a0)+'Z" fill="'+col+'"/>'});
+    g+='<path class="hit"'+tipAttr(x.name,[[x.tl||'Продажі',x.tv||money(x.value),col],['Частка',pct(x.value/tot),'transparent']])+' d="M'+p(R,a0)+'A'+R+' '+R+' 0 '+lg+' 1 '+p(R,a1)+'L'+p(r,a1)+'A'+r+' '+r+' 0 '+lg+' 0 '+p(r,a0)+'Z" fill="'+col+'"/>'});
   g+='<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" style="fill:var(--fg);font-size:20px;font-weight:600">'+center+'</text><text x="'+cx+'" y="'+(cy+18)+'" text-anchor="middle">'+(sub||'')+'</text>';
-  return '<div class="ring"><svg viewBox="0 0 220 220">'+g+'</svg><div class="rl">'+items.map(function(x){return '<div><span><i style="background:'+x.color+'"></i>'+esc(x.name)+'</span><b>'+pct(x.value/tot)+'</b></div>'}).join('')+'</div></div>'}
+  return '<div class="ring"><svg viewBox="0 0 220 220">'+g+'</svg><div class="rl">'+items.map(function(x){return '<div><span><i style="background:'+x.color+'"></i>'+esc(x.name)+'</span><b>'+(x.tv?x.tv+' · ':'')+pct(x.value/tot)+'</b></div>'}).join('')+'</div></div>'}
 function chanRing(r){return ring(channels().map(function(c){return {name:c,value:agg(r,isCh(c)).net,color:CH_COLOR[c]}}),short(agg(r).net)+' '+unit(),'продажі без ПДВ')}
 function shopRing(r){var m={};D.daily.forEach(function(x){if(x.channel===SHOP&&inR(x.d,r)){var k=srcLabel(x);m[k]=(m[k]||0)+v(x.net)}});
   var it=Object.keys(m).map(function(k){return {name:k,value:m[k]}}).sort(function(a,b){return b.value-a.value});return ring(it,short(agg(r,isCh(SHOP)).net)+' '+unit(),'інтернет-магазин')}
@@ -540,11 +545,18 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
 
 var FN=null,FNbusy=0,FNerr=0;
 function fnLoad(){if(FN||FNbusy||!window.__tabloFunnel)return;FNbusy=1;FNerr=0;window.__tabloFunnel().then(function(b){FN=b;FNbusy=0;render()}).catch(function(){FNbusy=0;FNerr=1;render()})}
-function fnPeriods(){if(!FN)return [];var o=[],w=(FN.weeks||[])[0],ms=FN.months||[];if(w)o.push(['w','Минулий тиждень',w]);ms.forEach(function(m,i){if(i<2)o.push(['m'+i,cap(mName(m.period_start.slice(0,7)))+(m.is_complete?'':', неповний'),m])});return o}
+function fnPeriods(){if(!FN)return [];var o=[],w=(FN.weeks||[])[0],ms=FN.months||[];if(w)o.push(['w','Минулий тиждень',w]);ms.forEach(function(m,i){if(i<2)o.push(['m'+i,cap(mName(m.period_start.slice(0,7))),m])});return o}
 function fnSide(){var p=fnPeriods();if(!p.length)return '';return '<div class="sctl"><span class="navl">Період</span><div class="g one">'+p.map(function(x){return '<button class="chip'+(S.fp===x[0]?' on':'')+'" data-set="fp='+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
 var PAY_UA={'Cash on Delivery (COD)':'Оплата при отриманні','Shopify Payments':'Оплата онлайн (картка, BLIK)','manual':'Внесено вручну'};
 var SRC_UA={meta:'Meta',tiktok:'TikTok',other:'Решта'};
 function p1(x){return x==null?'—':nf(x,1)+' %'}
+var FCOL=['#3b82f6','#06b6d4','#8b5cf6','#ec4899','#f59e0b','#f97316','#22c55e'];
+function fnDiagram(steps,small){var u0=+steps[0].users||0;if(!u0)return '<div class="mut">Заходів за період не було.</div>';
+  var w=steps.map(function(st){return Math.max(14,Math.sqrt((+st.users||0)/u0)*100)}),h='<div class="fd'+(small?' cmp':'')+'">';
+  steps.forEach(function(st,i){var a=w[i],b=i<steps.length-1?w[i+1]:w[i],c=FCOL[i%FCOL.length];
+    h+='<div class="fr"><div class="fs"><div class="ftz" style="background:'+c+';clip-path:polygon('+(50-a/2).toFixed(1)+'% 0,'+(50+a/2).toFixed(1)+'% 0,'+(50+b/2).toFixed(1)+'% 100%,'+(50-b/2).toFixed(1)+'% 100%)"></div><b>'+num(st.users)+'</b></div>'+
+      '<div class="fx"><div class="fnm"><i style="background:'+c+'"></i>'+esc(st.step_name)+'</div><div class="fp">'+(i?'<span style="color:'+c+'">'+p1(st.pct_of_prev_step)+'</span> від попереднього кроку'+(small?'':' · '+p1(st.pct_of_first_step)+' від усіх, хто зайшов'):(small?'початок шляху':'усі, хто зайшов на сайт'))+'</div></div></div>'});
+  return h+'</div>'}
 function pageFunnel(){fnLoad();
   if(!FN)return '<div class="card"><div class="mut">'+(FNerr?'Не вдалося отримати дані воронки. Оновіть сторінку за хвилину.':'Завантаження даних воронки…')+'</div></div>';
   var ps=fnPeriods(),cur=ps.filter(function(x){return x[0]===S.fp})[0]||ps[0];if(!cur)return '<div class="card"><div class="mut">Даних воронки ще немає.</div></div>';
@@ -555,17 +567,15 @@ function pageFunnel(){fnLoad();
     kpi('Купили за Google Analytics',ga?num(all.purchases):'—','',ga?'покупок':'даних ще немає')+
     kpi('Замовлень у Shopify',num(P.shopify_orders),'','для звірки з покупками Google Analytics · без скасованих')+
     kpi('Кинуті оформлення',num(ab.count),'','на суму '+num(ab.total_pln)+' zł')+'</div>';
-  var f;if(ga){f='<div class="fn"><div class="h">Крок</div><div class="h"></div><div class="h" style="text-align:right">Людей</div><div class="h" style="text-align:right">Від попереднього</div>';
-    var mx=+all.steps[0].users||1;all.steps.forEach(function(st){f+='<div>'+esc(st.step_name)+'</div><div><div class="b" style="background:#3b82f6;width:'+Math.max(0.5,(+st.users||0)/mx*100).toFixed(1)+'%"></div></div><div class="n">'+num(st.users)+'</div><div class="p">'+p1(st.pct_of_prev_step)+'</div>'});f+='</div>'}
+  var f;if(ga)f=fnDiagram(all.steps,false);
   else f='<div class="mut">'+noGa+'</div>';
-  h+=card('Шлях покупця','Скільки людей дійшло до кожного кроку і який відсоток перейшов із попереднього',f,ga?'Людина рахується один раз за період, скільки б разів вона не заходила.':'');
+  h+=card('Шлях покупця','Скільки людей дійшло до кожного кроку і який відсоток перейшов із попереднього',f,ga?'Число всередині — люди, що дійшли до кроку. Людина рахується один раз за період. Ширина смуг умовна: звуження показане наочно, не в точному масштабі.':'');
   var sg=gs.filter(function(g){return g.source_group!=='all'}),t;
-  if(ga&&sg.length){t='<div class="tw"><table><tr><th>Крок</th>'+sg.map(function(g){return '<th>'+(SRC_UA[g.source_group]||esc(g.source_group))+'<br>людей</th><th>від<br>попереднього</th>'}).join('')+'</tr>';
-    all.steps.forEach(function(st,i){t+='<tr><td>'+esc(st.step_name)+'</td>'+sg.map(function(g){var x=(g.steps||[])[i]||{};return '<td>'+num(x.users)+'</td><td class="mut">'+p1(x.pct_of_prev_step)+'</td>'}).join('')+'</tr>'});t+='</table></div>'}
+  if(ga&&sg.length)t='<div class="row" style="margin-bottom:0">'+sg.map(function(g){return '<div class="fsrc"><h4>'+(SRC_UA[g.source_group]||esc(g.source_group))+'</h4>'+fnDiagram(g.steps||[],true)+'</div>'}).join('')+'</div>';
   else t='<div class="mut">'+noGa+'</div>';
   h+='<div style="height:16px"></div>'+card('Воронка за джерелами','Meta — Facebook та Instagram; решта — усі інші джерела разом із прямими заходами',t,ga?'Суму по джерелах із загальною воронкою не порівнюйте: одна людина могла прийти з кількох джерел.':'');
-  var a1='<div class="tw"><table><tr><th>Показник</th><th>Значення</th></tr><tr><td>Кинутих оформлень</td><td>'+num(ab.count)+'</td></tr><tr><td>З указаною адресою</td><td>'+num(ab.with_address)+'</td></tr><tr><td>Без адреси</td><td>'+num(ab.without_address)+'</td></tr><tr><td>Сума кинутих кошиків</td><td>'+num(ab.total_pln)+' zł</td></tr></table></div>';
-  var pm=P.payment_methods||[],a2=pm.length?'<div class="tw"><table><tr><th>Спосіб оплати</th><th>Замовлень</th></tr>'+pm.map(function(x){return '<tr><td>'+esc(PAY_UA[x.payment_method]||x.payment_method)+'</td><td>'+num(x.orders)+'</td></tr>'}).join('')+'<tr class="sum"><td>Разом</td><td>'+num(P.shopify_orders)+'</td></tr></table></div>':'<div class="mut">Замовлень за період не було.</div>';
+  var a1='<div class="ab"><div><b>'+num(ab.count)+'</b><span>кинутих оформлень</span></div><div><b>'+num(ab.with_address)+'</b><span>з указаною адресою</span></div><div><b>'+num(ab.without_address)+'</b><span>без адреси</span></div><div><b>'+num(ab.total_pln)+' zł</b><span>сума кинутих кошиків</span></div></div>';
+  var pm=P.payment_methods||[],a2=pm.length?ring(pm.map(function(x){return {name:PAY_UA[x.payment_method]||x.payment_method,value:+x.orders||0,tl:'Замовлень',tv:num(x.orders)}}),num(P.shopify_orders),'замовлень'):'<div class="mut">Замовлень за період не було.</div>';
   h+='<div style="height:16px"></div><div class="row">'+card('Кинуті оформлення','Покупець почав оформлення в Shopify і не завершив. Перевірочні покупки команди не враховано. Дані з 03.11.2026',a1)+card('Покупки за способами оплати','Замовлення сайту, які відбулися',a2)+'</div>';
   return h}
 
