@@ -26,6 +26,41 @@
     });
   };
 
+  // Агент-аналізатор запасів (тестова версія): серверна функція stock-agent. Код тесту вводить людина, у коді сторінки його немає.
+  var AGENT_URL = 'https://uenhibrpjssbbewbwdoy.supabase.co/functions/v1/stock-agent';
+  function agentCall(body) {
+    return fetch(AGENT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY, 'apikey': KEY },
+      body: JSON.stringify(body)
+    }).then(function (res) { return res.json(); });
+  }
+  window.__tabloAgent = {
+    send: function (p) {
+      return agentCall({ action: 'ask', code: p.code, page: p.page, name: p.name, conversation: p.conversation, text: p.text }).then(function (r) {
+        if (!r || r.error || !r.message) throw new Error((r && r.error) || 'server_error');
+        var id = r.message, every = r.poll_ms || 3000, until = Date.now() + (r.max_wait_ms || 360000) + 15000;
+        return new Promise(function (resolve, reject) {
+          (function poll() {
+            setTimeout(function () {
+              agentCall({ action: 'poll', code: p.code, message: id }).then(function (x) {
+                if (x && x.status === 'done') return resolve({ message: id, text: x.text, file: x.file || null });
+                if (x && (x.status === 'error' || x.error)) return reject(new Error(x.error || 'server_error'));
+                if (Date.now() > until) return reject(new Error('timeout'));
+                poll();
+              }).catch(function () { if (Date.now() > until) reject(new Error('network')); else poll(); });
+            }, every);
+          })();
+        });
+      });
+    },
+    rate: function (p) {
+      var b = { action: 'rate', code: p.code, message: p.message, comment: p.comment || '' };
+      if (p.rating) b.rating = p.rating;
+      return agentCall(b);
+    }
+  };
+
   // Підрозділ «Воронка»: окрема функція бази.
   window.__tabloFunnel = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_funnel', {

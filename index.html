@@ -652,8 +652,9 @@ document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.targ
   tip.innerHTML='<b>'+esc(d.t)+'</b>'+d.r.map(function(r){return '<div class="tr"><span><i style="background:'+r[2]+'"></i>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>'}).join('');
   tip.style.display='block';var w=tip.offsetWidth,h=tip.offsetHeight,x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'});
 /* Вікно агента. Сервер підключається через window.__tabloAgent (data.js): send({page,name,conversation,text}) -> {text,message,file}; rate({message,rating,comment}). */
-var AG={open:false,name:null,conv:null,busy:false,msgs:[],started:false,slow:null};
-try{AG.name=localStorage.getItem('tabloAgentName')||null}catch(e){}
+var AG={open:false,name:null,code:null,conv:null,busy:false,msgs:[],started:false,slow:null};
+try{AG.name=localStorage.getItem('tabloAgentName')||null;AG.code=localStorage.getItem('tabloAgentCode')||null}catch(e){}
+var AG_ERR={forbidden:'Код тесту не підійшов. Введіть його ще раз.',no_api_key:'Агент ще не ввімкнений: на сервері немає ключа. Спробуйте пізніше.',daily_limit:'На сьогодні ліміт розмов з агентом вичерпано. Спробуйте завтра.',busy:'Агент ще готує попередню відповідь. Зачекайте хвилину.',timeout:'Агент не встиг відповісти за 6 хвилин. Спробуйте ще раз.',api_rate_limit:'Сервіс агента перевантажений. Спробуйте за кілька хвилин.',api_overloaded:'Сервіс агента перевантажений. Спробуйте за кілька хвилин.',bad_text:'Повідомлення задовге. Скоротіть його, будь ласка.'};
 function agEl(id){return document.getElementById(id)}
 function mdInline(t){return t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')}
 function md(src){var L=esc(String(src||'')).split(/\r?\n/),h='',i=0,para=[];function flush(){if(para.length){h+='<p>'+mdInline(para.join('<br>'))+'</p>';para=[]}}
@@ -667,6 +668,7 @@ function md(src){var L=esc(String(src||'')).split(/\r?\n/),h='',i=0,para=[];func
   flush();return h}
 function agDraw(){var m=agEl('agm'),h='';AG.msgs.forEach(function(x,i){
     h+='<div class="am '+x.k+'">'+(x.k==='a'?md(x.t):esc(x.t))+'</div>';
+    if(x.quick&&i===AG.msgs.length-1&&!AG.busy)h+='<button class="afile" data-ag="first">Зробити розбір запасів</button>';
     if(x.file)h+='<button class="afile" data-ag="file" data-i="'+i+'">Завантажити замовлення файлом</button>';
     if(x.k==='a'&&x.id)h+='<div class="ar"><div class="q">Допоможи навчити агента. Оціни відповідь:</div><button data-ag="rate" data-i="'+i+'" data-r="useful" class="'+(x.r==='useful'?'on':'')+'">Корисно</button><button data-ag="rate" data-i="'+i+'" data-r="miss" class="'+(x.r==='miss'?'on':'')+'">Мимо</button>'+
       (x.r?'<textarea rows="2" data-agc="'+i+'" placeholder="Коментар, якщо хочете: що було не так або чого бракувало">'+esc(x.c||'')+'</textarea><button data-ag="comment" data-i="'+i+'" style="margin-top:6px">Зберегти коментар</button>'+(x.saved?'<div class="ok">Збережено, дякуємо.</div>':''):'')+'</div>'});
@@ -675,24 +677,26 @@ function agDraw(){var m=agEl('agm'),h='';AG.msgs.forEach(function(x,i){
 function agNewConv(){AG.conv=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'c'+Date.now()+Math.random().toString(16).slice(2)}
 function agAsk(text,show,slow){var api=window.__tabloAgent;if(show)AG.msgs.push({k:'u',t:text});
   if(!api||!api.send){AG.msgs.push({k:'e',t:'Агент ще не підключений. Спробуйте пізніше.'});agDraw();return Promise.resolve(false)}
-  AG.busy=true;AG.slow=slow||null;agDraw();return api.send({page:'stock',name:AG.name,conversation:AG.conv,text:text,progress:function(t){AG.slow=t;agDraw()}}).then(function(r){AG.busy=false;AG.slow=null;AG.msgs.push({k:'a',t:r.text||'',id:r.message||null,file:r.file||null});agDraw();return true})
-    .catch(function(){AG.busy=false;AG.slow=null;AG.msgs.push({k:'e',t:'Не вдалося отримати відповідь. Спробуйте ще раз за хвилину.'});agDraw();return false})}
-function agFirst(){AG.msgs.push({k:'a',t:'Дякую, '+AG.name+'!'});agAsk('Зроби розбір запасів.',false,'Розбираю запаси. Це може тривати кілька хвилин.')}
-function agStart(){if(AG.started)return;AG.started=true;agNewConv();if(AG.name){AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'! Я аналізатор запасів.'});agAsk('Зроби розбір запасів.',false,'Розбираю запаси. Це може тривати кілька хвилин.')}else{AG.msgs.push({k:'a',t:'Привіт! Я аналізатор запасів. Як вас звати?'});agDraw()}}
+  AG.busy=true;AG.slow=slow||null;agDraw();return api.send({page:'stock',code:AG.code,name:AG.name,conversation:AG.conv,text:text}).then(function(r){AG.busy=false;AG.slow=null;AG.msgs.push({k:'a',t:r.text||'',id:r.message||null,file:r.file||null});agDraw();return true})
+    .catch(function(er){AG.busy=false;AG.slow=null;var c=er&&er.message;AG.msgs.push({k:'e',t:AG_ERR[c]||'Не вдалося отримати відповідь. Спробуйте ще раз за хвилину.'});if(c==='forbidden'){AG.code=null;AG.pend=text;AG.pendSlow=slow;try{localStorage.removeItem('tabloAgentCode')}catch(e){}AG.msgs.push({k:'a',t:'Введіть код тесту.'})}agDraw();return false})}
+var AG_FIRST='Зроби розбір запасів.',AG_SLOW='Розбираю запаси. Це може тривати кілька хвилин.';
+function agFirst(){if(!AG.code){AG.pend=AG_FIRST;AG.pendSlow=AG_SLOW;AG.msgs.push({k:'a',t:'Дякую, '+AG.name+'! Це тестова версія. Введіть, будь ласка, код тесту (його дає Ігор).'});agDraw();return}AG.msgs.push({k:'a',t:'Дякую, '+AG.name+'!'});agAsk(AG_FIRST,false,AG_SLOW)}
+function agStart(){if(AG.started)return;AG.started=true;agNewConv();if(AG.name&&AG.code){AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'! Я аналізатор запасів. Зробити розбір чи є питання?',quick:1});agDraw()}else if(AG.name){AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'! Я аналізатор запасів.'});AG.pend=AG_FIRST;AG.pendSlow=AG_SLOW;AG.msgs.push({k:'a',t:'Це тестова версія. Введіть, будь ласка, код тесту (його дає Ігор).'});agDraw()}else{AG.msgs.push({k:'a',t:'Привіт! Я аналізатор запасів. Як вас звати?'});agDraw()}}
 function agSend(){var ta=agEl('agt'),t=ta.value.trim();if(!t||AG.busy)return;
   if(!AG.name){AG.name=t.slice(0,60);try{localStorage.setItem('tabloAgentName',AG.name)}catch(e){}ta.value='';AG.msgs.push({k:'u',t:t});agFirst();return}
+  if(!AG.code){AG.code=t;try{localStorage.setItem('tabloAgentCode',t)}catch(e){}ta.value='';AG.msgs.push({k:'u',t:'••••••'});var pt=AG.pend||AG_FIRST,ps=AG.pendSlow||null;AG.pend=null;agAsk(pt,false,ps||(pt===AG_FIRST?AG_SLOW:null));return}
   ta.value='';agAsk(t,true).then(function(ok){if(!ok&&!ta.value)ta.value=t})}
 function agRename(){AG.name=null;try{localStorage.removeItem('tabloAgentName')}catch(e){}AG.msgs=[];AG.started=false;agStart()}
-function agRate(i,r,c){var x=AG.msgs[i];if(!x)return;if(r){x.r=r;x.saved=false}if(c!=null)x.c=c;var api=window.__tabloAgent;if(api&&api.rate)api.rate({message:x.id,conversation:AG.conv,rating:x.r,comment:x.c||''}).then(function(){if(c!=null){x.saved=true;agDraw()}}).catch(function(){});agDraw()}
+function agRate(i,r,c){var x=AG.msgs[i];if(!x)return;if(r){x.r=r;x.saved=false}if(c!=null)x.c=c;var api=window.__tabloAgent;if(api&&api.rate)api.rate({code:AG.code,message:x.id,rating:x.r,comment:x.c||''}).then(function(){if(c!=null){x.saved=true;agDraw()}}).catch(function(){});agDraw()}
 function agCsv(rows){return rows.map(function(r){return (Array.isArray(r)?r:Object.keys(r).map(function(k){return r[k]})).map(function(c){c=c==null?'':String(c);return /[";\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')}).join('\r\n')}
 function agFile(i){var f=(AG.msgs[i]||{}).file;if(!f)return;if(f.url){window.open(f.url,'_blank');return}var txt=f.content||'';if(!txt&&f.rows){var rows=f.rows.slice();if(f.columns)rows.unshift(f.columns);txt=agCsv(rows)}
-  var b=new Blob(['﻿'+txt],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name||'zamovlennia.csv';document.body.appendChild(a);a.click();a.remove()}
+  var b=new Blob(['﻿'+txt],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(f.name||'zamovlennia').replace(/\.csv$/i,'')+'.csv';document.body.appendChild(a);a.click();a.remove()}
 document.addEventListener('click',function(e){var t=e.target.closest('[data-ag]');if(!t)return;var a=t.dataset.ag,i=+t.dataset.i;
   if(a==='open'){AG.open=true;document.body.classList.add('agopen');agStart();agEl('agt').focus()}
   else if(a==='close'){AG.open=false;document.body.classList.remove('agopen')}
   else if(a==='send')agSend();else if(a==='rate')agRate(i,t.dataset.r,null);
   else if(a==='comment'){var ta=document.querySelector('[data-agc="'+i+'"]');agRate(i,null,ta?ta.value.trim():'')}
-  else if(a==='file')agFile(i);else if(a==='rename'){e.preventDefault();agRename()}});
+  else if(a==='file')agFile(i);else if(a==='first')agAsk(AG_FIRST,false,AG_SLOW);else if(a==='rename'){e.preventDefault();agRename()}});
 document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='agt'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();agSend()}});
 function start(){if(!window.LUMPURINI_DATA||D)return;D=window.LUMPURINI_DATA;if(location.hash.length>1)fromHash();else render()}
 window.addEventListener('tablo-data',start);var iv=setInterval(function(){if(D)clearInterval(iv);else start()},300);
