@@ -61,6 +61,7 @@ td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-rig
 .tw{overflow-x:auto}
 .card.lead{font-size:16px;margin-bottom:16px;padding:14px 18px}.card.lead b{font-size:18px}
 .badn{color:var(--bad)}
+.mkt{font-size:15px;margin:0 0 12px;padding:10px 14px;border-left:4px solid #3b82f6;background:rgba(59,130,246,.1);border-radius:0 10px 10px 0}.mkt b{color:#93c5fd}
 .lead2{font-size:19px;line-height:1.4;margin:0 0 18px;padding:14px 18px;border-left:4px solid #f87171;background:rgba(248,113,113,.08);border-radius:0 10px 10px 0}.lead2 b{color:#fca5a5}
 .big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}.bgc .kl{font-size:15px;margin-bottom:12px}.bgr{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.dn{width:170px;flex:0 0 170px}.dnv{fill:var(--fg);font-size:26px;font-weight:700}.dns{fill:var(--mute);font-size:12px}
 .bgt{flex:1;min-width:150px}.bgt>div{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;color:var(--mute);font-size:13px;margin-bottom:10px}.bgt b{display:block;flex-basis:100%;font-size:26px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}.bgt b.rd{color:#f87171}.bgt b.grow{color:#fbbf24}.bgt .lg{width:10px;height:10px;border-radius:3px;display:inline-block}.bgc p{color:var(--mute);font-size:13px;margin:6px 0 0;line-height:1.45}
@@ -660,13 +661,14 @@ function fnDiagram(steps,small){var u0=+steps[0].users||0;if(!u0)return '<div cl
       '<div class="fx"><div class="fnm"><i style="background:'+c+'"></i>'+esc(st.step_name)+'</div><div class="fp">'+(i?'<span style="color:'+c+'">'+p1(st.pct_of_prev_step)+'</span> від попереднього кроку'+(small?'':' · '+p1(st.pct_of_first_step)+' від усіх, хто зайшов'):(small?'початок шляху':'усі, хто зайшов на сайт'))+'</div></div></div>'});
   return h+'</div>'}
 var EU_UA={'Poland':'Польща','Czechia':'Чехія','Germany':'Німеччина','United Kingdom':'Велика Британія','Ireland':'Ірландія','Sweden':'Швеція','Spain':'Іспанія','France':'Франція','Cyprus':'Кіпр','Slovakia':'Словаччина','Hungary':'Угорщина','Austria':'Австрія','Netherlands':'Нідерланди','Norway':'Норвегія','Italy':'Італія','Romania':'Румунія','Lithuania':'Литва','Belgium':'Бельгія','Switzerland':'Швейцарія','Denmark':'Данія','Finland':'Фінляндія','Latvia':'Латвія','Estonia':'Естонія','Bulgaria':'Болгарія','Portugal':'Португалія','Greece':'Греція','Croatia':'Хорватія','Serbia':'Сербія','Slovenia':'Словенія','Belarus':'Білорусь','Albania':'Албанія','Moldova':'Молдова','Luxembourg':'Люксембург','Iceland':'Ісландія','Malta':'Мальта','Bosnia & Herzegovina':'Боснія і Герцеговина','North Macedonia':'Північна Македонія','Montenegro':'Чорногорія','Türkiye':'Туреччина','Turkey':'Туреччина','Russia':'Росія','Kosovo':'Косово','Georgia':'Грузія'};
+var MKT='<div class="mkt"><b>Ринок: Європа.</b> Усі показники — лише по Європі (без України, Росії, Білорусі).</div>';
 var EU_P=[['month','Цей місяць'],['prev_month','Минулий місяць'],['prev2_month','Позаминулий місяць'],['3m','Останні 3 місяці']];
 function euSide(){if(!FN||!FN.europe)return '';return '<div class="sctl"><div class="g one">'+EU_P.map(function(x){return '<button class="chip'+(S.ep===x[0]?' on':'')+'" data-set="ep='+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
 function pageEurope(){fnLoad();
   if(!FN)return '<div class="card"><div class="mut">'+(FNerr?'Не вдалося отримати дані. Оновіть сторінку за хвилину.':'Завантаження даних…')+'</div></div>';
   var E=FN.europe||[],P=E.filter(function(x){return x.period===S.ep})[0]||E[1]||E[0];if(!P)return '<div class="card"><div class="mut">Даних по країнах ще немає.</div></div>';
   var T=P.total||{},C=(P.countries||[]).slice(),PAL=['#3b82f6','#06b6d4','#8b5cf6','#ec4899','#f59e0b','#22c55e','#f97316','#14b8a6','#a3e635','#e879f9','#fb7185','#93c5fd'];
-  var h='<div class="sub" style="margin:0 0 14px">Інтернет-магазин lumpurini.com, країни Європи без України · '+dmy(P.period_start)+' – '+dmy(P.period_end)+(P.is_complete===false?' · по вчора':'')+'</div>';
+  var h=MKT+'<div class="sub" style="margin:0 0 14px">Інтернет-магазин lumpurini.com · '+dmy(P.period_start)+' – '+dmy(P.period_end)+(P.is_complete===false?' · по вчора':'')+'</div>';
   h+='<div class="grid">'+kpi('Відвідувачі',num(T.users),'','людей із Європи за період')+kpi('Покупки',num(T.purchases),'','за Google Analytics')+kpi('Сума покупок',num(T.revenue_pln)+' zł','','разом по Європі')+'</div>';
   var show=C.filter(function(c){return +c.purchases>0&&c.country!=='Russia'&&c.country!=='Belarus'});
   if(!show.length)return h+'<div class="card"><div class="mut">За цей період покупок у країнах Європи не було.</div></div>';
@@ -686,7 +688,7 @@ function pageFunnel(){fnLoad();
   var ps=fnPeriods(),cur=ps.filter(function(x){return x[0]===S.fp})[0]||ps[0];if(!cur)return '<div class="card"><div class="mut">Даних воронки ще немає.</div></div>';
   var P=cur[2],ab=P.abandoned||{},gs=P.groups||[],all=gs.filter(function(g){return g.source_group==='all'})[0],ga=P.ga4_loaded&&all;
   var mc=String((FN.meta||{}).country||''),geo=/europe/i.test(mc)?'лише Європа':mc==='PL'||/poland/i.test(mc)?'Польща':'усі країни, крім України';
-  var h='<div class="sub" style="margin:0 0 14px">Інтернет-магазин lumpurini.com, '+geo+' · '+dmy(P.period_start)+' – '+dmy(P.period_end)+(P.is_complete===false?' · по вчора':'')+'</div>';
+  var h=(/europe/i.test(mc)?MKT:'')+'<div class="sub" style="margin:0 0 14px">Інтернет-магазин lumpurini.com, '+geo+' · '+dmy(P.period_start)+' – '+dmy(P.period_end)+(P.is_complete===false?' · по вчора':'')+'</div>';
   var df=P.data_from||{},dn=[];[['ga4','кроки воронки'],['orders','замовлення'],['abandoned','кинуті оформлення']].forEach(function(x){if(df[x[0]]&&df[x[0]]>P.period_start)dn.push(x[1]+' з '+dmy(df[x[0]]))});
   if(dn.length)h+='<div class="sub" style="margin:-8px 0 14px;color:var(--dim)">Дані за цей період неповні: '+dn.join(', ')+'.</div>';
   var noGa='Даних Google Analytics за цей період ще немає. Кроки воронки з\'являться тут після завантаження.';
