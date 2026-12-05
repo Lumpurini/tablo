@@ -61,6 +61,9 @@ td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-rig
 .tw{overflow-x:auto}
 .card.lead{font-size:16px;margin-bottom:16px;padding:14px 18px}.card.lead b{font-size:18px}
 .badn{color:var(--bad)}
+tr.gray td,tr.gray td b{color:var(--mute)}
+.znh{text-transform:none;letter-spacing:0;font-weight:400;margin-left:8px}
+td.act{white-space:normal;text-align:left;font-size:15px;font-weight:700;min-width:150px}td.act .up{color:#fcd34d}td.act .wt{color:var(--fg)}td.act .cl{color:var(--mute)}
 tr.zn td{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:8px 10px}
 td.ord .st{margin-left:0}
 #tip .tx{color:var(--mute);max-width:290px;white-space:normal;line-height:1.45}
@@ -558,39 +561,52 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
   var its=(ST.items||[]).slice(),h='<div class="note" style="margin:0 0 14px">Залишок на '+dmy(M.stockDay)+'. Продажі — усі канали разом, по вчорашній день включно.</div>',t;
   if(!soon){
     h+='<div class="warn">Цифри пораховано за приблизною формулою. Вона не знає, що товар знято з виробництва, що планується реклама чи новий канал продажу. Перед замовленням обговоріть його з агентом: кнопка праворуч унизу.</div>';
-    var volTip=tipAttr('Об’єм замовлення',(O.containerLoads||[]).map(function(c){return ['Завезення '+dmy(c.date),f2(c.m3,1).replace(/<[^>]+>/g,'')+' м³','#7f8aa3']}),'Штуки за формулою, помножені на об’єм упаковки однієї штуки. Контейнер ≈ '+num(O.containerM3)+' м³: орієнтир за останніми повними завезеннями.'+(T.orderNoVolume?' Товарів без об’єму: '+num(T.orderNoVolume)+', у суму не ввійшли.':''));
+    var volTip=tipAttr('Об’єм замовлення',(O.containerLoads||[]).map(function(c){return ['Завезення '+dmy(c.date),f2(c.m3,1).replace(/<[^>]+>/g,'')+' м³','#7f8aa3']}),'Штуки «Замовити з MOQ», помножені на об’єм упаковки однієї штуки. Контейнер ≈ '+num(O.containerM3)+' м³: орієнтир за останніми повними завезеннями.'+(T.orderNoVolume?' Товарів без об’єму: '+num(T.orderNoVolume)+', у суму не ввійшли.':''));
+    var tq=T.orderWithMoq!=null?T.orderWithMoq:T.orderByFormula,tv=T.orderVolumeM3WithMoq!=null?T.orderVolumeM3WithMoq:T.orderVolumeM3,tc=T.orderContainersWithMoq!=null?T.orderContainersWithMoq:T.orderContainers;
+    function oq(x){return x.orderWithMoq!=null?+x.orderWithMoq:(+x.orderByFormula||0)}
+    function zo(x){return x.zone||(oq(x)>0?'order':'enough')}
     h+='<div class="grid">'+kpi('Тренд місяця','<span class="hq"'+trTip+'>'+trS+'</span>','','продажі за день проти минулого місяця; наведіть мишку')+
-      kpi('Замовити за формулою',T.orderByFormula!=null?num(T.orderByFormula)+' шт':'—','','усі товари разом, без поправок людини')+
-      kpi('Об’єм замовлення',T.orderVolumeM3!=null?'<span class="hq"'+volTip+'>'+f2(T.orderVolumeM3,1)+' м³</span>':'—','',T.orderContainers!=null?'≈ '+f2(T.orderContainers,2)+' контейнера; наведіть мишку':'')+'</div>';
-    its.sort(function(a,b){var d=(b.orderByFormula||0)-(a.orderByFormula||0);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
+      kpi('Замовити',tq!=null?num(tq)+' шт':'—','','усі товари разом, з урахуванням MOQ, без поправок людини')+
+      kpi('Об’єм замовлення',tv!=null?'<span class="hq"'+volTip+'>'+f2(tv,1)+' м³</span>':'—','',tc!=null?'≈ '+f2(tc,2)+' контейнера; наведіть мишку':'')+'</div>';
+    var ZO={order:0,enough:1,surplus:2},ZN={order:'Замовити',enough:'Запасу вистачає',surplus:'Надлишок'};
+    its.sort(function(a,b){var d=ZO[zo(a)]-ZO[zo(b)];if(d)return d;d=oq(b)-oq(a);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
     var ordTip=tipAttr('Замовити за формулою',[],'Поточний темп на день × 150 днів, мінус залишок, мінус товар у дорозі. Без поправок людини: остаточне замовлення складається в розмові з агентом.');
-    t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>У дорозі</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Потреба<br>на 5 міс.</th><th><span class="hq"'+ordTip+'>Замовити<br>за формулою</span></th><th>Об’єм, м³</th></tr>';
-    var zn=null;its.forEach(function(x){var o=+x.orderByFormula>0,z=o?'Замовити':'Запасу вистачає';if(z!==zn){zn=z;t+='<tr class="ch zn"><td colspan="7">'+z+'</td></tr>'}
-      t+='<tr class="fr">'+nm(x)+'<td>'+num(x.stock)+' шт</td><td>'+(x.incomingUnits?num(x.incomingUnits)+' шт':'<span class="mut">—</span>')+'</td><td>'+pace(x)+'</td>'+
+    var moqTip=tipAttr('MOQ',[],'Найменша партія, яку приймає постачальник. «—» означає, що MOQ ще не з’ясовано; «немає» означає, що обмеження немає.');
+    var wmTip=tipAttr('Замовити з MOQ',[],'Якщо формула дає більше нуля, але менше за MOQ, замовлення піднімається до MOQ. Якщо MOQ не з’ясовано, береться цифра формули.');
+    t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>У дорозі</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Потреба<br>на 5 міс.</th><th><span class="hq"'+ordTip+'>Замовити<br>за формулою</span></th><th><span class="hq"'+moqTip+'>MOQ</span></th><th><span class="hq"'+wmTip+'>Замовити<br>з MOQ</span></th><th>Об’єм, м³</th></tr>';
+    var zn=null;its.forEach(function(x){var q=oq(x),o=q>0,z=zo(x),vol=x.orderVolumeM3WithMoq!=null?x.orderVolumeM3WithMoq:x.orderVolumeM3;if(z!==zn){zn=z;t+='<tr class="ch zn"><td colspan="9">'+ZN[z]+(z==='surplus'?' <span class="znh">залишку й товару в дорозі більше ніж на 10 місяців продажів</span>':'')+'</td></tr>'}
+      t+='<tr class="fr'+(z==='surplus'?' gray':'')+'">'+nm(x)+'<td>'+num(x.stock)+' шт</td><td>'+(x.incomingUnits?num(x.incomingUnits)+' шт':'<span class="mut">—</span>')+'</td><td>'+pace(x)+'</td>'+
         '<td>'+(x.need5m==null?'<span class="mut">—</span>':num(x.need5m)+' шт')+'</td>'+
-        '<td class="ord">'+(x.orderByFormula==null?'<span class="mut">—</span>':o?'<b>'+num(x.orderByFormula)+' шт</b>':'<span class="mut">0</span>')+'</td>'+
-        '<td>'+(o&&x.orderVolumeM3!=null?f2(x.orderVolumeM3,1):'<span class="mut">—</span>')+'</td></tr>'});
-    t+='<tr class="sum"><td>Разом</td><td></td><td></td><td></td><td></td><td>'+nn(T.orderByFormula)+' шт</td><td>'+f2(T.orderVolumeM3,1)+'</td></tr></table></div>';
-    h+=card('Скільки замовити сьогодні','Потреба на 5 місяців — поточний темп на день × 150 днів. Замовити — потреба мінус залишок і товар у дорозі.',t,
-      'Спершу йдуть товари, які формула радить замовити. Червона крапка біля темпу: товар був у наявності замало днів, наведіть мишку на цифру. Формула не враховує поправок людини: остаточне замовлення складається в розмові з агентом (кнопка праворуч унизу).');
+        '<td>'+(x.orderByFormula==null?'<span class="mut">—</span>':+x.orderByFormula>0?num(x.orderByFormula)+' шт':'<span class="mut">0</span>')+'</td>'+
+        '<td>'+(x.moq==null?'<span class="mut">—</span>':+x.moq===0?'<span class="mut">немає</span>':num(x.moq)+' шт')+'</td>'+
+        '<td class="ord">'+(o?'<b>'+num(q)+' шт</b>':'<span class="mut">0</span>')+'</td>'+
+        '<td>'+(o&&vol!=null?f2(vol,1):'<span class="mut">—</span>')+'</td></tr>'});
+    t+='<tr class="sum"><td>Разом</td><td></td><td></td><td></td><td></td><td>'+nn(T.orderByFormula)+' шт</td><td></td><td>'+nn(tq)+' шт</td><td>'+f2(tv,1)+'</td></tr></table></div>';
+    h+=card('Скільки замовити сьогодні','Потреба на 5 місяців — поточний темп на день × 150 днів. Замовити — потреба мінус залишок і товар у дорозі, не менше за MOQ.',t,
+      'Три зони: «Замовити» — формула радить замовити; «Запасу вистачає» — замовляти не треба; «Надлишок» — залишку й товару в дорозі більше ніж на 10 місяців продажів. Червона крапка біля темпу: товар був у наявності замало днів, наведіть мишку на цифру.');
     return h}
+  var hasES=its.some(function(x){return x.endsSoon!=null});if(hasES)its=its.filter(function(x){return x.endsSoon===true});
+  function dz(x){return x.daysAtZeroUntilSupply!=null?+x.daysAtZeroUntilSupply:(+x.daysWithoutStockAhead||0)}
   var arr0=O.arrivalIfOrderedToday||'';function urg(x){return x.noIncoming===true&&!!x.endsOn&&!!arr0&&x.endsOn<arr0}
-  its.sort(function(a,b){var d=(urg(b)?1:0)-(urg(a)?1:0);if(!d&&!urg(a))d=(b.daysWithoutStockAhead||0)-(a.daysWithoutStockAhead||0);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
-  t='<input class="find" type="search" placeholder="Знайти товар за назвою або кодом" data-find><div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Найближчий<br>прихід</th><th>Днів на нулі<br>до приходу</th></tr>';
-  its.forEach(function(x){var out=+x.stock===0,dw=x.daysWithoutStockAhead;
+  its.sort(function(a,b){var d=(urg(b)?1:0)-(urg(a)?1:0);if(!d&&!urg(a))d=dz(b)-dz(a);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
+  function zl(v){return v==null?'—':num(v)+' zł'}
+  var ACT={raise_price:['Підняти ціну','up'],wait:['Вже немає, чекаємо приходу','wt'],clearance:['Розпродаж, не дозамовляємо','cl']};
+  var mTip=tipAttr('Маржинальний збиток',[],'Маржа однієї штуки (продаж без ПДВ мінус собівартість за '+pmN+', без реклами й комісій) × поточний темп на день. За день — лише товари, яких уже немає на складі. До приходу — усі товари зі списку, помножено на дні на нулі.');
+  h+='<div class="grid">'+kpi('Немає на складі',nn(T.outOfStockCount!=null?T.outOfStockCount:T.outOfStock),'','товарів на нулі зараз')+
+    kpi('Закінчаться до приходу',T.endsSoonCount!=null?nn(T.endsSoonCount-(T.outOfStockCount||0)):'—','','товарів ще є, але закінчаться раніше, ніж приїде новий')+
+    kpi('Маржинальний збиток за день','<span class="hq"'+mTip+'>'+zl(T.lostMarginPerDay)+'</span>','','через товари, яких уже немає; наведіть мишку')+
+    kpi('Збиток до приходу','<span class="hq"'+mTip+'>'+zl(T.lostMarginUntilArrival)+'</span>','','маржа, яку втратимо, поки товар не приїде')+'</div>';
+  t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Найближчий<br>прихід</th><th>Днів на нулі<br>до приходу</th><th>Що робити</th></tr>';
+  its.forEach(function(x){var out=+x.stock===0,dw=dz(x),ac=ACT[x.action];
     t+='<tr class="fr">'+nm(x)+'<td>'+num(x.stock)+' шт</td><td>'+nn(x.sold30)+'</td><td>'+pace(x)+'</td>'+
       '<td>'+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+'</td>'+
       '<td>'+(out?'<span class="mut">—</span>':x.endsOn?dsh(x.endsOn):'<span class="mut">—</span>')+'</td>'+
-      '<td>'+(x.nextArrivalDate?dsh(x.nextArrivalDate)+'<div class="sm">'+nn(x.nextArrivalUnits)+' шт</div>':'<span class="mut">—</span>')+'</td>'+
-      '<td class="ord">'+(x.noIncoming===true?'<span class="st'+(urg(x)?' bad':'')+'">приходу немає</span>':dw==null?'<span class="mut">—</span>':+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td></tr>'});
+      '<td>'+(x.nextArrivalDate?dsh(x.nextArrivalDate)+'<div class="sm">'+nn(x.nextArrivalUnits)+' шт</div>':x.noIncoming===true?'<span class="st bad" style="margin-left:0">приходу немає</span>':'<span class="mut">—</span>')+'</td>'+
+      '<td class="ord"'+(x.lostMarginUntilArrival!=null?tipAttr('Збиток до приходу',[['Маржа однієї штуки',zl(x.marginPerUnit),'#7f8aa3'],['Збиток за день',zl(x.lostMarginPerDay),'#f87171'],['Збиток до приходу',zl(x.lostMarginUntilArrival),'#f87171']]):'')+'>'+(+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td>'+
+      '<td class="act">'+(ac?'<span class="'+ac[1]+'">'+ac[0]+'</span>':'<span class="mut">—</span>')+'</td></tr>'});
   t+='</table></div>';
-  h+=card('Що закінчиться раніше, ніж приїде','«Вистачить на днів» і «Закінчиться» — прогноз за поточним темпом. «Днів на нулі до приходу» — скільки днів товару не буде в продажу, поки не приїде поставка.',t,
-    'Спершу йдуть товари без приходу, які закінчаться раніше, ніж прийшло б замовлення, зроблене сьогодні (червона позначка «приходу немає»); далі товари з найбільшою кількістю днів на нулі; далі решта за датою «Закінчиться». «Приходу немає» означає, що поставки з цим товаром у дорозі немає. Дати наступних 12 місяців показано без року. Червона крапка біля темпу: товар був у наявності замало днів.');
-  (ST.incoming||[]).forEach(function(sh){var by={};(ST.items||[]).forEach(function(x){by[x.sku]=x});
-    var tt='<div class="tw"><table><tr><th>Товар</th><th>Їде, штук</th><th>Зараз на складі</th><th>Продано за 30 днів</th><th>Продано за 90 днів</th><th>Вистачить на днів</th></tr>';
-    (sh.items||[]).forEach(function(i){var x=by[i.sku];tt+='<tr><td><div class="pn"><b>'+esc(i.name||i.sku)+'</b>'+(i.isNew?'<span class="st on">новинка</span>':'')+'<div>'+esc(i.sku)+'</div></div></td><td>'+num(i.units)+'</td><td>'+(x?num(x.stock)+' шт':'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold30):'<span class="mut">—</span>')+'</td><td>'+(x?nn(x.sold90):'<span class="mut">—</span>')+'</td><td>'+(x&&x.daysOfStock!=null?num(x.daysOfStock):'<span class="mut">—</span>')+'</td></tr>'});
-    tt+='<tr class="sum"><td>Разом</td><td>'+num(sh.units)+'</td><td></td><td></td><td></td><td></td></tr></table></div>';
-    h+='<div style="height:16px"></div>'+card('У дорозі: '+esc(sh.code||''),esc(sh.name||'')+' · планове прибуття '+dmy(sh.plannedArrival)+(sh.daysToArrival!=null?', через '+num(sh.daysToArrival)+' дн.':'')+(sh.status?' · '+esc(sh.status):''),tt)});
+  h+=card('Що закінчиться раніше, ніж приїде','У списку лише товари, які будуть на нулі раніше, ніж може приїхати новий: до свого найближчого приходу, а якщо поставки з товаром немає — до '+(arr0?dsh(arr0):'дати можливого замовлення')+'.',t,
+    'Спершу йдуть товари без приходу, далі за кількістю днів на нулі. «Днів на нулі до приходу» — скільки днів товару не буде в продажу; наведіть мишку на цифру, щоб побачити збиток. «Що робити»: на скільки підняти ціну, табло не каже, це питання до агента. Дати наступних 12 місяців показано без року.');
   return h}
 
 var FN=null,FNbusy=0,FNerr=0;
