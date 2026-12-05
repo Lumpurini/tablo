@@ -595,13 +595,13 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
     h+='<div class="grid">'+kpi('Тренд місяця','<span class="hq"'+trTip+'>'+trS+'</span>','','продажі за день проти минулого місяця; наведіть мишку')+
       kpi('Замовити',tq!=null?num(tq)+' шт':'—','','усі товари разом, з урахуванням MOQ, без поправок людини')+
       kpi('Об’єм замовлення',tv!=null?'<span class="hq"'+volTip+'>'+f2(tv,1)+' м³</span>':'—','',tc!=null?'≈ '+f2(tc,2)+' контейнера; наведіть мишку':'')+'</div>';
-    var ZO={order:0,enough:1,surplus:2,clearance:3},ZN={order:'Замовити',enough:'Запасу вистачає',surplus:'Надлишок',clearance:'Розпродаж'};
+    var ZO={order:0,enough:1,surplus:2,clearance:3},ZN={order:'Замовити',enough:'Запасу вистачає',surplus:'Запас понад 10 місяців',clearance:'Розпродаж'};
     its.sort(function(a,b){var d=ZO[zo(a)]-ZO[zo(b)];if(d)return d;d=oq(b)-oq(a);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
     var ordTip=tipAttr('Замовити за формулою',[],'Поточний темп на день × 150 днів, мінус залишок, мінус товар у дорозі. Без поправок людини: остаточне замовлення складається в розмові з агентом.');
     var moqTip=tipAttr('MOQ',[],'Найменша партія, яку приймає постачальник. «—» означає, що MOQ ще не з’ясовано; «немає» означає, що обмеження немає.');
     var wmTip=tipAttr('Замовити з MOQ',[],'Якщо формула дає більше нуля, але менше за MOQ, замовлення піднімається до MOQ. Якщо MOQ не з’ясовано, береться цифра формули.');
     t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>У дорозі</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Потреба<br>на 5 міс.</th><th><span class="hq"'+ordTip+'>Замовити<br>за формулою</span></th><th><span class="hq"'+moqTip+'>MOQ</span></th><th><span class="hq"'+wmTip+'>Замовити<br>з MOQ</span></th><th>Об’єм, м³</th></tr>';
-    var zn=null;its.forEach(function(x){var q=oq(x),o=q>0,z=zo(x),vol=x.orderVolumeM3WithMoq!=null?x.orderVolumeM3WithMoq:x.orderVolumeM3;if(z!==zn){zn=z;t+='<tr class="ch zn"><td colspan="9">'+ZN[z]+(z==='surplus'?' <span class="znh">залишку й товару в дорозі більше ніж на 10 місяців продажів</span>':z==='clearance'?' <span class="znh">не дозамовляємо</span>':'')+'</td></tr>'}
+    var zn=null;its.forEach(function(x){var q=oq(x),o=q>0,z=zo(x),vol=x.orderVolumeM3WithMoq!=null?x.orderVolumeM3WithMoq:x.orderVolumeM3;if(z!==zn){zn=z;t+='<tr class="ch zn"><td colspan="9">'+ZN[z]+(z==='surplus'?' <span class="znh">разом із товаром у дорозі</span>':z==='clearance'?' <span class="znh">не дозамовляємо</span>':'')+'</td></tr>'}
       t+='<tr class="fr'+(z==='surplus'||z==='clearance'?' gray':'')+'">'+nm(x)+'<td>'+num(x.stock)+' шт</td><td>'+(x.incomingUnits?num(x.incomingUnits)+' шт':'<span class="mut">—</span>')+'</td><td>'+pace(x)+'</td>'+
         '<td>'+(x.need5m==null?'<span class="mut">—</span>':num(x.need5m)+' шт')+'</td>'+
         '<td>'+(x.orderByFormula==null?'<span class="mut">—</span>':+x.orderByFormula>0?num(x.orderByFormula)+' шт':'<span class="mut">0</span>')+'</td>'+
@@ -610,7 +610,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
         '<td>'+(o&&vol!=null?f2(vol,1):'<span class="mut">—</span>')+'</td></tr>'});
     t+='<tr class="sum"><td>Разом</td><td></td><td></td><td></td><td></td><td>'+nn(T.orderByFormula)+' шт</td><td></td><td>'+nn(tq)+' шт</td><td>'+f2(tv,1)+'</td></tr></table></div>';
     h+=card('Скільки замовити сьогодні','Потреба на 5 місяців — поточний темп на день × 150 днів. Замовити — потреба мінус залишок і товар у дорозі, не менше за MOQ.',t,
-      'Зони: «Замовити» — формула радить замовити; «Запасу вистачає» — замовляти не треба; «Надлишок» — залишку й товару в дорозі більше ніж на 10 місяців продажів; «Розпродаж» — товар виводимо, не дозамовляємо (знак питання: рішення ще не підтверджено). Червона крапка біля темпу: товар був у наявності замало днів, наведіть мишку на цифру.');
+      'Зони: «Замовити» — формула радить замовити; «Запасу вистачає» — замовляти не треба; «Запас понад 10 місяців» — залишку й товару в дорозі більше ніж на 10 місяців продажів; «Розпродаж» — товар виводимо, не дозамовляємо (знак питання: рішення ще не підтверджено). Червона крапка біля темпу: товар був у наявності замало днів, наведіть мишку на цифру.');
     return h}
   var hasES=its.some(function(x){return x.endsSoon!=null});if(hasES)its=its.filter(function(x){return x.endsSoon===true});
   function dz(x){return x.daysAtZeroUntilSupply!=null?+x.daysAtZeroUntilSupply:(+x.daysWithoutStockAhead||0)}
