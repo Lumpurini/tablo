@@ -14,6 +14,7 @@
   function zl(n) { return C.fmt(n, 2) + ' zł'; }
   function e(s) { return esc(s); }
   function today() { return new Date().toISOString().slice(0, 10); }
+  function dms(d) { return d ? '<span class="cdt" title="' + dmy(d) + '">' + String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '</span>' : '—'; }
   function dmy(d) { return d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4) : '—'; }
   var STEPS = ['Партія', 'Інвойси', 'Витрати', 'Розрахунок'];
 
@@ -124,13 +125,13 @@
     var st = K.st, h = head();
     var rows = st.batchOrder.filter(function (id) { return !st.batches[id].archived; }).slice().reverse();
     var tot = { n: 0, qty: 0, total: 0 };
-    var t = '<div class="tw"><table class="cjt"><tr><th>Партія</th><th>Дата приймання</th><th>Постачальники</th><th>Статус</th><th>Штук</th><th>Повна вартість</th><th>Перерахунок</th><th></th></tr>';
+    var t = '<div class="tw"><table class="cjt"><tr><th>Партія</th><th>Прийнято</th><th>Постачальники</th><th>Статус</th><th>Штук</th><th>Повна вартість</th><th>Перерахунок</th><th></th></tr>';
     rows.forEach(function (id) {
       var b = st.batches[id], T = batchTotals(b), ck = storedCheck(b);
       var sup = Array.from(new Set(b.invoiceLines.map(function (l) { return l.supplier; }).filter(Boolean))).join(', ') || '—';
       var cks = ck.kind === 'ok' ? '<span class="pill up">збігається</span>' : ck.kind === 'diff' ? '<span class="pill down">розбіжність</span>' : ck.kind === 'service' ? '<span class="mut">службовий запис</span>' : '<span class="mut">ще не рахували</span>';
       if (b.invoiceLines.length && !b.isCorrection) { tot.n++; tot.qty += T.qty; tot.total += T.total; }
-      t += '<tr class="go" data-go="card=b:' + e(id) + '"><td><b>' + e(id) + '</b>' + (b.isCorrection ? ' <span class="mut">(коригування)</span>' : '') + '</td><td>' + dmy(b.date) + '</td><td>' + e(sup) + '</td><td>' + statusPill(b.status) + '</td><td>' + (b.invoiceLines.length ? f0(T.qty) : '<span class="mut">—</span>') + '</td><td>' + (b.invoiceLines.length ? zl(T.total) : '<span class="mut">—</span>') + '</td><td>' + cks + '</td><td><span class="open">Відкрити →</span></td></tr>';
+      t += '<tr class="go" data-go="card=b:' + e(id) + '"><td><b>' + e(id) + '</b>' + (b.isCorrection ? '<div class="csm">коригування</div>' : '') + '</td><td>' + dms(b.date) + '</td><td>' + e(sup) + '</td><td>' + statusPill(b.status) + '</td><td>' + (b.invoiceLines.length ? f0(T.qty) : '<span class="mut">—</span>') + '</td><td>' + (b.invoiceLines.length ? zl(T.total) : '<span class="mut">—</span>') + '</td><td>' + cks + '</td><td><span class="open">Відкрити →</span></td></tr>';
     });
     t += '</table></div>';
     var nb = K.ui.newBatch;
@@ -194,8 +195,8 @@
       b.invoiceLines.forEach(function (l) {
         var pp = num(l.qty) * num(l.price) * (l.currency === 'PLN' ? 1 : num(l.exchangeRate));
         body += '<tr><td><b>' + e(l.skuArticle || '—') + '</b><div class="csm">' + e(skuName(l.skuArticle).slice(0, 70)) + '</div>' + (l.comment ? '<div class="ccom">' + e(l.comment) + '</div>' : '') + '</td>' +
-          '<td>' + e(l.supplier) + '<div class="csm">' + e(l.invoiceNumber) + (l.invoiceDate ? ' від ' + dmy(l.invoiceDate) : '') + '</div></td><td>' + f0(l.qty) + '</td>' +
-          '<td>' + C.fmt(l.price, 2) + ' ' + e(l.currency) + '</td><td>' + (l.currency === 'PLN' ? '—' : C.fmt(l.exchangeRate, 4)) + (l.paymentDate ? '<div class="csm">оплата ' + dmy(l.paymentDate) + '</div>' : '') + '</td><td><b>' + f2(pp) + '</b></td></tr>';
+          '<td>' + e(l.supplier) + '<div class="csm">' + e(l.invoiceNumber) + (l.invoiceDate ? ' від ' + dms(l.invoiceDate) : '') + '</div></td><td>' + f0(l.qty) + '</td>' +
+          '<td>' + C.fmt(l.price, 2) + ' ' + e(l.currency) + '</td><td>' + (l.currency === 'PLN' ? '—' : C.fmt(l.exchangeRate, 4)) + (l.paymentDate ? '<div class="csm">оплата ' + dms(l.paymentDate) + '</div>' : '') + '</td><td><b>' + f2(pp) + '</b></td></tr>';
       });
       if (!b.invoiceLines.length) body += '<tr><td colspan="6" class="mut">Рядків немає.</td></tr>';
       body += '<tr class="sum"><td colspan="2">Разом · об\'єм ' + C.fmt(T.vol, 3) + ' м³</td><td>' + f0(T.qty) + '</td><td colspan="2"></td><td><b>' + f2(T.purchase) + '</b></td></tr></table></div>';
@@ -232,7 +233,7 @@
         return list.map(function (c) {
           var a = c.currency === 'PLN' ? num(c.amount) : num(c.amount) * num(c.exchangeRate);
           return '<tr><td><b>' + e(c.costType) + '</b><div class="csm">' + e(c.payee || '') + (c.document ? ' · ' + e(c.document) : '') + '</div>' + (c.comment ? '<div class="ccom">' + e(c.comment) + '</div>' : '') + '</td>' +
-            '<td>' + e(scopeName(c.scope)) + '<div class="csm">' + e(drvName(c.driver)) + '</div></td><td>' + dmy(c.date) + '</td><td>' + C.fmt(c.amount, 2) + ' ' + e(c.currency) + (c.currency === 'PLN' ? '' : '<div class="csm">курс ' + C.fmt(c.exchangeRate, 4) + '</div>') + '</td><td><b>' + f2(a) + '</b></td></tr>';
+            '<td>' + e(scopeName(c.scope)) + '<div class="csm">' + e(drvName(c.driver)) + '</div></td><td>' + dms(c.date) + '</td><td>' + C.fmt(c.amount, 2) + ' ' + e(c.currency) + (c.currency === 'PLN' ? '' : '<div class="csm">курс ' + C.fmt(c.exchangeRate, 4) + '</div>') + '</td><td><b>' + f2(a) + '</b></td></tr>';
         }).join('');
       };
       var hd = '<tr><th>Витрата</th><th>На що й як розподілено</th><th>Дата оплати</th><th>Сума</th><th>Сума, zł</th></tr>';
@@ -264,7 +265,7 @@
     var hasStored = !!(b.results && b.results.length);
     var acts = '<div class="cact">' +
       (ro ? '' : btn('savecalc|' + id, 'Зберегти розрахунок', { pri: 1, dis: !canFinalize, title: canFinalize ? '' : 'Спершу виправте помилки нижче' }) + btn('close|' + id, 'Закрити партію', { dis: !(b.status === 'розраховано' && canFinalize), title: 'Можна після збереження розрахунку' })) +
-      btn('csv|' + id, '⬇ Файл для Base (CSV)', { dis: !canFinalize && !ro }) + btn('xlsx|' + id, '⬇ Файл для Base (XLSX)', { dis: !canFinalize && !ro }) + btn('payee|' + id, '⬇ Витрати за контрагентами (CSV)', { dis: !canFinalize && !ro }) + '</div>';
+      btn('csv|' + id, '⬇ Файл для Base (CSV)', { dis: !canFinalize && !ro }) + btn('xlsx|' + id, '⬇ Файл для Base (XLSX)', { dis: !canFinalize && !ro }) + btn('payee|' + id, '⬇ Витрати за контрагентами (CSV)', { dis: !canFinalize && !ro }) + btn('payee|' + id + '|x', '⬇ Витрати за контрагентами (XLSX)', { dis: !canFinalize && !ro }) + '</div>';
     if (problems.length && !ro) h += '<div class="card cbad"><h3>Виправте перед збереженням</h3><ol class="cal">' + problems.map(function (p) { return '<li>' + e(p) + '</li>'; }).join('') + '</ol></div>';
     var big = '<div class="cbig ' + (calc.checksumOk ? 'ok' : 'bad') + '">' + (calc.checksumOk ? 'Звірка збігається: розподілено ' + zl(calc.sumAllocated) + ', тобто всі витрати до копійки' : 'Розбіжність: розподілено ' + zl(calc.sumAllocated) + ', а витрат до розподілу ' + zl(calc.sumIncludedCosts)) + '</div>';
     if (!b.invoiceLines.length && hasStored) big = '<div class="cbn">Службовий запис: у партії немає інвойсів, а збережені рядки собівартості внесено в базу напряму (' + b.results.length + ' рядків). Калькулятор Антона цей запис не рахує; у демо він враховується в середній собівартості саме так, як збережений.</div>';
@@ -359,7 +360,7 @@
     var t = '<div class="tw"><table><tr><th>Замовлення</th><th>Дата</th><th>Постачальник</th><th>Партія</th><th>Сума замовлення</th><th>Оплачено, zł</th><th>Борг, zł</th><th></th></tr>';
     orders.forEach(function (o) {
       var pd = paidPln(o.id), debt = C.round2(num(o.amount_total_pln) - pd), full = debt <= 0.01; if (!full) { debtAll += debt; open++; }
-      t += '<tr class="go" data-go="card=o:' + e(o.id) + '"><td><b>' + e(o.order_number) + '</b></td><td>' + dmy(o.order_date) + '</td><td>' + e(supName(o.supplier_id)) + '</td><td>' + e(o.batch_id || '—') + '</td><td>' + f2(o.amount_total) + ' ' + e(o.currency) + '</td><td>' + f2(pd) + '</td><td>' + (full ? '<span class="pill up">оплачено</span>' : '<b>' + f2(debt) + '</b>') + '</td><td><span class="open">Відкрити →</span></td></tr>';
+      t += '<tr class="go" data-go="card=o:' + e(o.id) + '"><td><b>' + e(o.order_number) + '</b></td><td>' + dms(o.order_date) + '</td><td>' + e(supName(o.supplier_id)) + '</td><td>' + e(o.batch_id || '—') + '</td><td>' + f2(o.amount_total) + ' ' + e(o.currency) + '</td><td>' + f2(pd) + '</td><td>' + (full ? '<span class="pill up">оплачено</span>' : '<b>' + f2(debt) + '</b>') + '</td><td><span class="open">Відкрити →</span></td></tr>';
     });
     t += '</table></div>';
     var n = u.ordNew, form = n ? '<div class="card cform"><h3>Нове замовлення</h3><div class="cgrid">' +
@@ -406,8 +407,8 @@
   function pageSuppliers() {
     var g = guard(); if (g) return g;
     var st = K.st, s = K.ui.supEdit;
-    var t = '<div class="tw"><table><tr><th>Назва</th><th>Тип</th><th>Контакт</th><th>Активний</th><th></th></tr>' + st.suppliers.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); }).map(function (x) {
-      return '<tr><td><b>' + e(x.name) + '</b></td><td>' + e(x.kind) + '</td><td class="csm" style="max-width:420px">' + e(x.contact) + '</td><td>' + (x.is_active ? '<span class="pill up">так</span>' : '<span class="pill na">ні</span>') + '</td><td>' + btn('supEdit|' + x.id, 'Змінити', { sm: 1 }) + '</td></tr>';
+    var t = '<div class="tw"><table class="csupt"><tr><th>Назва</th><th>Тип</th><th>Контакт</th><th>Активний</th><th></th></tr>' + st.suppliers.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); }).map(function (x) {
+      return '<tr><td><b>' + e(x.name) + '</b></td><td>' + e(x.kind) + '</td><td class="csm">' + e(x.contact) + '</td><td>' + (x.is_active ? '<span class="pill up">так</span>' : '<span class="pill na">ні</span>') + '</td><td>' + btn('supEdit|' + x.id, 'Змінити', { sm: 1 }) + '</td></tr>';
     }).join('') + '</table></div>';
     var form = s ? '<div class="card cform"><h3>' + (s.id ? 'Змінити постачальника' : 'Новий постачальник') + '</h3><div class="cgrid">' +
       '<div class="cfl"><label>Назва</label>' + inp('se|name', s.name) + '</div><div class="cfl"><label>Тип</label>' + sel('se|kind', s.kind, KINDS) + '</div><div class="cfl cwide"><label>Контакт</label>' + inp('se|contact', s.contact) + '</div>' +
@@ -541,7 +542,9 @@
       case 'payee':
         b = st.batches[p[1]]; var pr = C.buildPayeeRows(b, st.skus, st.suppliers), out = [['Партія', 'Дата приймання', 'Контрагент', 'Тип контрагента', 'Сума, PLN', 'У т.ч. закупівля', 'У т.ч. послуги', 'У т.ч. ПДВ (не в собівартості)']], tt = [0, 0, 0, 0];
         pr.forEach(function (r) { out.push([b.id, b.date, r.name, r.kind, r.totalPln.toFixed(2), r.purchasePln.toFixed(2), r.servicesPln.toFixed(2), r.vatPln.toFixed(2)]); tt[0] += r.totalPln; tt[1] += r.purchasePln; tt[2] += r.servicesPln; tt[3] += r.vatPln; });
-        out.push(['РАЗОМ', '', '', ''].concat(tt.map(function (x) { return x.toFixed(2); }))); dl('LandedCost_kontragent_' + b.id + '.csv', csvOf(out), 'text/csv;charset=utf-8;', true); return;
+        out.push(['РАЗОМ', '', '', ''].concat(tt.map(function (x) { return x.toFixed(2); })));
+        if (p[2] === 'x') { xlsx(out, 'Kontragenty', 'LandedCost_kontragent_' + b.id + '.xlsx', function () { act('payee|' + p[1]); }); return; }
+        dl('LandedCost_kontragent_' + b.id + '.csv', csvOf(out), 'text/csv;charset=utf-8;', true); return;
       case 'wacAll': u.wacDate = ''; refresh(); return;
       case 'wacCsv': dl((u.wacDate ? 'WAC_na_' + u.wacDate : 'WAC_' + today()) + '.csv', csvOf(wacRows(u.wacDate)), 'text/csv;charset=utf-8;', true); return;
       case 'wacX': xlsx(wacRows(u.wacDate, true), 'WAC', (u.wacDate ? 'WAC_na_' + u.wacDate : 'WAC_' + today()) + '.xlsx', function () { act('wacCsv'); }); return;

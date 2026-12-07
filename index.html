@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <script>(function(){var ME='day',FILE={day:'./',night:'night.html'};
 function kyivHour(){var z=['Europe/Kyiv','Europe/Kiev'];for(var i=0;i<z.length;i++){try{return +new Intl.DateTimeFormat('en-GB',{timeZone:z[i],hour:'2-digit',hour12:false}).format(new Date())%24}catch(e){}}return new Date().getHours()}
-function byTime(){var h=kyivHour();return (h>=19||h<7)?'night':'day'}
+function byTime(){var h=kyivHour();return (h>=17||h<7)?'night':'day'}
 function want(){var w=byTime();try{var o=JSON.parse(localStorage.getItem('tabloTheme')||'null');if(o&&o.per===w&&Date.now()-o.t<13*36e5)return o.v}catch(e){}return w}
 function check(){var w=want();if(w!==ME)location.replace(FILE[w]+location.hash)}
 check();setInterval(check,60000);
@@ -264,6 +264,8 @@ tr.cout td,.cout{color:var(--mute)}.cflag td{background:var(--badbg)}
 @media(max-width:820px){.cstp{grid-template-columns:1fr 1fr}.cstp button{font-size:14px;padding:9px 10px}.cgrid{grid-template-columns:1fr}
   .ckp{grid-template-columns:1fr 1fr}.ckp>div{border-left:0;border-top:1px solid var(--line)}.ckp>div:nth-child(even){border-left:1px solid var(--line)}.ckp>div:nth-child(-n+2){border-top:0}.ckp b{font-size:20px}.ckp>div:last-child:nth-child(odd){grid-column:1/-1}.csave{white-space:normal}
   .clg{grid-template-columns:1fr 1fr}.cwho{flex:1 1 100%}.cwho .cin{flex:1}.cjt th:nth-child(3),.cjt td:nth-child(3),.cjt th:nth-child(5),.cjt td:nth-child(5),.cjt th:nth-child(8),.cjt td:nth-child(8){display:none}}
+.csupt td:nth-child(2),.csupt td:nth-child(3){white-space:normal;text-align:left}.csupt th:nth-child(2),.csupt th:nth-child(3){text-align:left}.csupt td:nth-child(2){min-width:110px;max-width:160px}.csupt td:nth-child(3){min-width:220px;max-width:380px;font-size:12.5px;word-break:break-word}
+.cjt th,.cres th,.cskut th,.crt th,.csupt th{white-space:normal;vertical-align:bottom;line-height:1.25}.cres th,.cskut th{max-width:110px}.cdt{border-bottom:1px dotted var(--dim);cursor:help}.cskut td:first-child{min-width:220px;white-space:normal;text-align:left}
 
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
@@ -303,6 +305,7 @@ th{color:var(--mute)}
 var D=null, S={tab:'home',m:null,view:'ch',cur:'pln',card:null,cp:'7',cv:'total',so:'end',fp:'w',ep:'prev_month',sm:''};
 var MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 var MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+var MI=['січнем','лютим','березнем','квітнем','травнем','червнем','липнем','серпнем','вереснем','жовтнем','листопадом','груднем'];
 var MS=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];
 var SHOP='Інтернет-магазин';
 var CH_ORDER=['Allegro',SHOP,'Amazon','TikTok Shop','Instagram Direct','TikTok Direct'];
@@ -712,7 +715,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
     var tq=T.orderWithMoq!=null?T.orderWithMoq:T.orderByFormula,tv=T.orderVolumeM3WithMoq!=null?T.orderVolumeM3WithMoq:T.orderVolumeM3,tc=T.orderContainersWithMoq!=null?T.orderContainersWithMoq:T.orderContainers;
     function oq(x){return x.orderWithMoq!=null?+x.orderWithMoq:(+x.orderByFormula||0)}
     function zo(x){return x.zone||(oq(x)>0?'order':'enough')}
-    h+='<div class="grid">'+kpi('Тренд місяця','<span class="hq"'+trTip+'>'+trS+'</span>','','продажі за день проти минулого місяця; наведіть мишку')+
+    h+='<div class="grid">'+kpi(O.trendIsDefault?'Темп поточного місяця':'Темп '+mName(ym(M.stockDay||D.meta.current.to),MG)+' до середнього за '+pmN,'<span class="hq"'+trTip+'>'+trS+'</span>','',O.trendIsDefault?'Темп поточного місяця ще не рахуємо (менше 3 днів), беремо ×1,00':cap(mName(ym(M.stockDay||D.meta.current.to)))+' '+(O.curPerDay!=null?String(O.curPerDay).replace('.',','):'—')+' шт./день, '+pmN+' '+(O.prevPerDay!=null?String(O.prevPerDay).replace('.',','):'—')+' шт./день. Порівнюємо з усім '+mName(pm||'2026-11',MI)+', а не з його першими днями.')+
       kpi('Замовити',tq!=null?num(tq)+' шт':'—','','усі товари разом, з урахуванням MOQ, без поправок людини')+
       kpi('Об’єм замовлення',tv!=null?'<span class="hq"'+volTip+'>'+f2(tv,1)+' м³</span>':'—','',tc!=null?'≈ '+f2(tc,2)+' контейнера; наведіть мишку':'')+'</div>';
     var ZO={order:0,enough:1,surplus:2,clearance:3},ZN={order:'Замовити',enough:'Запасу вистачає',surplus:'Запас понад 10 місяців',clearance:'Розпродаж'};

@@ -2,7 +2,7 @@
 """Збирає основне табло у фірмовому стилі з вихідного файла classic.html:
 index.html (денна версія) і night.html (нічна). Запуск із кореня репозиторію: python3 tools/build_brand.py.
 index.html і night.html руками НЕ правити: усі зміни робити в classic.html і перезбирати.
-Нічна версія вмикається сама о 19:00, денна о 07:00 за Києвом; ручний вибір діє до наступного перемикання.
+Нічна версія вмикається сама о 17:00, денна о 07:00 за Києвом; ручний вибір діє до наступного перемикання.
 Кольори сайту lumpurini.com: текст #3f342e, тло #fdfaf7 / #ffffff, акцент #eb7542, пісочний #bba17e; шрифт Nunito.
 Кольори логотипу: бірюзовий #669999, персиковий #f09b77. Скруглення лишаються як в основній версії."""
 import re, io
@@ -84,7 +84,7 @@ th{color:var(--mute)}
 
 AUTO = r"""(function(){var ME='__ME__',FILE={day:'__DAY__',night:'__NIGHT__'};
 function kyivHour(){var z=['Europe/Kyiv','Europe/Kiev'];for(var i=0;i<z.length;i++){try{return +new Intl.DateTimeFormat('en-GB',{timeZone:z[i],hour:'2-digit',hour12:false}).format(new Date())%24}catch(e){}}return new Date().getHours()}
-function byTime(){var h=kyivHour();return (h>=19||h<7)?'night':'day'}
+function byTime(){var h=kyivHour();return (h>=17||h<7)?'night':'day'}
 function want(){var w=byTime();try{var o=JSON.parse(localStorage.getItem('tabloTheme')||'null');if(o&&o.per===w&&Date.now()-o.t<13*36e5)return o.v}catch(e){}return w}
 function check(){var w=want();if(w!==ME)location.replace(FILE[w]+location.hash)}
 check();setInterval(check,60000);
