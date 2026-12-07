@@ -6,7 +6,10 @@ index.html і night.html руками НЕ правити: усі зміни р�
 Кольори сайту lumpurini.com: текст #3f342e, тло #fdfaf7 / #ffffff, акцент #eb7542, пісочний #bba17e; шрифт Nunito.
 Кольори логотипу: бірюзовий #669999, персиковий #f09b77. Скруглення лишаються як в основній версії."""
 import re, io
-src = io.open('classic.html', encoding='utf-8').read()
+SRC = {'classic.html': io.open('classic.html', encoding='utf-8').read()}
+import os
+if os.path.exists('classic-menu.html'):
+    SRC['classic-menu.html'] = io.open('classic-menu.html', encoding='utf-8').read()
 
 DAY = dict(
  file='index.html', name='day', logo='lumpurini-logo.svg', other=('night.html', 'Нічна версія', 'night'),
@@ -79,7 +82,7 @@ body.min .thsw{display:none}
 th{color:var(--mute)}
 """
 
-AUTO = r"""(function(){var ME='__ME__',FILE={day:'./',night:'night.html'};
+AUTO = r"""(function(){var ME='__ME__',FILE={day:'__DAY__',night:'__NIGHT__'};
 function kyivHour(){var z=['Europe/Kyiv','Europe/Kiev'];for(var i=0;i<z.length;i++){try{return +new Intl.DateTimeFormat('en-GB',{timeZone:z[i],hour:'2-digit',hour12:false}).format(new Date())%24}catch(e){}}return new Date().getHours()}
 function byTime(){var h=kyivHour();return (h>=19||h<7)?'night':'day'}
 function want(){var w=byTime();try{var o=JSON.parse(localStorage.getItem('tabloTheme')||'null');if(o&&o.per===w&&Date.now()-o.t<13*36e5)return o.v}catch(e){}return w}
@@ -88,7 +91,8 @@ check();setInterval(check,60000);
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.thsw');if(!a)return;e.preventDefault();var v=a.getAttribute('data-theme');try{localStorage.setItem('tabloTheme',JSON.stringify({v:v,per:byTime(),t:Date.now()}))}catch(x){}location.replace(FILE[v]+location.hash)});
 })();"""
 
-def build(t):
+def build(t, src='classic.html', files=('./', 'night.html')):
+    src = SRC[src]
     a = src.index(':root{'); b = src.index('}', src.index('--badbg', a)) + 1
     head, rest = src[:a] + t['root'], src[b:]
     rest = re.sub(r'#[0-9a-fA-F]{6}\b', lambda m: t['map'].get(m.group(0).lower(), m.group(0)), rest)
@@ -106,7 +110,7 @@ def build(t):
     assert out.count(ft) == 1, out.count(ft)
     sw = '<a class="thsw" href="%s" data-theme="%s">%s</a>' % (t['other'][0], t['other'][2], t['other'][1])
     out = out.replace(ft, sw + ft)
-    auto = AUTO.replace('__ME__', t['name'])
+    auto = AUTO.replace('__ME__', t['name']).replace('__DAY__', files[0]).replace('__NIGHT__', files[1])
     h = out.index('<meta name="viewport"')
     out = out[:h] + '<script>' + auto + '</script>\n' + out[h:]
     out = out.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- ЗГЕНЕРОВАНО з classic.html командою python3 tools/build_brand.py. Не правити руками. -->', 1)
@@ -117,6 +121,12 @@ def build(t):
 
 for t in (DAY, NIGHT):
     build(t)
+
+# Пробна версія з новим меню (07.12.2026): вихідний файл classic-menu.html -> menu.html (денна) і menu-night.html (нічна).
+if 'classic-menu.html' in SRC:
+    for t in (dict(DAY, file='menu.html', other=('menu-night.html', 'Нічна версія', 'night')),
+              dict(NIGHT, file='menu-night.html', other=('menu.html', 'Денна версія', 'day'))):
+        build(t, 'classic-menu.html', ('menu.html', 'menu-night.html'))
 
 STUB = '<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Lumpurini · Табло показників</title><script>location.replace("%s"+location.hash)</script></head><body><a href="%s">Табло показників</a></body></html>\n'
 for f, to in (('brand.html', './'), ('brand-night.html', 'night.html')):
