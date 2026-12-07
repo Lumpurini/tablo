@@ -7,9 +7,6 @@ index.html і night.html руками НЕ правити: усі зміни р�
 Кольори логотипу: бірюзовий #669999, персиковий #f09b77. Скруглення лишаються як в основній версії."""
 import re, io
 SRC = {'classic.html': io.open('classic.html', encoding='utf-8').read()}
-import os
-if os.path.exists('classic-menu.html'):
-    SRC['classic-menu.html'] = io.open('classic-menu.html', encoding='utf-8').read()
 
 DAY = dict(
  file='index.html', name='day', logo='lumpurini-logo.svg', other=('night.html', 'Нічна версія', 'night'),
@@ -122,12 +119,6 @@ def build(t, src='classic.html', files=('./', 'night.html')):
 for t in (DAY, NIGHT):
     build(t)
 
-# Пробна версія з новим меню (07.12.2026): вихідний файл classic-menu.html -> menu.html (денна) і menu-night.html (нічна).
-if 'classic-menu.html' in SRC:
-    for t in (dict(DAY, file='menu.html', other=('menu-night.html', 'Нічна версія', 'night')),
-              dict(NIGHT, file='menu-night.html', other=('menu.html', 'Денна версія', 'day'))):
-        build(t, 'classic-menu.html', ('menu.html', 'menu-night.html'))
-
 STUB = '<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Lumpurini · Табло показників</title><script>location.replace("%s"+location.hash)</script></head><body><a href="%s">Табло показників</a></body></html>\n'
-for f, to in (('brand.html', './'), ('brand-night.html', 'night.html')):
+for f, to in (('brand.html', './'), ('brand-night.html', 'night.html'), ('menu.html', './'), ('menu-night.html', 'night.html')):
     io.open(f, 'w', encoding='utf-8').write(STUB % (to, to))
