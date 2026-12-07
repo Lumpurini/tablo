@@ -52,7 +52,7 @@
   }
   window.__tabloAgent = {
     send: function (p) {
-      return agentCall({ action: 'ask', code: p.code, page: p.page, name: p.name, conversation: p.conversation, text: p.text }).then(function (r) {
+      return agentCall({ action: 'ask', code: p.code, page: p.page, tab: p.tab, name: p.name, conversation: p.conversation, text: p.text }).then(function (r) {
         if (!r || r.error || !r.message) throw new Error((r && r.error) || 'server_error');
         var id = r.message, every = r.poll_ms || 3000, until = Date.now() + (r.max_wait_ms || 360000) + 15000;
         return new Promise(function (resolve, reject) {
