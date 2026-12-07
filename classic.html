@@ -263,8 +263,8 @@ tr.cout td,.cout{color:var(--mute)}.cflag td{background:var(--badbg)}
 <body>
 <div class="mbar" id="mbar"></div><aside class="side" id="side"></aside><div class="shade" data-side="close"></div><div class="wrap" id="app"><div class="load">Завантаження даних із бази…</div></div>
 <div id="tip"></div>
-<button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Агент</button>
-<div class="agw" id="agw"><div class="agrs" id="agrs" title="Потягніть, щоб змінити висоту"><i></i></div><div class="agh"><b>Аналізатор запасів<span id="agn">Тестова версія</span></b><button data-ag="close" title="Згорнути панель">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
+<button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Скрудж Макдак</button>
+<div class="agw" id="agw"><div class="agrs" id="agrs" title="Потягніть, щоб змінити висоту"><i></i></div><div class="agh"><b>Скрудж Макдак<span id="agn">запаси й замовлення товару</span></b><button data-ag="close" title="Згорнути панель">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
 <script src="./data.js"></script>
 <script src="./europe-map.js"></script>
 <script src="./calc-core.js"></script>
@@ -981,19 +981,19 @@ function agDraw(){var m=agEl('agm'),h='';AG.msgs.forEach(function(x,i){
     if(x.k==='a'&&x.id)h+='<div class="ar"><div class="q">Допоможи навчити агента. Оціни відповідь:</div><button data-ag="rate" data-i="'+i+'" data-r="useful" class="'+(x.r==='useful'?'on':'')+'">Корисно</button><button data-ag="rate" data-i="'+i+'" data-r="miss" class="'+(x.r==='miss'?'on':'')+'">Мимо</button>'+
       (x.r?'<textarea rows="2" data-agc="'+i+'" placeholder="Коментар, якщо хочете: що було не так або чого бракувало">'+esc(x.c||'')+'</textarea><button data-ag="comment" data-i="'+i+'" style="margin-top:6px">Зберегти коментар</button>'+(x.saved?'<div class="ok">Збережено, дякуємо.</div>':''):'')+'</div>'});
   if(AG.busy)h+='<div class="am w">'+(AG.slow||'Агент думає…')+'</div>';m.innerHTML=h;m.scrollTop=m.scrollHeight;agInput();if(agEl('ags'))agEl('ags').disabled=AG.busy;
-  agEl('agn').innerHTML=AG.name?esc(AG.name)+' · <a href="#" data-ag="rename">змінити ім\'я</a>':'Тестова версія'}
+  agEl('agn').innerHTML='запаси й замовлення товару'+(AG.name?' · <a href="#" data-ag="rename">не '+esc(AG.name)+'?</a>':'')}
 function agInput(){var el=agEl('agi');if(!el)return;var k=!AG.name?'name':!AG.code?'code':'msg';if(el.dataset.k===k)return;el.dataset.k=k;
   if(k==='name')el.innerHTML='<form class="agnf" data-agf="name"><label for="agt">Ваше ім\'я</label><input id="agt" autocomplete="given-name" maxlength="25"><button id="ags" type="submit">Далі</button></form>';
   else if(k==='code')el.innerHTML='<form class="agnf" data-agf="code"><label for="agt">Код тесту (його дає Ігор)</label><input id="agt" type="password" autocomplete="off"><button id="ags" type="submit">Далі</button></form>';
   else el.innerHTML='<textarea id="agt" rows="1" placeholder="Ваше питання про запаси або замовлення…"></textarea><button id="ags" data-ag="send">Надіслати</button>';
   if(AG.open)setTimeout(function(){var t=agEl('agt');if(t)t.focus()},30)}
-function agHello(){var tn={stock:'Замовлення зараз',soon:'Скоро закінчиться',surplus:'Надлишок'}[S.tab];AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'. '+(tn?'Ви на вкладці «'+tn+'». Поставте питання про те, що бачите.':'Поставте питання про запаси або замовлення.')})}
+function agHello(){var tn={stock:'Замовлення зараз',soon:'Скоро закінчиться',surplus:'Надлишок'}[S.tab];AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'. Я Скрудж Макдак. Відповідаю за запаси й замовлення товару і все про це знаю. '+(tn?'Ви на вкладці «'+tn+'», питайте про те, що бачите.':'Питайте про запаси або замовлення.')})}
 function agNewConv(){AG.conv=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'c'+Date.now()+Math.random().toString(16).slice(2)}
 function agAsk(text,show,slow){var api=window.__tabloAgent;if(show)AG.msgs.push({k:'u',t:text});
   if(!api||!api.send){AG.msgs.push({k:'e',t:'Агент ще не підключений. Спробуйте пізніше.'});agDraw();return Promise.resolve(false)}
   AG.busy=true;AG.slow=slow||null;agDraw();return api.send({page:'stock',tab:S.tab,code:AG.code,name:AG.name,conversation:AG.conv,text:text}).then(function(r){AG.busy=false;AG.slow=null;AG.msgs.push({k:'a',t:r.text||'',id:r.message||null,file:r.file||null});agDraw();return true})
     .catch(function(er){AG.busy=false;AG.slow=null;var c=er&&er.message;AG.msgs.push({k:'e',t:AG_ERR[c]||'Не вдалося отримати відповідь. Спробуйте ще раз за хвилину.'});if(c==='forbidden'){AG.code=null;AG.pend=show?null:text;try{localStorage.removeItem('tabloAgentCode')}catch(e){}}agDraw();return false})}
-function agStart(){if(AG.started)return;AG.started=true;agNewConv();if(AG.name)agHello();else AG.msgs.push({k:'a',t:'Привіт! Я аналізатор запасів. Відповідаю на конкретні питання про запаси й замовлення. Щоб почати, вкажіть унизу своє ім\'я.'});agDraw()}
+function agStart(){if(AG.started)return;AG.started=true;agNewConv();if(AG.name)agHello();else AG.msgs.push({k:'a',t:'Я Скрудж Макдак. Відповідаю за запаси й замовлення товару. На час тесту назвіться один раз, далі я вас пам’ятатиму.'});agDraw()}
 function agForm(kind){var inp=agEl('agt'),t=inp?inp.value.trim():'';if(!t)return;
   if(kind==='name'){if(!agNameOk(t)){AG.msgs.push({k:'e',t:'Введіть лише ім\'я, без речень і розділових знаків (до 25 символів).'});agDraw();return}AG.name=t;try{localStorage.setItem('tabloAgentName',AG.name)}catch(e){}if(!AG.code)AG.msgs.push({k:'a',t:'Дякую, '+AG.name+'! Це тестова версія: введіть унизу код тесту.'});else agHello();agDraw();return}
   AG.code=t;try{localStorage.setItem('tabloAgentCode',t)}catch(e){}var pt=AG.pend;AG.pend=null;if(pt){agAsk(pt,false)}else{agHello();agDraw()}}
