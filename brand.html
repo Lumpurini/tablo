@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<title>Lumpurini · Табло показників (фірмовий стиль)</title>
+<title>Lumpurini · Табло показників</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -187,25 +187,27 @@ body.min .side .cur1{display:none}body.min .sb{justify-content:flex-start;paddin
 .fn{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 48px 64px;gap:8px 8px;font-size:13px}
 }
 
-/* фірмовий стиль: округлі форми, як на сайті */
-body{font-size:15px}
+/* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
-.card{border-radius:18px;box-shadow:0 2px 10px rgba(63,52,46,.06)}
-.chip,.tab,.sb{border-radius:999px}
-.sb{padding:10px 14px}
-.side{background:#fff}
+.kv{font-weight:800}
 .side .br{font-size:0}.side .br small{font-size:12px}
 .blogo{display:block;height:42px;width:auto;margin:2px 0 4px}
+.thsw{display:block;margin:10px 4px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--mute);text-decoration:none;font-size:13px;text-align:center}
+.thsw:hover{color:var(--fg);background:var(--panel2)}
+body.min .thsw{display:none}
+th{color:var(--mute)}
+
+.card{box-shadow:0 2px 10px rgba(63,52,46,.06)}
+.side{background:#fff}
 .sb.on{background:#fdf0e9;color:#3f342e}.sb.on svg{color:#eb7542}
 .tab.on{background:#3f342e;color:#fff}
 .tab.now{color:#3d7a7a}.tab.now.on{background:#4f8f8f;color:#fff}
 .tab.mon{color:#b8582c}.tab.mon.on{background:#eb7542;color:#fff}
 .chip.on{background:#fdf0e9;border-color:#eb7542;color:#3f342e}
-.kv{font-weight:800}
 .warn{background:#fdf0e9;border-color:#f3c3a8;color:#8a4a22}
 .lead2{background:#fdf0e9;border-left-color:#eb7542}.lead2 b{color:#c8423a}
 .mkt{background:#eef5f5}.mkt b{color:#2f6f6f}
-th{color:var(--mute)}
+.blogo{height:50px;margin:-2px 0 0 -6px}
 </style>
 </head>
 <body>
@@ -756,7 +758,7 @@ function render(){if(!D)return;var M=D.meta,cm=curM();if(!S.m||closed().indexOf(
     if(!S.card&&S.tab==='funnel')sd+=fnSide();
     if(!S.card&&S.tab==='europe')sd+=euSide();
     });
-  sd+='<div class="ft"><span class="navl">Валюта</span><div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div><button class="cur1" data-set="cur='+(S.cur==='pln'?'eur':'pln')+'" title="Перемкнути валюту">'+(S.cur==='pln'?'zł':'€')+'</button></div>';
+  sd+='<a class="thsw" href="brand-night.html" onclick="this.href=\'brand-night.html\'+location.hash">Нічна версія</a><div class="ft"><span class="navl">Валюта</span><div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div><button class="cur1" data-set="cur='+(S.cur==='pln'?'eur':'pln')+'" title="Перемкнути валюту">'+(S.cur==='pln'?'zł':'€')+'</button></div>';
   var sideEl=document.getElementById('side'),st0=sideEl.scrollTop;sideEl.innerHTML=sd;sideEl.scrollTop=st0;
   var secName=SECS.filter(function(x){return x[0]===sec})[0][1],tn=S.card?'':(TABS.filter(function(t){return t[0]===S.tab})[0]||[])[1]||'';
   document.getElementById('mbar').innerHTML='<button data-side="open" title="Меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>'+secName+'</b>'+(tn&&tn!==secName?'<span>'+tn+'</span>':'');
