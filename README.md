@@ -1,2 +1,6 @@
 # tablo
-Lumpurini: tablo prodazhiv
+Lumpurini: табло показників.
+
+- `classic.html` — вихідний файл сторінки (і попередній нейтральний дизайн). Усі зміни робити тут.
+- `index.html` (денна) і `night.html` (нічна) — фірмовий стиль, збираються командою `python3 tools/build_brand.py`. Руками не правити.
+- `data.js` — завантаження даних.
