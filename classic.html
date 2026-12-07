@@ -68,6 +68,7 @@ td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-rig
 .bgt{flex:1;min-width:150px}.bgt>div{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;color:var(--mute);font-size:13px;margin-bottom:10px}.bgt b{display:block;flex-basis:100%;font-size:26px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}.bgt b.rd{color:#f87171}.bgt b.grow{color:#fbbf24}.bgt .lg{width:10px;height:10px;border-radius:3px;display:inline-block}.bgc p{color:var(--mute);font-size:13px;margin:6px 0 0;line-height:1.45}
 .bgc.stg{border-color:rgba(248,113,113,.5)}.bgc.stg.wait{border-style:dashed;border-color:var(--line)}.bgw{font-size:22px;font-weight:700;color:var(--mute);margin:26px 0 10px}.prl{display:inline-block;font-size:15px;font-weight:700;color:#fbbf24;border:1px solid #fbbf24;border-radius:6px;padding:1px 9px;margin:0 0 8px}.prl2{color:#fbbf24;font-weight:600}
 .bgn{font-size:44px;font-weight:700;color:#f87171;margin:14px 0 6px}
+.eumap svg{width:100%;height:auto;display:block;max-height:640px}.eubg{fill:var(--line);opacity:.5;stroke:var(--panel);stroke-width:.6}.euc{stroke:var(--panel);stroke-width:.8;cursor:pointer;transition:fill-opacity .15s}.euc:hover{stroke:var(--fg);stroke-width:1.6}.mlg{display:inline-flex;align-items:center;gap:6px;margin-right:16px}.mlg i{width:12px;height:12px;border-radius:3px;display:inline-block}.eul{display:flex;flex-direction:column}.eur2{display:grid;grid-template-columns:minmax(120px,1.4fr) 1fr 1fr 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.eur2:last-child{border:0}.eur2 .en{display:flex;align-items:center;gap:8px}.eur2 .en i{width:10px;height:10px;border-radius:50%;display:inline-block}.eur2 small{color:var(--mute)}.eur2 b{text-align:right}
 .eurow>.eub{flex:1 1 300px;min-width:0}.eub h4{margin:0 0 10px;font-size:15px;font-weight:600}.eur{display:grid;grid-template-columns:118px 1fr 62px;gap:10px;align-items:center;padding:5px 0;font-size:13px}.eur .en{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ebar{display:block;height:14px;border-radius:4px;background:var(--panel2);overflow:hidden}.ebar i{display:block;height:100%;border-radius:4px}.eur b{text-align:right;font-variant-numeric:tabular-nums}
 .fsrc h4 small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
 .rmini .rl{display:none}.rmini .ring{margin-top:8px}.rmini .ring svg{width:150px;flex:0 0 150px}
@@ -196,6 +197,7 @@ body.min .side .cur1{display:none}body.min .sb{justify-content:flex-start;paddin
 <button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Агент</button>
 <div class="agw" id="agw"><div class="agh"><b>Аналізатор запасів<span id="agn">Тестова версія</span></b><button data-ag="close" title="Згорнути">×</button></div><div class="agm" id="agm"></div><div class="agi"><textarea id="agt" rows="1" placeholder="Напишіть повідомлення…"></textarea><button id="ags" data-ag="send">Надіслати</button></div></div>
 <script src="./data.js"></script>
+<script src="./europe-map.js"></script>
 <script>
 (function(){
 'use strict';
@@ -667,6 +669,18 @@ var EU_UA={'Poland':'Польща','Czechia':'Чехія','Germany':'Німеч�
 var MKT='<div class="mkt"><b>Ринок: Європа.</b> Усі показники — лише по Європі (без України, Росії, Білорусі).</div>';
 var EU_P=[['month','Цей місяць'],['prev_month','Минулий місяць'],['prev2_month','Позаминулий місяць'],['3m','Останні 3 місяці']];
 function euSide(){if(!FN||!FN.europe)return '';return '<div class="sctl"><div class="g one">'+EU_P.map(function(x){return '<button class="chip'+(S.ep===x[0]?' on':'')+'" data-set="ep='+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
+function euMap(C){var M=window.EU_MAP;if(!M)return '<div class="mut">Карта не завантажилась.</div>';
+  var by={};C.forEach(function(c){by[c.country]=c});
+  var mxO=Math.max.apply(null,C.filter(function(c){return c.country!=='Poland'}).map(function(c){return +c.revenue_pln||0}).concat([1]));
+  var mxU=Math.max.apply(null,C.filter(function(c){return !(+c.purchases>0)}).map(function(c){return +c.users||0}).concat([1]));
+  var h='<div class="eumap"><svg viewBox="'+M.vb+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="eubg"/>';
+  Object.keys(M.c).forEach(function(n){var c=by[n],nm=EU_UA[n]||n,fill='var(--grid)',op=1,tip='';
+    if(n==='Russia'||n==='Belarus'){h+='<path d="'+M.c[n]+'" class="eubg"/>';return}
+    if(c&&+c.purchases>0){fill='#f97316';op=n==='Poland'?1:(.4+.35*((+c.revenue_pln||0)/mxO));c._op=op}
+    else if(c&&+c.users>0){fill='#3b82f6';op=.18+.3*Math.sqrt((+c.users)/mxU)}
+    tip=tipAttr(nm,[['Відвідувачі',num(c?c.users:0)],['Покупки',num(c?c.purchases:0)],['Сума покупок',num(c?c.revenue_pln:0)+' zł']]);
+    h+='<path d="'+M.c[n]+'" class="euc" style="fill:'+fill+';fill-opacity:'+op.toFixed(2)+'"'+tip+'/>'});
+  return h+'</svg></div>'}
 function pageEurope(){fnLoad();
   if(!FN)return '<div class="card"><div class="mut">'+(FNerr?'Не вдалося отримати дані. Оновіть сторінку за хвилину.':'Завантаження даних…')+'</div></div>';
   var E=FN.europe||[],P=E.filter(function(x){return x.period===S.ep})[0]||E[1]||E[0];if(!P)return '<div class="card"><div class="mut">Даних по країнах ще немає.</div></div>';
@@ -676,11 +690,10 @@ function pageEurope(){fnLoad();
   var show=C.filter(function(c){return +c.purchases>0&&c.country!=='Russia'&&c.country!=='Belarus'});
   if(!show.length)return h+'<div class="card"><div class="mut">За цей період покупок у країнах Європи не було.</div></div>';
   show.forEach(function(c,i){c._col=PAL[i%PAL.length];c._n=EU_UA[c.country]||c.country});
-  function col(title,key,fmt){var mx=Math.max.apply(null,show.map(function(c){return +c[key]||0}).concat([1]));
-    return '<div class="eub"><h4>'+title+'</h4>'+show.map(function(c){var v=+c[key]||0;return '<div class="eur"><span class="en">'+esc(c._n)+'</span><span class="ebar"><i style="width:'+(v?Math.max(1.5,v/mx*100):0)+'%;background:'+c._col+'"></i></span><b'+(v?'':' class="mut"')+'>'+fmt(v)+'</b></div>'}).join('')+'</div>'}
-  h+=card('Країни Європи','Де купують і скільки людей звідти приходить',
-    '<div class="row eurow" style="margin-bottom:0">'+col('Відвідувачі','users',function(v){return num(v)})+col('Покупки','purchases',function(v){return num(v)})+col('Сума покупок, zł','revenue_pln',function(v){return num(v)})+'</div>',
-    'Показано лише країни, де за цей період були покупки. Довжина смуги — частка від найбільшої країни в цьому стовпчику. Відвідувачів між періодами додавати не можна: одна людина може прийти в різні місяці.');
+  h+=card('Карта Європи','Наведіть на країну: відвідувачі, покупки й сума',euMap(C),
+    '<span class="mlg"><i style="background:#f97316"></i>були покупки (чим темніше, тим більша сума)</span><span class="mlg"><i style="background:#3b82f6;opacity:.45"></i>лише заходили на сайт</span><span class="mlg"><i style="background:var(--grid)"></i>не заходили</span>'+
+    '<div style="margin-top:6px">Відвідувачів між періодами додавати не можна: одна людина може прийти в різні місяці.</div>');
+  h+='<div style="height:16px"></div>'+card('Країни з покупками','','<div class="eul">'+show.map(function(c){return '<div class="eur2"><span class="en"><i style="background:#f97316;opacity:'+(c._op||1).toFixed(2)+'"></i>'+esc(c._n)+'</span><span>'+num(c.users)+' <small>відвід.</small></span><span>'+num(c.purchases)+' <small>покуп.</small></span><b>'+num(c.revenue_pln)+' zł</b></div>'}).join('')+'</div>');
   var rest=show.filter(function(c){return c.country!=='Poland'}),pl=show.filter(function(c){return c.country==='Poland'})[0];
   var r1=ring(show.map(function(c){return {name:c._n,value:+c.revenue_pln||0,color:c._col,tl:'Сума покупок',tv:num(c.revenue_pln)+' zł'}}),num(T.revenue_pln),'zł');
   var rs=rest.reduce(function(a,c){return a+(+c.revenue_pln||0)},0),r2=rs>0?ring(rest.map(function(c){return {name:c._n,value:+c.revenue_pln||0,color:c._col,tl:'Сума покупок',tv:num(c.revenue_pln)+' zł'}}),num(rs),'zł'):'<div class="mut">Покупок з інших країн Європи за період не було.</div>';
