@@ -989,7 +989,8 @@ document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.targ
   tip.style.display='block';var w=tip.offsetWidth,h=tip.offsetHeight,x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'});
 /* Вікно агента. Сервер підключається через window.__tabloAgent (data.js): send({page,name,conversation,text}) -> {text,message,file}; rate({message,rating,comment}). */
 var AG={open:false,name:null,code:null,conv:null,busy:false,msgs:[],started:false,slow:null};
-try{AG.name=localStorage.getItem('tabloAgentName')||null;AG.code=localStorage.getItem('tabloAgentCode')||null}catch(e){}
+function agNameOk(n){return !!n&&n.length<=25&&!/[.?!,;:]/.test(n)}
+try{AG.name=localStorage.getItem('tabloAgentName')||null;if(AG.name&&!agNameOk(AG.name)){AG.name=null;localStorage.removeItem('tabloAgentName')}AG.code=localStorage.getItem('tabloAgentCode')||null}catch(e){}
 var AG_ERR={forbidden:'Код тесту не підійшов. Введіть його ще раз.',no_api_key:'Агент ще не ввімкнений: на сервері немає ключа. Спробуйте пізніше.',daily_limit:'На сьогодні ліміт розмов з агентом вичерпано. Спробуйте завтра.',busy:'Агент ще готує попередню відповідь. Зачекайте хвилину.',timeout:'Агент не встиг відповісти за 6 хвилин. Спробуйте ще раз.',api_rate_limit:'Сервіс агента перевантажений. Спробуйте за кілька хвилин.',api_overloaded:'Сервіс агента перевантажений. Спробуйте за кілька хвилин.',bad_text:'Повідомлення задовге. Скоротіть його, будь ласка.'};
 function agEl(id){return document.getElementById(id)}
 function mdInline(t){return t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')}
@@ -1010,11 +1011,11 @@ function agDraw(){var m=agEl('agm'),h='';AG.msgs.forEach(function(x,i){
   if(AG.busy)h+='<div class="am w">'+(AG.slow||'Агент думає…')+'</div>';m.innerHTML=h;m.scrollTop=m.scrollHeight;agInput();if(agEl('ags'))agEl('ags').disabled=AG.busy;
   agEl('agn').innerHTML=AG.name?esc(AG.name)+' · <a href="#" data-ag="rename">змінити ім\'я</a>':'Тестова версія'}
 function agInput(){var el=agEl('agi');if(!el)return;var k=!AG.name?'name':!AG.code?'code':'msg';if(el.dataset.k===k)return;el.dataset.k=k;
-  if(k==='name')el.innerHTML='<form class="agnf" data-agf="name"><label for="agt">Ваше ім\'я</label><input id="agt" autocomplete="given-name" maxlength="60"><button id="ags" type="submit">Далі</button></form>';
+  if(k==='name')el.innerHTML='<form class="agnf" data-agf="name"><label for="agt">Ваше ім\'я</label><input id="agt" autocomplete="given-name" maxlength="25"><button id="ags" type="submit">Далі</button></form>';
   else if(k==='code')el.innerHTML='<form class="agnf" data-agf="code"><label for="agt">Код тесту (його дає Ігор)</label><input id="agt" type="password" autocomplete="off"><button id="ags" type="submit">Далі</button></form>';
   else el.innerHTML='<textarea id="agt" rows="1" placeholder="Ваше питання про запаси або замовлення…"></textarea><button id="ags" data-ag="send">Надіслати</button>';
   if(AG.open)setTimeout(function(){var t=agEl('agt');if(t)t.focus()},30)}
-function agHello(){AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'! Поставте питання про запаси або замовлення. Я бачу ту саму вкладку, що й ви.'})}
+function agHello(){var tn={stock:'Замовлення зараз',soon:'Скоро закінчиться',surplus:'Надлишок'}[S.tab];AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'. '+(tn?'Ви на вкладці «'+tn+'». Поставте питання про те, що бачите.':'Поставте питання про запаси або замовлення.')})}
 function agNewConv(){AG.conv=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'c'+Date.now()+Math.random().toString(16).slice(2)}
 function agAsk(text,show,slow){var api=window.__tabloAgent;if(show)AG.msgs.push({k:'u',t:text});
   if(!api||!api.send){AG.msgs.push({k:'e',t:'Агент ще не підключений. Спробуйте пізніше.'});agDraw();return Promise.resolve(false)}
@@ -1022,7 +1023,7 @@ function agAsk(text,show,slow){var api=window.__tabloAgent;if(show)AG.msgs.push(
     .catch(function(er){AG.busy=false;AG.slow=null;var c=er&&er.message;AG.msgs.push({k:'e',t:AG_ERR[c]||'Не вдалося отримати відповідь. Спробуйте ще раз за хвилину.'});if(c==='forbidden'){AG.code=null;AG.pend=show?null:text;try{localStorage.removeItem('tabloAgentCode')}catch(e){}}agDraw();return false})}
 function agStart(){if(AG.started)return;AG.started=true;agNewConv();if(AG.name)agHello();else AG.msgs.push({k:'a',t:'Привіт! Я аналізатор запасів. Відповідаю на конкретні питання про запаси й замовлення. Щоб почати, вкажіть унизу своє ім\'я.'});agDraw()}
 function agForm(kind){var inp=agEl('agt'),t=inp?inp.value.trim():'';if(!t)return;
-  if(kind==='name'){AG.name=t.slice(0,60);try{localStorage.setItem('tabloAgentName',AG.name)}catch(e){}if(!AG.code)AG.msgs.push({k:'a',t:'Дякую, '+AG.name+'! Це тестова версія: введіть унизу код тесту.'});else agHello();agDraw();return}
+  if(kind==='name'){if(!agNameOk(t)){AG.msgs.push({k:'e',t:'Введіть лише ім\'я, без речень і розділових знаків (до 25 символів).'});agDraw();return}AG.name=t;try{localStorage.setItem('tabloAgentName',AG.name)}catch(e){}if(!AG.code)AG.msgs.push({k:'a',t:'Дякую, '+AG.name+'! Це тестова версія: введіть унизу код тесту.'});else agHello();agDraw();return}
   AG.code=t;try{localStorage.setItem('tabloAgentCode',t)}catch(e){}var pt=AG.pend;AG.pend=null;if(pt){agAsk(pt,false)}else{agHello();agDraw()}}
 function agSend(){var ta=agEl('agt'),t=ta?ta.value.trim():'';if(!t||AG.busy||!AG.name||!AG.code)return;ta.value='';agAsk(t,true).then(function(ok){if(!ok&&!ta.value)ta.value=t})}
 function agRename(){AG.name=null;try{localStorage.removeItem('tabloAgentName')}catch(e){}AG.msgs=[];AG.started=false;agStart()}
