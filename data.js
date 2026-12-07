@@ -26,6 +26,21 @@
     });
   };
 
+  // Демо калькулятора собівартості: функції бази calc_demo_load і calc_demo_save (лише демо-копія, не робочі дані).
+  window.__calcRpc = function (fn, args) {
+    var b = Object.assign({}, args || {}, { p_password: lastPw });
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(b)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (body) {
+        if (res.ok) return body;
+        throw new Error((body && body.message) || ('база відповіла ' + res.status));
+      });
+    });
+  };
+
   // Агент-аналізатор запасів (тестова версія): серверна функція stock-agent. Код тесту вводить людина, у коді сторінки його немає.
   var AGENT_URL = 'https://uenhibrpjssbbewbwdoy.supabase.co/functions/v1/stock-agent';
   function agentCall(body) {
