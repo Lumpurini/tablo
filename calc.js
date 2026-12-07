@@ -84,9 +84,15 @@
   function btn(act, label, o) { o = o || {}; return '<button class="cbtn' + (o.pri ? ' pri' : '') + (o.sm ? ' sm' : '') + '" data-ca="' + e(act) + '"' + (o.dis ? ' disabled' : '') + (o.title ? ' title="' + e(o.title) + '"' : '') + '>' + label + '</button>'; }
   function statusPill(s) { return '<span class="cst ' + (s === 'закрито' ? 'cl' : s === 'розраховано' ? 'ca' : 'dr') + '">' + e(s || 'чернетка') + '</span>'; }
   function head() {
-    return '<div class="cbn"><b>Демо калькулятора собівартості.</b> Копія бази калькулятора Антона на 07.12.2026: тут можна вносити будь-які дані й пробувати. Собівартість у табло це не змінює, вона й далі береться з калькулятора Антона.</div>' +
-      '<div class="cwho"><label>Хто вносить зміни</label>' + inp('who', who(), { ph: 'Ваше ім\'я', w: 200 }) + '<span id="csave" class="csave' + (K.saveErr ? ' bad' : '') + '">' + e(K.saving ? 'Зберігаю…' : K.saveErr ? 'Не збережено: ' + K.saveErr : K.saveMsg) + '</span></div>';
+    return '<div class="cbn"><span class="cdemo">демо</span><div class="cbt"><b>Копія калькулятора Антона.</b> Можна вносити будь-які дані: робоча собівартість від цього не змінюється.</div>' +
+      '<div class="cwho">' + inp('who', who(), { ph: 'Хто вносить зміни' }) + '<span id="csave" class="csave' + (K.saveErr ? ' bad' : '') + '">' + e(K.saving ? 'Зберігаю…' : K.saveErr ? 'Не збережено: ' + K.saveErr : K.saveMsg) + '</span></div></div>';
   }
+  /* смуга показників: [підпис, значення, примітка] */
+  function strip(items) {
+    return '<div class="ckp">' + items.map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</div>'; }).join('') + '</div>';
+  }
+  function fld(label, html, cls) { return '<div class="cfl' + (cls ? ' ' + cls : '') + '"><label>' + label + '</label>' + html + '</div>'; }
+  function val(label, v, cls) { return '<div class="cfl' + (cls ? ' ' + cls : '') + '"><label>' + label + '</label><div class="cval">' + (v === '' || v == null ? '<span class="mut">—</span>' : v) + '</div></div>'; }
   function guard() {
     load();
     if (K.err) return head() + '<div class="card"><div class="mut">Не вдалося отримати дані калькулятора: ' + e(K.err) + '. ' + btn('reload', 'Спробувати ще раз') + '</div></div>';
@@ -118,7 +124,7 @@
     var st = K.st, h = head();
     var rows = st.batchOrder.filter(function (id) { return !st.batches[id].archived; }).slice().reverse();
     var tot = { n: 0, qty: 0, total: 0 };
-    var t = '<div class="tw"><table><tr><th>Партія</th><th>Дата приймання</th><th>Постачальники</th><th>Статус</th><th>Штук</th><th>Повна вартість</th><th>Перерахунок</th><th></th></tr>';
+    var t = '<div class="tw"><table class="cjt"><tr><th>Партія</th><th>Дата приймання</th><th>Постачальники</th><th>Статус</th><th>Штук</th><th>Повна вартість</th><th>Перерахунок</th><th></th></tr>';
     rows.forEach(function (id) {
       var b = st.batches[id], T = batchTotals(b), ck = storedCheck(b);
       var sup = Array.from(new Set(b.invoiceLines.map(function (l) { return l.supplier; }).filter(Boolean))).join(', ') || '—';
@@ -132,7 +138,7 @@
       '<div class="cfl"><label>Номер партії</label>' + inp('nb|id', nb.id, { ph: 'IMP-РРРР-ММ' }) + '</div>' +
       '<div class="cfl"><label>Дата приймання на склад</label>' + inp('nb|date', nb.date, { type: 'date' }) + '</div></div>' +
       (nb.err ? '<div class="cerr">' + e(nb.err) + '</div>' : '') + '<div class="cact">' + btn('nbSave', 'Створити партію', { pri: 1 }) + btn('nbCancel', 'Скасувати') + '</div></div>' : '';
-    return h + '<div class="grid">' + kpi('Поставок', f0(tot.n), '', 'без службових записів і коригувань') + kpi('Штук завезено', f0(tot.qty), '', 'за всіма поставками в базі') + kpi('Повна вартість', zl(tot.total), '', 'закупівля + імпортні витрати') + '</div>' +
+    return h + strip([['Поставок', f0(tot.n), 'без службових записів і коригувань'], ['Штук завезено', f0(tot.qty), 'за всіма поставками'], ['Повна вартість', zl(tot.total), 'закупівля + імпортні витрати']]) +
       form + card('Партії', 'Поставка = одна партія товару. Клік по рядку відкриває майстер поставки', (nb ? '' : '<div class="cact" style="margin:0 0 12px">' + btn('nbOpen', '+ Нова поставка', { pri: 1 }) + '</div>') + t,
         '«Перерахунок»: калькулятор щойно перерахував партію за її рядками й порівняв зі збереженою собівартістю. «Збігається» означає, що різниця менша за пів копійки на кожному товарі.');
   }
@@ -146,13 +152,12 @@
     var calc = C.runCalc(b, st.skus), alerts = C.computeAlerts(b, calc, st), errs = alerts.filter(function (a) { return a.level === 'error'; }), warns = alerts.filter(function (a) { return a.level !== 'error'; });
     var problems = C.validateBatch(b).concat(errs.map(function (a) { return 'Запобіжник: ' + a.text; }));
     var canFinalize = calc.checksumOk && !problems.length;
-    var h = head() + '<button class="back" data-go="tab=cbat">← До партій</button>';
-    h += '<div class="chd">' + statusPill(b.status) + (b.isCorrection ? ' <span class="cst dr">коригування</span>' : '') + (ro ? '<span class="mut">Партія закрита, змінювати її не можна.</span>' : '') + '</div>';
+    var h = head() + '<div class="chd"><button class="back" data-go="tab=cbat">← До партій</button>' + statusPill(b.status) + (b.isCorrection ? '<span class="cst dr">коригування</span>' : '') + (ro ? '<span class="mut">Партія закрита, змінювати її не можна.</span>' : '') + '</div>';
     var fv = num(b.forwarderVolume);
-    h += '<div class="grid">' + kpi('Штук', f0(T.qty), '', b.invoiceLines.length + ' рядків інвойсів') + kpi('Закупівля', zl(T.purchase), '', 'ціна × курс NBP') +
-      kpi('Імпортні витрати', zl(T.costs), '', 'у собівартості' + (T.outside ? ' · поза собівартістю ' + zl(T.outside) : '')) +
-      kpi('Повна вартість', zl(T.total), '', T.qty ? 'у середньому ' + zl(T.total / T.qty) + ' за шт' : '') +
-      kpi('Об\'єм', f2(T.vol) + ' м³', '', fv ? 'за документом експедитора ' + f2(fv) + ' м³' : 'об\'єм експедитора не внесено') + '</div>';
+    h += strip([['Штук', f0(T.qty), b.invoiceLines.length + ' рядків інвойсів'], ['Закупівля', zl(T.purchase), 'ціна × курс NBP'],
+      ['Імпортні витрати', zl(T.costs), T.outside ? 'ще ' + zl(T.outside) + ' поза собівартістю' : 'усе в собівартості'],
+      ['Повна вартість', zl(T.total), T.qty ? 'у середньому ' + zl(T.total / T.qty) + ' за шт' : ''],
+      ['Об\'єм', C.fmt(T.vol, 2) + ' м³', fv ? 'експедитор: ' + f2(fv) + ' м³' : 'об\'єм експедитора не внесено']]);
     h += '<div class="cstp">' + STEPS.map(function (s, i) { return '<button class="' + (step === i + 1 ? 'on' : '') + '" data-ca="step|' + e(id) + '|' + (i + 1) + '"><i>' + (i + 1) + '</i>' + s + (i === 3 && problems.length ? ' <span class="pill down">' + problems.length + '</span>' : '') + '</button>'; }).join('') + '</div>';
     if (step === 1) h += stepBatch(b, ro);
     if (step === 2) h += stepInvoices(b, ro);
@@ -163,61 +168,95 @@
   }
   function stepBatch(b, ro) {
     var k = 'b|' + b.id + '|';
-    return card('Партія', 'Основа партії: коли товар прийнято на склад, яким документом приїхав і який об\'єм у документі експедитора',
-      '<div class="cgrid">' +
-      '<div class="cfl"><label>Номер партії</label><div class="cro">' + e(b.id) + '</div></div>' +
-      '<div class="cfl"><label>Дата приймання на склад</label>' + inp(k + 'date', b.date, { type: 'date', dis: ro }) + '</div>' +
-      '<div class="cfl"><label>Транспортний документ</label>' + inp(k + 'transportDocument', b.transportDocument, { dis: ro }) + '</div>' +
-      '<div class="cfl"><label>Об\'єм за документом експедитора, м³</label>' + inp(k + 'forwarderVolume', b.forwarderVolume, { type: 'number', step: '0.01', dis: ro }) + '</div>' +
-      '<div class="cfl cwide"><label>Коментар</label><textarea class="cin" rows="3" data-cf="' + e(k + 'comment') + '"' + (ro ? ' disabled' : '') + '>' + e(b.comment) + '</textarea></div>' +
-      '<label class="cck">' + chk(k + 'includeInAverage', b.includeInAverage !== false, ro) + ' Враховувати в середньозваженій собівартості</label>' +
-      '<label class="cck">' + chk(k + 'isCorrection', !!b.isCorrection, ro) + ' Коригування (додає витрати, але не штуки)</label>' +
+    var desc = 'Коли товар прийнято на склад, яким документом приїхав і який об\'єм у документі експедитора';
+    if (ro) return card('Партія', desc, '<div class="cgrid">' + val('Номер партії', '<b>' + e(b.id) + '</b>') + val('Дата приймання на склад', dmy(b.date)) +
+      val('Транспортний документ', e(b.transportDocument)) + val('Об\'єм за документом експедитора', b.forwarderVolume === '' ? '' : f2(num(b.forwarderVolume)) + ' м³') +
+      val('У середньозваженій собівартості', b.includeInAverage !== false ? 'так' : 'ні') + val('Коригування', b.isCorrection ? 'так, додає витрати без штук' : 'ні') +
+      val('Коментар', e(b.comment), 'cwide') + '</div>');
+    return card('Партія', desc, '<div class="cgrid">' +
+      val('Номер партії', '<b>' + e(b.id) + '</b>') +
+      fld('Дата приймання на склад', inp(k + 'date', b.date, { type: 'date' })) +
+      fld('Транспортний документ', inp(k + 'transportDocument', b.transportDocument)) +
+      fld('Об\'єм за документом експедитора, м³', inp(k + 'forwarderVolume', b.forwarderVolume, { type: 'number', step: '0.01' })) +
+      fld('Коментар', '<textarea class="cin" rows="3" data-cf="' + e(k + 'comment') + '">' + e(b.comment) + '</textarea>', 'cwide') +
+      '<div class="cfl cwide cchks"><label class="cck">' + chk(k + 'includeInAverage', b.includeInAverage !== false) + ' Враховувати в середньозваженій собівартості</label>' +
+      '<label class="cck">' + chk(k + 'isCorrection', !!b.isCorrection) + ' Коригування (додає витрати, але не штуки)</label></div>' +
       '</div>');
   }
+  function skuName(a) { var x = K.st.skus.find(function (q) { return q.article === a; }); return x ? String(x.name) : ''; }
   function stepInvoices(b, ro) {
-    var st = K.st, k = 'il|' + b.id + '|', skuOpts = [['', '— обрати товар —']].concat(st.skus.map(function (s) { return [s.article, s.article + ' — ' + String(s.name).slice(0, 40)]; }));
-    var T = batchTotals(b);
-    var t = '<div class="tw"><table class="ctbl"><tr><th>Постачальник</th><th>№ інвойсу</th><th>Дата інвойсу</th><th>Товар</th><th>Артикул постачальника</th><th>Штук</th><th title="Об\'єм рядка з пакувального листа, м³. Порожньо — з довідника товарів">Об\'єм, м³</th><th>Ціна</th><th>Валюта</th><th>Дата оплати</th><th>Курс NBP</th><th>Закупівля, zł</th><th>Коментар</th><th></th></tr>';
-    b.invoiceLines.forEach(function (l) {
+    var st = K.st, k = 'il|' + b.id + '|', skuOpts = [['', '— обрати товар —']].concat(st.skus.map(function (s) { return [s.article, s.article + ' — ' + String(s.name).slice(0, 48)]; }));
+    var T = batchTotals(b), body = '';
+    var desc = 'Кожен рядок інвойсу: товар, кількість, ціна й валюта. Курс NBP підтягується сам за попередній робочий день до дати оплати';
+    var foot = 'Звірте об\'єм ' + C.fmt(T.vol, 3) + ' м³ з документом експедитора' + (num(b.forwarderVolume) ? ' (' + f2(num(b.forwarderVolume)) + ' м³)' : '') + '. Курс, введений вручну, більше не оновлюється сам.';
+    if (ro) {
+      body = '<div class="tw"><table class="crt"><tr><th>Товар</th><th>Постачальник та інвойс</th><th>Штук</th><th>Ціна</th><th>Курс NBP</th><th>Закупівля, zł</th></tr>';
+      b.invoiceLines.forEach(function (l) {
+        var pp = num(l.qty) * num(l.price) * (l.currency === 'PLN' ? 1 : num(l.exchangeRate));
+        body += '<tr><td><b>' + e(l.skuArticle || '—') + '</b><div class="csm">' + e(skuName(l.skuArticle).slice(0, 70)) + '</div>' + (l.comment ? '<div class="ccom">' + e(l.comment) + '</div>' : '') + '</td>' +
+          '<td>' + e(l.supplier) + '<div class="csm">' + e(l.invoiceNumber) + (l.invoiceDate ? ' від ' + dmy(l.invoiceDate) : '') + '</div></td><td>' + f0(l.qty) + '</td>' +
+          '<td>' + C.fmt(l.price, 2) + ' ' + e(l.currency) + '</td><td>' + (l.currency === 'PLN' ? '—' : C.fmt(l.exchangeRate, 4)) + (l.paymentDate ? '<div class="csm">оплата ' + dmy(l.paymentDate) + '</div>' : '') + '</td><td><b>' + f2(pp) + '</b></td></tr>';
+      });
+      if (!b.invoiceLines.length) body += '<tr><td colspan="6" class="mut">Рядків немає.</td></tr>';
+      body += '<tr class="sum"><td colspan="2">Разом · об\'єм ' + C.fmt(T.vol, 3) + ' м³</td><td>' + f0(T.qty) + '</td><td colspan="2"></td><td><b>' + f2(T.purchase) + '</b></td></tr></table></div>';
+      return card('Інвойси постачальників', desc, body, foot);
+    }
+    b.invoiceLines.forEach(function (l, i) {
       var kk = k + l.id + '|', pp = num(l.qty) * num(l.price) * (l.currency === 'PLN' ? 1 : num(l.exchangeRate));
-      t += '<tr><td>' + inp(kk + 'supplier', l.supplier, { w: 110, dis: ro }) + '</td><td>' + inp(kk + 'invoiceNumber', l.invoiceNumber, { w: 120, dis: ro }) + '</td><td>' + inp(kk + 'invoiceDate', l.invoiceDate, { type: 'date', dis: ro }) + '</td>' +
-        '<td>' + sel(kk + 'skuArticle', l.skuArticle, skuOpts, { w: 190, dis: ro }) + '</td><td>' + inp(kk + 'supplierArticle', l.supplierArticle, { w: 110, dis: ro }) + '</td>' +
-        '<td>' + inp(kk + 'qty', l.qty, { type: 'number', w: 70, dis: ro }) + '</td><td>' + inp(kk + 'plVolume', l.plVolume, { type: 'number', step: '0.001', w: 80, ph: 'довідник', dis: ro }) + '</td>' +
-        '<td>' + inp(kk + 'price', l.price, { type: 'number', step: '0.01', w: 90, dis: ro }) + '</td><td>' + sel(kk + 'currency', l.currency, ['USD', 'EUR', 'PLN'], { dis: ro }) + '</td>' +
-        '<td>' + inp(kk + 'paymentDate', l.paymentDate, { type: 'date', dis: ro }) + '</td><td>' + inp(kk + 'exchangeRate', l.exchangeRate, { type: 'number', step: '0.0001', w: 90, dis: ro || l.currency === 'PLN' }) + (l.rateLoading ? '<div class="csm">курс NBP…</div>' : '') + '</td>' +
-        '<td class="cnum">' + f2(pp) + '</td><td>' + inp(kk + 'comment', l.comment, { w: 160, dis: ro }) + '</td><td>' + (ro ? '' : btn('delil|' + b.id + '|' + l.id, '×', { sm: 1, title: 'Прибрати рядок' })) + '</td></tr>';
+      body += '<div class="cline"><div class="clh"><span class="cln">' + (i + 1) + '</span><b>' + e(l.skuArticle || 'Новий рядок') + '</b><span class="mut">' + e(skuName(l.skuArticle).slice(0, 50)) + '</span><span class="clsum">' + zl(pp) + '</span>' + btn('delil|' + b.id + '|' + l.id, 'Прибрати', { sm: 1 }) + '</div><div class="clg">' +
+        fld('Товар', sel(kk + 'skuArticle', l.skuArticle, skuOpts), 'w2') + fld('Постачальник', inp(kk + 'supplier', l.supplier)) + fld('Артикул постачальника', inp(kk + 'supplierArticle', l.supplierArticle)) +
+        fld('№ інвойсу', inp(kk + 'invoiceNumber', l.invoiceNumber)) + fld('Дата інвойсу', inp(kk + 'invoiceDate', l.invoiceDate, { type: 'date' })) +
+        fld('Штук', inp(kk + 'qty', l.qty, { type: 'number' })) + fld('Ціна', inp(kk + 'price', l.price, { type: 'number', step: '0.01' })) + fld('Валюта', sel(kk + 'currency', l.currency, ['USD', 'EUR', 'PLN'])) +
+        fld('Дата оплати', inp(kk + 'paymentDate', l.paymentDate, { type: 'date' })) + fld('Курс NBP' + (l.rateLoading ? ' · оновлюю…' : ''), inp(kk + 'exchangeRate', l.exchangeRate, { type: 'number', step: '0.0001', dis: l.currency === 'PLN' })) +
+        fld('Об\'єм, м³', inp(kk + 'plVolume', l.plVolume, { type: 'number', step: '0.001', ph: 'з довідника' })) + fld('Коментар', inp(kk + 'comment', l.comment), 'w2') + '</div></div>';
     });
-    if (!b.invoiceLines.length) t += '<tr><td colspan="14" class="mut">Рядків ще немає.</td></tr>';
-    t += '<tr class="sum"><td colspan="5">Разом</td><td>' + f0(T.qty) + '</td><td>' + C.fmt(T.vol, 3) + '</td><td colspan="4"></td><td class="cnum">' + f2(T.purchase) + '</td><td colspan="2"></td></tr></table></div>';
-    return card('Інвойси постачальників', 'Кожен рядок інвойсу: товар, кількість, ціна й валюта. Курс NBP підтягується сам за попередній робочий день до дати оплати',
-      t + (ro ? '' : '<div class="cact">' + btn('addil|' + b.id, '+ Додати рядок') + '</div>'),
-      'Звірте об\'єм ' + C.fmt(T.vol, 3) + ' м³ з документом експедитора' + (num(b.forwarderVolume) ? ' (' + f2(num(b.forwarderVolume)) + ' м³)' : '') + '. Курс, введений вручну, більше не оновлюється сам.');
+    if (!b.invoiceLines.length) body += '<div class="mut cempty">Рядків ще немає. Додайте перший рядок інвойсу.</div>';
+    body += '<div class="ctot"><span>Разом: <b>' + f0(T.qty) + ' шт</b></span><span>об\'єм <b>' + C.fmt(T.vol, 3) + ' м³</b></span><span>закупівля <b>' + zl(T.purchase) + '</b></span></div>';
+    return card('Інвойси постачальників', desc, body + '<div class="cact">' + btn('addil|' + b.id, '+ Додати рядок', { pri: 1 }) + '</div>', foot);
   }
+  var DRV = [['вартість', 'за вартістю'], ['CBM', 'за об\'ємом'], ['шт', 'порівну на штуку']];
+  function drvName(d) { var x = DRV.find(function (q) { return q[0] === d; }); return x ? x[1] : (d || '—'); }
+  function scopeName(s) { return s === 'Загальна поставка' ? 'уся поставка' : s; }
   function stepCosts(b, ro) {
     var st = K.st, k = 'cl|' + b.id + '|';
     var sups = Array.from(new Set(b.invoiceLines.map(function (l) { return l.supplier; }).filter(Boolean)));
     var skus = Array.from(new Set(b.invoiceLines.map(function (l) { return l.skuArticle; }).filter(Boolean)));
     var scopeOpts = [['Загальна поставка', 'Уся поставка']].concat(sups.map(function (s) { return [s, 'Постачальник ' + s]; })).concat(skus.map(function (s) { return [s, 'Товар ' + s]; }));
     var payees = [['', '—']].concat(st.suppliers.filter(function (s) { return s.is_active !== false; }).map(function (s) { return s.name; }));
-    var t = '<div class="tw"><table class="ctbl"><tr><th>Документ</th><th>Дата оплати</th><th>На що розподілити</th><th>Кому платили</th><th>Тип витрати</th><th>Валюта</th><th>Сума</th><th>Курс NBP</th><th>Сума, zł</th><th title="Зняти позначку — витрата не входить у собівартість (ПДВ, простій, штраф)">У собівартості</th><th>Розподіл</th><th>Коментар</th><th></th></tr>';
-    var inc = 0, out = 0;
-    b.costLines.forEach(function (c) {
-      var kk = k + c.id + '|', a = c.currency === 'PLN' ? num(c.amount) : num(c.amount) * num(c.exchangeRate); if (c.includeInCost) inc += a; else out += a;
+    var inc = 0, out = 0, body = '';
+    var desc = 'Фрахт, мито, брокер, доставка на склад. Для кожної витрати: на що її розподілити і як';
+    var foot = 'Фрахт, остання миля, палетування й зберігання розподіляються за об\'ємом, решта за вартістю (тип витрати сам ставить правило, його можна змінити). Імпортний ПДВ у собівартість не входить.';
+    b.costLines.forEach(function (c) { var a = c.currency === 'PLN' ? num(c.amount) : num(c.amount) * num(c.exchangeRate); if (c.includeInCost) inc += a; else out += a; });
+    if (ro) {
+      var rows = function (list) {
+        return list.map(function (c) {
+          var a = c.currency === 'PLN' ? num(c.amount) : num(c.amount) * num(c.exchangeRate);
+          return '<tr><td><b>' + e(c.costType) + '</b><div class="csm">' + e(c.payee || '') + (c.document ? ' · ' + e(c.document) : '') + '</div>' + (c.comment ? '<div class="ccom">' + e(c.comment) + '</div>' : '') + '</td>' +
+            '<td>' + e(scopeName(c.scope)) + '<div class="csm">' + e(drvName(c.driver)) + '</div></td><td>' + dmy(c.date) + '</td><td>' + C.fmt(c.amount, 2) + ' ' + e(c.currency) + (c.currency === 'PLN' ? '' : '<div class="csm">курс ' + C.fmt(c.exchangeRate, 4) + '</div>') + '</td><td><b>' + f2(a) + '</b></td></tr>';
+        }).join('');
+      };
+      var hd = '<tr><th>Витрата</th><th>На що й як розподілено</th><th>Дата оплати</th><th>Сума</th><th>Сума, zł</th></tr>';
+      var inL = b.costLines.filter(function (c) { return c.includeInCost; }), outL = b.costLines.filter(function (c) { return !c.includeInCost; });
+      body = '<div class="tw"><table class="crt">' + hd + rows(inL) + (inL.length ? '' : '<tr><td colspan="5" class="mut">Витрат немає.</td></tr>') + '<tr class="sum"><td colspan="4">У собівартості</td><td><b>' + f2(inc) + '</b></td></tr></table></div>';
+      if (outL.length) body += '<h4 class="csub">Поза собівартістю (ПДВ, разові втрати)</h4><div class="tw"><table class="crt cout">' + hd + rows(outL) + '<tr class="sum"><td colspan="4">Разом поза собівартістю</td><td><b>' + f2(out) + '</b></td></tr></table></div>';
+      return card('Імпортні витрати', desc, body, foot);
+    }
+    b.costLines.forEach(function (c, i) {
+      var kk = k + c.id + '|', a = c.currency === 'PLN' ? num(c.amount) : num(c.amount) * num(c.exchangeRate);
       var types = C.COST_TYPES.indexOf(c.costType) < 0 && c.costType ? C.COST_TYPES.concat([c.costType]) : C.COST_TYPES;
       var so = scopeOpts.some(function (x) { return x[0] === c.scope; }) ? scopeOpts : scopeOpts.concat([[c.scope, c.scope]]);
       var po = payees.some(function (x) { return (Array.isArray(x) ? x[0] : x) === (c.payee || ''); }) ? payees : payees.concat([c.payee]);
-      t += '<tr class="' + (c.includeInCost ? '' : 'cout') + '"><td>' + inp(kk + 'document', c.document, { w: 130, dis: ro }) + '</td><td>' + inp(kk + 'date', c.date, { type: 'date', dis: ro }) + '</td>' +
-        '<td>' + sel(kk + 'scope', c.scope, so, { w: 150, dis: ro }) + '</td><td>' + sel(kk + 'payee', c.payee || '', po, { w: 140, dis: ro }) + '</td><td>' + sel(kk + 'costType', c.costType, types, { w: 170, dis: ro }) + '</td>' +
-        '<td>' + sel(kk + 'currency', c.currency, ['PLN', 'USD', 'EUR'], { dis: ro }) + '</td><td>' + inp(kk + 'amount', c.amount, { type: 'number', step: '0.01', w: 100, dis: ro }) + '</td>' +
-        '<td>' + inp(kk + 'exchangeRate', c.exchangeRate, { type: 'number', step: '0.0001', w: 85, dis: ro || c.currency === 'PLN' }) + (c.rateLoading ? '<div class="csm">курс NBP…</div>' : '') + '</td>' +
-        '<td class="cnum">' + f2(a) + '</td><td style="text-align:center">' + chk(kk + 'includeInCost', !!c.includeInCost, ro || c.costType === 'Імпортний ПДВ') + '</td>' +
-        '<td>' + sel(kk + 'driver', c.driver, [['вартість', 'за вартістю'], ['CBM', 'за об\'ємом'], ['шт', 'порівну на штуку']], { dis: ro }) + '</td><td>' + inp(kk + 'comment', c.comment, { w: 180, dis: ro }) + '</td><td>' + (ro ? '' : btn('delcl|' + b.id + '|' + c.id, '×', { sm: 1, title: 'Прибрати рядок' })) + '</td></tr>';
+      body += '<div class="cline' + (c.includeInCost ? '' : ' cout') + '"><div class="clh"><span class="cln">' + (i + 1) + '</span><b>' + e(c.costType || 'Нова витрата') + '</b><span class="mut">' + (c.includeInCost ? '' : 'поза собівартістю') + '</span><span class="clsum">' + zl(a) + '</span>' + btn('delcl|' + b.id + '|' + c.id, 'Прибрати', { sm: 1 }) + '</div><div class="clg">' +
+        fld('Тип витрати', sel(kk + 'costType', c.costType, types), 'w2') + fld('На що розподілити', sel(kk + 'scope', c.scope, so)) + fld('Як розподілити', sel(kk + 'driver', c.driver, DRV)) +
+        fld('Кому платили', sel(kk + 'payee', c.payee || '', po)) + fld('Документ', inp(kk + 'document', c.document)) + fld('Дата оплати', inp(kk + 'date', c.date, { type: 'date' })) +
+        fld('Сума', inp(kk + 'amount', c.amount, { type: 'number', step: '0.01' })) + fld('Валюта', sel(kk + 'currency', c.currency, ['PLN', 'USD', 'EUR'])) +
+        fld('Курс NBP' + (c.rateLoading ? ' · оновлюю…' : ''), inp(kk + 'exchangeRate', c.exchangeRate, { type: 'number', step: '0.0001', dis: c.currency === 'PLN' })) +
+        fld('Коментар', inp(kk + 'comment', c.comment), 'w2') +
+        '<div class="cfl cchks"><label class="cck">' + chk(kk + 'includeInCost', !!c.includeInCost, c.costType === 'Імпортний ПДВ') + ' У собівартості</label></div></div></div>';
     });
-    if (!b.costLines.length) t += '<tr><td colspan="13" class="mut">Витрат ще немає.</td></tr>';
-    t += '<tr class="sum"><td colspan="8">У собівартості</td><td class="cnum">' + f2(inc) + '</td><td colspan="4"></td></tr>' + (out ? '<tr class="sum cout"><td colspan="8">Поза собівартістю (ПДВ, разові втрати)</td><td class="cnum">' + f2(out) + '</td><td colspan="4"></td></tr>' : '') + '</table></div>';
-    return card('Імпортні витрати', 'Фрахт, мито, брокер, доставка на склад. Для кожної витрати: на що її розподілити і як',
-      t + (ro ? '' : '<div class="cact">' + btn('addcl|' + b.id, '+ Додати витрату') + '</div>'),
-      'Фрахт, остання миля, палетування й зберігання розподіляються за об\'ємом, решта — за вартістю (тип витрати сам ставить правило, його можна змінити). Імпортний ПДВ у собівартість не входить.');
+    if (!b.costLines.length) body += '<div class="mut cempty">Витрат ще немає. Додайте першу витрату.</div>';
+    body += '<div class="ctot"><span>У собівартості <b>' + zl(inc) + '</b></span>' + (out ? '<span>поза собівартістю <b>' + zl(out) + '</b></span>' : '') + '</div>';
+    return card('Імпортні витрати', desc, body + '<div class="cact">' + btn('addcl|' + b.id, '+ Додати витрату', { pri: 1 }) + '</div>', foot);
   }
   function stepCalc(b, ro, calc, errs, warns, problems, canFinalize) {
     var h = '', id = b.id;
@@ -261,7 +300,7 @@
     var t = '<div class="tw"><table><tr><th>Товар</th><th>Постачальник</th><th>Штук у розрахунку</th><th>Середньозважена собівартість</th></tr>';
     rows.forEach(function (r) { t += '<tr><td><b>' + e(r.article) + '</b><div class="csm">' + e(String(r.name).slice(0, 70)) + '</div></td><td>' + e(r.supplier) + '</td><td>' + f0(r.qty) + '</td><td><b>' + (r.unitCost == null ? '—' : zl(r.unitCost)) + '</b></td></tr>'; });
     t += '</table></div>';
-    return head() + '<div class="cact" style="margin-bottom:14px"><label class="cfl inl"><span>Станом на дату</span>' + inp('wacDate', d, { type: 'date' }) + '</label>' + (d ? btn('wacAll', 'Без дати (усі партії)') : '') +
+    return head() + '<div class="cact ctool"><label class="cfl inl"><span>Станом на дату</span>' + inp('wacDate', d, { type: 'date' }) + '</label>' + (d ? btn('wacAll', 'Без дати (усі партії)') : '') +
       btn('wacCsv', '⬇ Файл для Base (CSV)') + btn('wacX', '⬇ Файл для Base (XLSX)') + '</div>' +
       card('Середньозважена собівартість' + (d ? ' на ' + dmy(d) : ''), 'Усі партії, позначені «враховувати в середньозваженій»' + (d ? ', з датою приймання до ' + dmy(d) + ' включно' : ''), t,
         'Сума повних вартостей товару по партіях, поділена на штуки. Коригування додає витрати, але не штуки. Службовий запис списання проданих штук (WAC-2026-11-06) рахується за збереженими сумами.');
@@ -290,9 +329,9 @@
       [['article', 'Артикул BaseLinker'], ['supplier', 'Постачальник'], ['name', 'Назва', 1], ['ean', 'EAN'], ['pcs_per_carton', 'Шт у коробці', 0, 'number'], ['length_cm', 'Довжина, см', 0, 'number'], ['width_cm', 'Ширина, см', 0, 'number'], ['height_cm', 'Висота, см', 0, 'number'], ['weight_kg', 'Вага, кг (довідково)', 0, 'number']]
         .map(function (x) { return '<div class="cfl' + (x[2] ? ' cwide' : '') + '"><label>' + x[1] + '</label>' + inp('na|' + x[0], a[x[0]], { type: x[3] }) + '</div>'; }).join('') +
       '</div>' + (a.err ? '<div class="cerr">' + e(a.err) + '</div>' : '') + '<div class="cact">' + btn('skuAddSave', 'Додати товар', { pri: 1 }) + btn('skuAddCancel', 'Скасувати') + '</div></div>' : '';
-    return head() + '<div class="grid">' + kpi('Товарів у довіднику', f0(st.skus.length), '', st.skus.filter(function (s) { return s.status === 'Активний'; }).length + ' активних') + kpi('Без надійного об\'єму', f0(noCbm), '', 'виділено кольором у таблиці') + '</div>' +
+    return head() + strip([['Товарів у довіднику', f0(st.skus.length), st.skus.filter(function (s) { return s.status === 'Активний'; }).length + ' активних'], ['Без надійного об\'єму', f0(noCbm), 'виділено кольором у таблиці']]) +
       form + csvBlock() +
-      '<div class="cact" style="margin-bottom:12px">' + inp('skuQ', u.skuQ, { ph: 'Пошук: артикул, назва, EAN', cls: 'cfind' }) + sel('skuSup', u.skuSup, [['', 'Усі постачальники']].concat(sups)) + sel('skuStat', u.skuStat, [['', 'Усі статуси'], 'Активний', 'Не активний']) +
+      '<div class="cact ctool">' + inp('skuQ', u.skuQ, { ph: 'Пошук: артикул, назва, EAN', cls: 'cfind' }) + sel('skuSup', u.skuSup, [['', 'Усі постачальники']].concat(sups)) + sel('skuStat', u.skuStat, [['', 'Усі статуси'], 'Активний', 'Не активний']) +
       (a ? '' : btn('skuAdd', '+ Новий товар', { pri: 1 })) + btn('recalcAll', 'Перерахувати об\'єм для всіх') + (u.csv ? '' : btn('csvOpen', 'Імпорт із BaseLinker (CSV)')) + '</div>' +
       card('Довідник товарів', 'Габарити, кількість у коробці й об\'єм кожного товару — основа для розподілу витрат за об\'ємом', t,
         'Знайдено ' + list.length + '. Об\'єм на штуку = Д×Ш×В / 1 000 000 / шт у коробці. Якщо кількість у коробці не підтверджена, береться 1 і рядок позначається на перевірку. «Перерахувати для всіх» не чіпає об\'єм, внесений вручну.');
@@ -329,7 +368,7 @@
       '<div class="cfl"><label>Сума замовлення</label>' + inp('on|amount_total', n.amount_total, { type: 'number', step: '0.01' }) + '</div><div class="cfl"><label>Сума в zł (для контролю боргу)</label>' + inp('on|amount_total_pln', n.amount_total_pln, { type: 'number', step: '0.01' }) + '</div>' +
       '<div class="cfl cwide"><label>Коментар</label>' + inp('on|comment', n.comment) + '</div></div>' + (n.err ? '<div class="cerr">' + e(n.err) + '</div>' : '') + '<div class="cact">' + btn('ordSave', 'Створити', { pri: 1 }) + btn('ordCancel', 'Скасувати') + '</div></div>' : '';
     var exp = paymentsInRange();
-    return head() + '<div class="grid">' + kpi('Замовлень', f0(orders.length), '', open ? open + ' ще не оплачено повністю' : 'усі оплачені') + kpi('Борг постачальникам', zl(debtAll), '', 'сума замовлень мінус оплати') + '</div>' + form +
+    return head() + strip([['Замовлень', f0(orders.length), open ? open + ' ще не оплачено повністю' : 'усі оплачені'], ['Борг постачальникам', zl(debtAll), 'сума замовлень мінус оплати']]) + form +
       card('Замовлення', 'Замовлення живе від першого платежу до повного закриття боргу. Клік по рядку — платежі замовлення', (n ? '' : '<div class="cact" style="margin:0 0 12px">' + btn('ordNew', '+ Нове замовлення', { pri: 1 }) + '</div>') + t) +
       '<div style="height:16px"></div>' + card('Вивантаження платежів', 'Для бухгалтерії: усі платежі за період', '<div class="cact"><label class="cfl inl"><span>з</span>' + inp('expFrom', u.expFrom, { type: 'date' }) + '</label><label class="cfl inl"><span>по</span>' + inp('expTo', u.expTo, { type: 'date' }) + '</label>' + btn('expCsv', '⬇ CSV') + btn('expJson', '⬇ JSON') + '<span class="mut">' + exp.length + ' платежів у періоді</span></div>');
   }
@@ -344,8 +383,8 @@
     var st = K.st, o = st.orders.find(function (x) { return x.id === id; });
     if (!o) return head() + '<div class="card"><div class="mut">Замовлення не знайдено.</div></div>';
     var pd = paidPln(o.id), debt = C.round2(num(o.amount_total_pln) - pd), full = debt <= 0.01, u = K.ui;
-    var h = head() + '<button class="back" data-go="tab=cord">← До замовлень</button>';
-    h += '<div class="grid">' + kpi('Постачальник', e(supName(o.supplier_id)), '', 'замовлення від ' + dmy(o.order_date)) + kpi('Сума замовлення', f2(o.amount_total) + ' ' + e(o.currency), '', zl(o.amount_total_pln)) + kpi('Оплачено', zl(pd), '', '') + kpi('Борг', full ? 'немає' : zl(debt), '', full ? 'оплачено повністю' : '') + '</div>';
+    var h = head() + '<div class="chd"><button class="back" data-go="tab=cord">← До замовлень</button></div>';
+    h += strip([['Постачальник', e(supName(o.supplier_id)), 'замовлення від ' + dmy(o.order_date)], ['Сума замовлення', f2(o.amount_total) + ' ' + e(o.currency), zl(o.amount_total_pln)], ['Оплачено', zl(pd), ''], ['Борг', full ? 'немає' : zl(debt), full ? 'оплачено повністю' : '']]);
     h += card('Партія', 'Заповнюється, коли товар прибув', '<div class="cfl" style="max-width:340px">' + sel('ob|' + o.id, o.batch_id || '', [['', '— не прив\'язано —']].concat(st.batchOrder)) + '</div>' + (o.comment ? '<div class="mut" style="margin-top:8px">' + e(o.comment) + '</div>' : ''));
     var ps = st.payments.filter(function (p) { return !p.archived && p.order_id === o.id; });
     var t = '<div class="tw"><table><tr><th>Дата</th><th>Кому</th><th>Призначення</th><th>Інвойс</th><th>Сума</th><th>Курс</th><th>Сума, zł</th><th>ПДВ</th><th>Коментар</th></tr>' +
