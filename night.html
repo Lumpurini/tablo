@@ -1009,8 +1009,7 @@ var TABS=[['home','Цей місяць','eco',0],['months','Огляд','eco',1]
   ['stock','Замовлення зараз','tov',0,0,'Запаси'],['soon','Скоро закінчиться','tov',0,0,'Запаси'],['surplus','Надлишок','tov',0,0,'Запаси'],
   ['deliv','Доставка','dlv',0],['deu','Європа','dlv',0],['ret','Повернення','dlv',0],
   ['goods','Юніт-економіка','unit',0],['mgoods','Юніт-економіка','unit',1,1],['price','Ціноутворення','unit',0],
-  ['cost','Собівартість','cost',0],['actin','Прихід','act',0],['actfix','Корекція','act',0],
-  ['econ','Економіка','econ',0]];
+  ['cost','Собівартість','cost',0],['actin','Прихід','act',0],['actfix','Корекція','act',0]];
 var SOON={econ:'Тут буде економіка компанії: прибуток, витрати, зарплати.',dlv:'Доставка і повернення.',deliv:'Тут будуть показники доставки замовлень.',ret:'Тут будуть повернення товарів і їхні причини.',price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'};
 var COST=null,COSTbusy=false;function costLoad(){if(COST||COSTbusy)return;if(!window.__tabloCost){COST={err:1};return}COSTbusy=true;window.__tabloCost().then(function(b){COST=b;COSTbusy=false;render()}).catch(function(){COST={err:1};COSTbusy=false;render()})}
 function pageCost(){costLoad();var r=pRange('q3'),wac={},sk=[];(D.stock&&D.stock.items||[]).forEach(function(i){if(+i.qty>0){wac[i.sku]=i.value/i.qty;sk.push(i.sku)}});
@@ -1043,7 +1042,7 @@ function pageAct(){var fix=S.tab==='actfix';
 function pageCostClosed(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ тимчасово закрито</h3><div class="mut">Собівартість переїжджає: на табло буде сторінка результатів, а внесення даних — в окремому розділі дій із входом. Поки чинний калькулятор Антона працює як раніше.</div></div>'}
 function pageSoon(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ у розробці</h3><div class="mut">'+SOON[S.tab]+' Ми вже працюємо над цим розділом, він з\'явиться тут, щойно будуть готові дані.</div></div>'}
 function secOf(){if(S.card){var k0=S.card.charAt(0);return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}var t=TABS.filter(function(x){return x[0]===S.tab})[0];return t?t[2]:'eco'}
-function render(){if(!D)return;var M=D.meta,cm=curM();var okM=shownM().concat(['q3','y']);if(S.tab==='ads'&&!S.card)okM.push(cm);if(!S.m||okM.indexOf(S.m)<0)S.m=closed().slice(-1)[0]||cm;
+function render(){if(!D)return;if(S.tab==='econ')S.tab='home';var M=D.meta,cm=curM();var okM=shownM().concat(['q3','y']);if(S.tab==='ads'&&!S.card)okM.push(cm);if(!S.m||okM.indexOf(S.m)<0)S.m=closed().slice(-1)[0]||cm;
   var body;if(S.card){var ck=S.card.charAt(0),cid=S.card.slice(2);body=(ck==='b'||ck==='o')?pageCost():ck==='s'?cardSource(cid):ck==='c'?cardCreative(cid):ck==='q'?cardProductNow(cid):cardProduct(cid)}
   else body={europe:pageEurope,soon:pageStock,surplus:pageStock,home:pageHome,goods:pageGoods,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCreatives,stock:pageStock,deliv:pageSoon,deu:pageDelEu,ret:pageSoon,price:pageSoon,econ:pageSoon,soc:pageSocial,funnel:pageFunnel,cost:pageCost,cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct}[S.tab]();
   var upd=M.updatedAt?M.updatedAt.slice(8,10)+'.'+M.updatedAt.slice(5,7)+' о '+M.updatedAt.slice(11):'—';
@@ -1063,7 +1062,7 @@ function render(){if(!D)return;var M=D.meta,cm=curM();var okM=shownM().concat(['
     cre:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
     deliv:'<svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
     ret:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>'};
-  var SECS=[['eco','Продажі','home'],['chan','Канали','msources'],['adv','Брендові продажі','ads'],['tov','Товар','stock'],['dlv','Доставка','deliv'],['unit','Юніт-економіка','goods'],['cost','Собівартість','cost'],['econ','Економіка','econ']];
+  var SECS=[['eco','Продажі','home'],['chan','Канали','msources'],['adv','Брендові продажі','ads'],['tov','Товар','stock'],['dlv','Доставка','deliv'],['unit','Юніт-економіка','goods'],['cost','Собівартість','cost']];
   var monTab=!S.card&&TABS.some(function(t){return t[0]===S.tab&&t[3]===1}),prodCmp=S.card&&S.card.charAt(0)==='p';
   var sd='<div class="sh"><span class="br"><img class="blogo" src="lumpurini-logo-light.svg" alt="lumpurini"><small>Табло показників</small></span><button class="tg" data-side="toggle" title="Згорнути або розгорнути меню"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="tgl" d="M16 9.5L13.5 12l2.5 2.5"/><path class="tgr" d="M13.5 9.5L16 12l-2.5 2.5"/></svg></button></div>';
   SECS.forEach(function(x){var on=sec===x[0]||(sec==='act'&&x[0]==='cost');sd+='<button class="sb'+(on?' on':'')+'" data-go="tab='+x[2]+'" data-sec="'+x[0]+'" title="'+x[1]+'">'+IC[x[0]]+'<span>'+x[1]+(SOON[x[0]]?'<small class="soon">у розробці</small>':'')+'</span></button>';
