@@ -475,9 +475,9 @@ function pName(p){if(p==='q3'){var sm=shownM();return mName(sm[0])+' – '+mName
 function pPrevTo(p){return p==='q3'?'попередніх 3 місяців':p===curM()?'тих самих днів '+mName(prevOf(p),MG):mName(prevOf(p),MG)}
 function pPrevName(p){return p==='q3'?'Попередні 3 місяці':p===curM()?cap(mName(prevOf(p)))+', ті самі дні':cap(mName(prevOf(p)))}
 var ARCH_TO='2026-08-16';function archNote(r,q){var a=(r&&r.from<=ARCH_TO)||(q&&q.from<=ARCH_TO);return a?' До 16.08 — архів BaseLinker: продажі й замовлення є, джерел покупців немає; з реклами за ці місяці є лише Google (з 15.06), тому поділ «з рекламою / без реклами» там неповний.':''}
-function pWhy(p,q){if(q)return '';if(p==='y')return 'За рік без порівняння.'+(pRange('y').from===D.meta.dataFrom?' Дані в базі є з '+dmy(D.meta.dataFrom)+'.':'');if(p==='q3')return 'Порівняння з попередніми трьома місяцями з\'явиться, коли в базі будуть повні дані за них.';var pm=prevOf(p);return pm?cap(mName(pm))+' у базі неповний (дані з '+dmy(D.meta.dataFrom)+'), тому без порівняння.':''}
+function pWhy(p,q){if(q)return '';if(p==='y')return 'За рік без порівняння.';if(p==='q3')return 'Порівняння з попередніми трьома місяцями з\'явиться, коли в базі будуть повні дані за них.';var pm=prevOf(p);return pm?cap(mName(pm))+' у базі неповний (дані з '+dmy(D.meta.dataFrom)+'), тому без порівняння.':''}
 /* Перемикач періоду на сторінці. ok(p) — чи є дані; withCur — додати поточний місяць */
-function periodSeg(key,cur,ok,withCur){var it=shownM().map(function(m){return [m,cap(mName(m))]});if(withCur)it.push([curM(),cap(mName(curM()))+' (зараз)']);it.push(['q3','3 місяці'],['y',months().length<13&&D.meta.dataFrom.slice(8)==='01'?'Рік (з '+mName(ym(D.meta.dataFrom),MG)+')':'Рік']);
+function periodSeg(key,cur,ok,withCur){var it=shownM().map(function(m){return [m,cap(mName(m))]});if(withCur)it.push([curM(),cap(mName(curM()))+' (зараз)']);it.push(['q3','3 місяці'],['y','Рік']);
   return '<div class="mtop"><div class="seg segm">'+it.map(function(x){var a=!ok||ok(x[0]);return '<button '+(a?'data-set="'+key+'='+x[0]+'"':'disabled title="Чекаємо дані"')+' class="'+(cur===x[0]?'on':'')+(a?'':' off')+'">'+x[1]+(a?'':' <small>чекаємо дані</small>')+'</button>'}).join('')+'</div></div>'}
 /* Плитка з кільцем: позначка внизу = рівень порівняння (половина кільця), повне кільце = удвічі більше */
 function ringKpi(o){var hasB=o.b!=null&&o.b>0,d=hasB?delta(o.a,o.b):'';if(o.neutral)d=d.replace(/pill (up|down)/,'pill na');
@@ -524,7 +524,7 @@ function pageMonths(){var p=S.m,r=pRange(p),q=pPrev(p),a=total(r),b=q?total(q):n
   function rk(l,k,fmt,col,neu){return ringKpi({l:l,a:a[k],b:b?b[k]:null,fmt:fmt,col:col,an:an,bn:bn,to:to,neutral:neu})}
   var kp='<div class="grid g5 rks">'+rk('Продажі без ПДВ','net',money,'#3b82f6')+rk('Валовий прибуток','gp',money,'#22c55e')+rk('Замовлень','orders',num,'#8b5cf6')+
     rk('Реклама','spend',money,'#f59e0b',true)+rk('Прибуток після реклами','after',money,'#14b8a6')+'</div>'+
-    '<div class="sub rkn">'+(q?'Порівняння: '+pName(p)+' проти '+to+'. ':pWhy(p,q)+' ')+'Маржа: '+pct(a.net?a.gp/a.net:null)+', реклама — '+pct(a.net?a.spend/a.net:null)+' від продажів.'+archNote(r,q)+'</div>';
+    '<div class="sub rkn">'+(q?'Порівняння: '+pName(p)+' проти '+to+'. ':pWhy(p,q)+' ')+'Маржа: '+pct(a.net?a.gp/a.net:null)+', реклама — '+pct(a.net?a.spend/a.net:null)+' від продажів.'+'</div>';
   var chs=channels(),ms=monthSeries(function(rr){return rr});
   var sSales=chs.map(function(c){return {name:c,color:CH_COLOR[c]||'#94a3b8',values:ms.vals.map(function(rr){return agg(rr,isCh(c)).net})}});
   var sGp=chs.map(function(c){return {name:c,color:CH_COLOR[c]||'#94a3b8',values:ms.vals.map(function(rr){return agg(rr,isCh(c)).gp})}});
@@ -538,8 +538,8 @@ function pageMonths(){var p=S.m,r=pRange(p),q=pPrev(p),a=total(r),b=q?total(q):n
     cats:am.map(function(m){return mShort(m)}),fade:am.map(function(m,i){return m===ac?i:-1}).filter(function(i){return i>=0}),
     series:chs.map(function(c){return {name:chName(c),color:CH_COLOR[c]||'#94a3b8',values:am.map(function(m){return agg(m===ac?D.meta.current:mRange(m),isCh(c)).net})}}),
     top:function(i){var m=am[i],n=orders(m===ac?D.meta.current:mRange(m));return n?num(n):''},
-    tipExtra:function(i){var m=am[i],x=total(m===ac?D.meta.current:mRange(m));return [['Валовий прибуток',money(x.gp),'transparent'],['Маржа',pct(x.net?x.gp/x.net:null),'transparent']].concat(mRange(m).from<=ARCH_TO?[['Джерело','архів BaseLinker','transparent']]:[])}}),
-    'Березень–липень і половина серпня — з архіву BaseLinker. Рішення приймаємо за останні три місяці, цей графік — щоб бачити сезонність.');
+    tipExtra:function(i){var m=am[i],x=total(m===ac?D.meta.current:mRange(m));return [['Валовий прибуток',money(x.gp),'transparent'],['Маржа',pct(x.net?x.gp/x.net:null),'transparent']]}}),
+    'Рішення приймаємо за останні три місяці, цей графік — щоб бачити сезонність.');
   return periodSeg('m',p)+kp+'<div class="row">'+ch1+ch2+'</div>'+card('Місяці поруч','Три останні закриті місяці й поточний. Клік по рядку перемикає місяць',t)+'<div style="height:16px"></div>'+dyn}
 
 function pageMSources(){var p=S.m,r=pRange(p),q=pPrev(p),nm=pName(p),nmT=isP(p)?cap(nm):cap(nm)+' цілком';
