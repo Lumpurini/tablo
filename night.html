@@ -896,9 +896,15 @@ function pageDelEu(){var p=euPer(),g=euGet(p),B=g.B,h=periodSeg('ep',p);
   var C=euC(B),M=B.meta||{},thr=+M.delivery_share_pct||30,cn={},chn={};C.forEach(function(c){cn[c.cc]=c._n});(B.channels||[]).forEach(function(x){chn[x.channel]=x.channel_name});
   if(!C.length)return h+'<div class="card"><div class="mut">За цей період замовлень у Європі не було.</div></div>';
   var sk=euSum(C,'sales_net_known_pln'),dk=euSum(C,'delivery_known_pln'),rk=euSum(C,'residual_known_pln'),kn=euSum(C,'delivery_known_orders'),all=euSum(C,'orders');
-  h+='<div class="grid">'+kpi('Доставка забирає',kn?p1(dk/sk*100):'невідомо','',euKnown(kn,all)+(kn?' · '+zl(dk)+' '+VAT:''))+
+  var isPL=function(c){return c.cc==='PL'},noPL=function(c){return c.cc!=='PL'};
+  function shr(f){var s=euSum(C,'sales_net_known_pln',f),d=euSum(C,'delivery_known_pln',f);return {s:s>0?d/s:null,n:euSum(C,'delivery_known_orders',f),m:euSum(C,'orders',f)}}
+  var sa=shr(noPL),sp=shr(isPL),smx=Math.max(sa.s||0,sp.s||0)||1;
+  function sbar(lab,o,col,cls){return '<div class="kb'+(cls||'')+'"><div class="kbh"><span class="kbl">'+lab+'</span><b>'+(o.s==null?'невідомо':p1(o.s*100))+'</b></div><span class="kbt">'+(o.s==null?'':'<i style="width:'+Math.max(1.5,o.s/smx*100).toFixed(1)+'%;background:'+col+'"></i>')+'</span></div>'}
+  var EZ=(B.eaten||[]).filter(function(x){return +x.residual_pln<=0}).length;
+  h+='<div class="grid rks"><div class="card rk"><div class="kl">Доставка в продажу поза Польщею</div><div class="kv">'+(sa.s==null?'невідомо':p1(sa.s*100))+'</div><div class="kbs">'+sbar('Поза Польщею',sa,'#ee7d72')+sbar('Польща',sp,'var(--c-prev)',' prev')+'</div><div class="ks">поза Польщею '+euKnown(sa.n,sa.m)+'; Польща '+euKnown(sp.n,sp.m)+'</div></div>'+
     kpi('Лишається після доставки',kn?p1(rk/sk*100):'невідомо','',kn?zl(rk)+' · продаж мінус собівартість, комісії й доставка':'')+
-    kpi('Доставка з’їла прибуток',num(B.eaten_total||0),' <small style="font-size:16px;font-weight:500">зам.</small>','залишок 0 або менше, або доставка понад '+thr+' % продажу')+'</div>';
+    kpi('Доставка понад '+thr+' % продажу',num(B.eaten_total||0),' <small style="font-size:16px;font-weight:500">зам.</small>',EZ?'<span class="pill down">зі збитком: '+num(EZ)+'</span>':'зі збитком після доставки — жодного')+'</div>';
+  var pn={};(B.products||[]).forEach(function(x){if(x.sku&&x.product_name)pn[x.sku]=x.product_name});
   var sh=C.map(function(c){return {c:c,s:euShare(c)}}).sort(function(a,b){return (b.s==null?-1:b.s)-(a.s==null?-1:a.s)});
   var mx=Math.max(thr*1.15,Math.max.apply(null,sh.map(function(x){return x.s==null?0:x.s*100}))*1.05);
   var c1=card('Скільки продажу забирає доставка','Частка доставки в продажу без ПДВ, по країнах','<div class="socp">'+sh.map(function(x){var c=x.c;return euBar(esc(c._n),(x.s==null?'невідомо':p1(x.s*100))+' <span class="mut" style="font-weight:400">· '+euKnown(+c.delivery_known_orders,+c.orders)+'</span>',x.s,mx,thr)}).join('')+'</div>',
@@ -913,22 +919,22 @@ function pageDelEu(){var p=euPer(),g=euGet(p),B=g.B,h=periodSeg('ep',p);
   h+='<div class="row">'+c1+c2+'</div>';
   // товари по країні
   var ccs=C.filter(function(c){return c.cc!=='??'}).map(function(c){return c.cc});if(S.euc&&S.euc!=='all'&&ccs.indexOf(S.euc)<0)S.euc='';var sel=S.euc||'all';
-  var pm={};(B.products||[]).forEach(function(x){if(sel!=='all'&&x.cc!==sel)return;var o=pm[x.sku]||(pm[x.sku]={sku:x.sku,name:x.product_name||x.sku,orders:0,units:0,sales:0,dl:0,kn:0});
-    o.orders+=+x.orders||0;o.units+=+x.units||0;o.sales+=+x.sales_net_pln||0;o.dl+=+x.delivery_pln||0;o.kn+=+x.delivery_known_orders||0});
-  var pr=Object.keys(pm).map(function(k){var o=pm[k];o.s=o.kn>=o.orders&&o.sales>0?o.dl/o.sales:null;return o}).sort(function(a,b){return (b.s==null?-1:b.s)-(a.s==null?-1:a.s)||b.sales-a.sales});
+  var pm={};(B.products||[]).forEach(function(x){if(sel!=='all'&&x.cc!==sel)return;var o=pm[x.sku]||(pm[x.sku]={sku:x.sku,name:x.product_name||x.sku,orders:0,units:0,sales:0,dl:0,kn:0,sk:0,dk:0});
+    o.orders+=+x.orders||0;o.units+=+x.units||0;o.sales+=+x.sales_net_pln||0;o.dl+=+x.delivery_pln||0;o.kn+=+x.delivery_known_orders||0;o.sk+=+x.sales_net_known_pln||0;o.dk+=+x.delivery_known_pln||0});
+  var pr=Object.keys(pm).map(function(k){var o=pm[k];o.s=o.kn>0&&o.sk>0?o.dk/o.sk:null;return o}).sort(function(a,b){return (b.s==null?-1:b.s)-(a.s==null?-1:a.s)||b.sales-a.sales});
   var part=pr.filter(function(o){return o.s==null}),pr2=pr.filter(function(o){return o.s!=null}).slice(0,15);
   var sw='<div class="tsw" style="flex-wrap:wrap"><button class="chip'+(sel==='all'?' on':'')+'" data-set="euc=all">Усі країни</button>'+ccs.map(function(cc){return '<button class="chip'+(sel===cc?' on':'')+'" data-set="euc='+cc+'">'+esc(cn[cc])+'</button>'}).join('')+'</div>';
   var mp=Math.max(thr*1.15,Math.max.apply(null,pr.map(function(o){return o.s==null?0:o.s*100}))*1.05);
   h+='<div style="height:16px"></div>'+card('Доставка по товарах','Частка доставки в продажу товару без ПДВ'+(sel==='all'?', усі країни':', '+esc(cn[sel])),sw+(pr2.length?'<div class="socp">'+pr2.map(function(o){
-      var v=o.s!=null?p1(o.s*100):o.kn>0?'частково':'невідомо',ex=' <span class="mut" style="font-weight:400">· '+num(o.units)+' шт · '+zl(o.sales)+(o.s==null&&o.kn>0?' · відомо для '+num(o.kn)+' із '+num(o.orders)+' зам.':'')+'</span>';
-      return euBar(esc(o.name),v+ex,o.s,mp,thr)}).join('')+'</div>':'<div class="mut">Товарів, де доставка відома для всіх замовлень, за період немає.</div>')+
-      (part.length?'<div class="ks" style="margin-top:12px">Ще '+num(part.length)+' '+(part.length%10===1&&part.length%100!==11?'товар':'товарів')+': доставка відома не для всіх замовлень, частку не показуємо.</div>':''),
-    'Доставку замовлення поділено між товарами пропорційно продажу. Найбільші частки зверху, до 15 товарів.');
+      var v=p1(o.s*100),ex=' <span class="mut" style="font-weight:400">· '+num(o.units)+' шт · '+zl(o.sales)+(o.kn<o.orders?' · відомо для '+num(o.kn)+' із '+num(o.orders)+' зам.':'')+'</span>';
+      return euBar(esc(o.name),v+ex,o.s,mp,thr)}).join('')+'</div>':'<div class="mut">Вартість доставки товарів за період невідома.</div>')+
+      (part.length?'<div class="ks" style="margin-top:12px">Ще '+num(part.length)+' '+(part.length%10===1&&part.length%100!==11?'товар':'товарів')+': доставка невідома.</div>':''),
+    'Доставку замовлення поділено між товарами пропорційно продажу. Частку рахуємо по замовленнях, де доставка відома. Найбільші частки зверху, до 15 товарів.');
   // замовлення, де доставка з’їла прибуток
   var E=B.eaten||[];
-  var t=E.length?'<div class="tw"><table><tr><th>Дата</th><th>Замовлення</th><th>Канал</th><th>Країна</th><th>Товар</th><th>Продаж</th><th>Собівартість</th><th>Комісії</th><th>Доставка</th><th>Залишок</th><th>Доставка<br>в продажу</th></tr>'+E.map(function(x){
-      return '<tr><td>'+dmy(x.order_date)+'</td><td>'+esc(String(x.shop_order_id||x.order_id))+'</td><td>'+esc(chn[x.channel]||x.channel)+'</td><td>'+esc(cn[x.cc]||x.cc)+'</td><td>'+esc(x.skus||'')+'</td><td>'+zl(x.net_pln)+'</td><td>'+zl(x.cost_pln)+'</td><td>'+zl(x.fee_pln)+'</td><td>'+zl(x.delivery_pln)+'</td><td><span class="pill '+(+x.residual_pln>0?'na':'down')+'">'+zl(x.residual_pln)+'</span></td><td><span class="pill '+(+x.delivery_share>thr?'down':'na')+'">'+p1(+x.delivery_share)+'</span></td></tr>'}).join('')+'</table></div>':'<div class="mut">За цей період таких замовлень немає.</div>';
-  h+='<div style="height:16px"></div>'+card('Продажі, де доставка з’їла прибуток','Залишок 0 або менше, або доставка понад '+thr+' % продажу. Суми без ПДВ '+VAT,t,(B.eaten_total>E.length?'Показано '+num(E.length)+' найгірших із '+num(B.eaten_total)+'. ':'')+'Лише замовлення з відомою доставкою.');
+  var t=E.length?'<div class="tw"><table><tr><th>Дата</th><th>Замовлення</th><th>Канал</th><th>Країна</th><th style="text-align:left">Товар</th><th>Продаж</th><th>Собівартість</th><th>Комісії</th><th>Доставка</th><th>Залишок</th><th>Доставка<br>в продажу</th></tr>'+E.map(function(x){
+      return '<tr><td>'+dmy(x.order_date)+'</td><td>'+esc(String(x.shop_order_id||x.order_id))+'</td><td>'+esc(chn[x.channel]||x.channel)+'</td><td>'+esc(cn[x.cc]||x.cc)+'</td><td style="white-space:normal;text-align:left;min-width:160px;max-width:240px">'+esc(String(x.skus||'').split(/\s*,\s*/).map(function(s){return pn[s]||s}).join(', '))+'</td><td>'+zl(x.net_pln)+'</td><td>'+zl(x.cost_pln)+'</td><td>'+zl(x.fee_pln)+'</td><td>'+zl(x.delivery_pln)+'</td><td><span class="pill '+(+x.residual_pln>0?'na':'down')+'">'+(+x.residual_pln>0?'':'збиток ')+zl(x.residual_pln)+'</span></td><td><span class="pill '+(+x.delivery_share>thr?'down':'na')+'">'+p1(+x.delivery_share)+'</span></td></tr>'}).join('')+'</table></div>':'<div class="mut">За цей період таких замовлень немає.</div>';
+  h+='<div style="height:16px"></div>'+card('Доставка понад '+thr+' % продажу','Замовлення, де доставка забрала понад '+thr+' % продажу; червоний залишок — після доставки нічого не лишилось. Суми без ПДВ '+VAT,t,(B.eaten_total>E.length?'Показано '+num(E.length)+' найгірших із '+num(B.eaten_total)+'. ':'')+'Лише замовлення з відомою доставкою.');
   return h}
 function pageFunnel(){fnLoad();
   if(!FN)return '<div class="card"><div class="mut">'+(FNerr?'Не вдалося отримати дані воронки. Оновіть сторінку за хвилину.':'Завантаження даних воронки…')+'</div></div>';
