@@ -199,8 +199,99 @@
 
   // Спершу пробуємо без вікна входу: якщо табло відкрите (режим тестування) або пароль уже збережено,
   // цифри з'являться одразу. Вікно входу показуємо лише тоді, коли база просить пароль.
+
+  // ---------- Вхід кодом на пошту (Supabase Auth). Вмикається прапорцем LOGIN_ON або посиланням ?login=1 (для перевірки). ----------
+  // Поки вхід вимкнено, табло працює як раніше (спільний пароль). Ключів і паролів тут немає: лише відкритий ключ вище.
+  var BASE = 'https://uenhibrpjssbbewbwdoy.supabase.co', SESS = 'tabloSession', LOGIN_ON = false;
+  try {
+    var qs = location.search;
+    if (/[?&]login=1/.test(qs)) localStorage.setItem('tabloLoginTest', '1');
+    if (/[?&]login=0/.test(qs)) localStorage.removeItem('tabloLoginTest');
+    if (localStorage.getItem('tabloLoginTest') === '1') LOGIN_ON = true;
+  } catch (e) {}
+  function sGet() { try { return JSON.parse(localStorage.getItem(SESS) || 'null'); } catch (e) { return null; } }
+  function sSet(v) { try { v ? localStorage.setItem(SESS, JSON.stringify(v)) : localStorage.removeItem(SESS); } catch (e) {} }
+  function aPost(path, body, token) {
+    var h = { 'apikey': KEY, 'Content-Type': 'application/json' };
+    if (token) h['Authorization'] = 'Bearer ' + token;
+    return fetch(BASE + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (b) {
+        if (res.ok) return b;
+        var m = (b && (b.msg || b.error_description || b.message || b.error)) || ('помилка ' + res.status);
+        var er = new Error(m); er.status = res.status; er.code = b && (b.error_code || b.code); throw er;
+      });
+    });
+  }
+  function keep(b) { var s = { access_token: b.access_token, refresh_token: b.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (+b.expires_in || 3600) - 60 }; sSet(s); return s; }
+  function fresh() {
+    var s = sGet(); if (!s || !s.refresh_token) return Promise.resolve(null);
+    if (s.expires_at > Date.now() / 1000) return Promise.resolve(s);
+    return aPost('/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh_token }).then(keep).catch(function () { sSet(null); return null; });
+  }
+  function me(s) { return aPost('/rest/v1/rpc/access_me', {}, s.access_token); }
+
+  var lbox;
+  function lview(step, msg) {
+    if (!lbox) {
+      lbox = document.createElement('div');
+      lbox.style.cssText = 'position:fixed;inset:0;z-index:100000;background:var(--bg,#fdfaf7);display:flex;align-items:center;justify-content:center;font-family:inherit;color:var(--fg,#3f342e)';
+      (document.body || document.documentElement).appendChild(lbox);
+      lbox.addEventListener('submit', function (ev) {
+        ev.preventDefault(); var f = ev.target, inp = f.querySelector('input'), v = inp ? inp.value.trim() : '';
+        if (f.id === 'lg-mail' && v) sendCode(v.toLowerCase());
+        if (f.id === 'lg-code' && v) checkCode(v.replace(/\D/g, ''));
+      });
+      lbox.addEventListener('click', function (ev) {
+        var t = ev.target.closest && ev.target.closest('[data-lg]'); if (!t) return; ev.preventDefault();
+        if (t.dataset.lg === 'back') lview('mail'); if (t.dataset.lg === 'again') sendCode(lbox.dataset.mail); if (t.dataset.lg === 'out') logout();
+      });
+    }
+    var card = 'background:var(--panel,#fff);border:1px solid var(--line,#eadfd6);border-radius:16px;padding:30px 28px 26px;width:360px;max-width:92vw;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.08)';
+    var inp = 'display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px 13px;border:1px solid var(--line,#eadfd6);border-radius:10px;font:inherit;font-size:16px;background:var(--bg,#fdfaf7);color:var(--fg,#3f342e)';
+    var btn = 'width:100%;padding:12px;border:0;border-radius:10px;background:var(--c-sales,#4f8f8f);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer';
+    var lnk = 'background:none;border:0;padding:0;color:var(--c-sales,#4f8f8f);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline';
+    var head = '<div style="font-size:22px;font-weight:800">Lumpurini</div><div style="font-size:14px;color:var(--mute,#8a7d74);margin:2px 0 20px">Табло показників</div>';
+    var err = '<div id="lg-msg" style="min-height:18px;font-size:13px;color:var(--bad,#d14343);margin-bottom:10px">' + (msg || '') + '</div>';
+    var h;
+    if (step === 'mail') h = '<form id="lg-mail" style="' + card + '">' + head + '<label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">Робоча пошта</label><input id="lg-in" type="email" autocomplete="email" required style="' + inp + '" value="' + (lbox.dataset.mail || '') + '">' + err + '<button type="submit" style="' + btn + '">Отримати код</button><div style="font-size:12.5px;color:var(--mute,#8a7d74);margin-top:12px">Надішлемо на пошту 6 цифр. Пароль не потрібен.</div></form>';
+    else if (step === 'code') h = '<form id="lg-code" style="' + card + '">' + head + '<div style="font-size:14px;margin-bottom:8px">Код надіслано на <b>' + esc(lbox.dataset.mail) + '</b></div><label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">6 цифр із листа</label><input id="lg-in" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="' + inp + ';letter-spacing:.3em;font-size:22px;text-align:center">' + err + '<button type="submit" style="' + btn + '">Увійти</button><div style="display:flex;justify-content:space-between;margin-top:12px"><button style="' + lnk + '" data-lg="back">Інша пошта</button><button style="' + lnk + '" data-lg="again">Надіслати ще раз</button></div></form>';
+    else if (step === 'busy') h = '<div style="' + card + '">' + head + '<div style="color:var(--mute,#8a7d74)">' + (msg || 'Зачекайте…') + '</div></div>';
+    else h = '<div style="' + card + '">' + head + '<div style="font-size:15px;line-height:1.5">' + (msg || '') + '</div><div style="margin-top:16px"><button style="' + lnk + '" data-lg="out">Увійти з іншою поштою</button></div></div>';
+    lbox.innerHTML = h; lbox.style.display = 'flex';
+    var f = lbox.querySelector('#lg-in'); if (f) setTimeout(function () { f.focus(); }, 50);
+  }
+  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function sendCode(mail) {
+    lbox.dataset.mail = mail; lview('busy', 'Надсилаємо код…');
+    aPost('/auth/v1/otp', { email: mail, create_user: true }).then(function () { lview('code'); })
+      .catch(function (er) { lview('mail', er.status === 429 ? 'Забагато спроб. Зачекайте хвилину й спробуйте ще раз.' : esc(er.message)); });
+  }
+  function checkCode(code) {
+    lview('busy', 'Перевіряємо код…');
+    aPost('/auth/v1/verify', { type: 'email', email: lbox.dataset.mail, token: code }).then(function (b) { var s = keep(b); return afterSignIn(s); })
+      .catch(function () { lview('code', 'Код не підійшов або застарів. Спробуйте ще раз або надішліть новий.'); });
+  }
+  function afterSignIn(s) {
+    return me(s).then(function (u) {
+      if (!u || !u.enabled) { lview('denied', 'Для пошти <b>' + esc(u && u.email) + '</b> доступ до табло не відкрито. Зверніться до Ігоря.'); return; }
+      window.TABLO_USER = u; if (lbox) lbox.style.display = 'none';
+      try { window.dispatchEvent(new Event('tablo-user')); } catch (e) {}
+      start0();
+    });
+  }
+  function logout() {
+    var s = sGet(); sSet(null); window.TABLO_USER = null;
+    if (s && s.access_token) aPost('/auth/v1/logout', {}, s.access_token).catch(function () {});
+    if (LOGIN_ON) { lview('mail'); } else location.reload();
+  }
+  window.__tabloAuth = { logout: logout, on: function () { return LOGIN_ON; } };
+
+  function start0() { load(saved() || ''); }
   function start() {
-    load(saved() || '');
+    if (!LOGIN_ON) { start0(); return; }
+    lview('busy', 'Завантаження…');
+    fresh().then(function (s) { if (!s) { lview('mail'); return; } return afterSignIn(s); })
+      .catch(function () { lview('mail', 'Немає зв’язку з базою. Перевірте інтернет і спробуйте ще раз.'); });
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
