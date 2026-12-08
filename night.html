@@ -189,7 +189,7 @@ body.agshow .agb{display:none}body.agshow.agopen .agw{display:flex;animation:agu
 .afile{align-self:flex-start;background:transparent;border:1px solid #6d5c51;border-radius:9px;padding:8px 13px;color:#9ed0d0;font-weight:600;font-size:13px}.afile:hover{background:#5fa3a3;color:#fff;border-color:#5fa3a3}
 .agi{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);align-items:flex-end}.agi textarea{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;padding:7px 10px;resize:none;max-height:120px}.agi textarea:focus{outline:0;border-color:#5fa3a3}
 .agi button{background:#5fa3a3;border:0;border-radius:10px;color:#fff;font-weight:600;padding:8px 11px;display:flex;align-items:center}.agi textarea{min-width:0}.agi button:disabled{opacity:.5;cursor:default}
-@media(max-width:820px){body.agshow .agb{display:inline-flex}body.agshow.agopen .agb{display:none}.agw,body.min .agw{left:0;right:0;top:auto;bottom:0;width:auto;height:var(--agm,55vh);border-radius:14px 14px 0 0}.agz{display:none}.agh{cursor:ns-resize}.agb{right:14px;bottom:14px}}
+@media(max-width:820px){body.agshow .agb{display:inline-flex}body.agshow.agopen .agb{display:none}.agw,body.min .agw{left:0;right:0;top:auto;bottom:0;width:auto;height:var(--agm,62vh);border-radius:14px 14px 0 0}.agz{display:none}.agh{cursor:ns-resize}.agb{right:14px;bottom:14px}}
 .wm{position:relative;display:inline-block;cursor:help;padding-right:11px}.wm i{position:absolute;top:1px;right:0;width:7px;height:7px;border-radius:50%;background:#ee7d72}
 .mbar{display:none}.shade{display:none}
 @media(max-width:820px){
@@ -1287,21 +1287,21 @@ function agForm(kind){var inp=agEl('agt'),t=inp?inp.value.trim():'';if(!t)return
 function agSend(){var ta=agEl('agt'),t=ta?ta.value.trim():'';if(!t||AG.busy||!AG.name||!AG.code)return;ta.value='';agAsk(t,true).then(function(ok){if(!ok&&!ta.value)ta.value=t})}
 function agRename(){AG.name=null;try{localStorage.removeItem('tabloAgentName')}catch(e){}AG.msgs=[];AG.started=false;agStart()}
 document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('[data-agf]');if(!f)return;e.preventDefault();agForm(f.dataset.agf)});
-(function(){var B=null,MH=0;try{B=JSON.parse(localStorage.getItem('tabloAgentBox3')||'null')}catch(e){}try{MH=+localStorage.getItem('tabloAgentH')||0}catch(e){}
+(function(){var B=null,MH=0;try{B=JSON.parse(localStorage.getItem('tabloAgentBox4')||'null')}catch(e){}try{MH=+localStorage.getItem('tabloAgentH')||0}catch(e){}
   var rs=document.documentElement.style;function mob(){return innerWidth<=820}
   function dockBox(){var W=innerWidth,H=innerHeight,sd=document.querySelector('.side'),x0=sd?Math.max(0,sd.getBoundingClientRect().left):0,tx=0,t=document.querySelector('.tw table td b, .tw table td');
-    if(t){var r=document.createRange();r.selectNodeContents(t);tx=r.getBoundingClientRect().left}if(!(tx>x0+260))tx=x0+300;B.x=x0;B.w=Math.round(tx-8-x0);B.h=Math.round(H/2);B.y=H-B.h}
+    if(t){var r=document.createRange();r.selectNodeContents(t);tx=r.getBoundingClientRect().left}if(!(tx>x0+260))tx=x0+300;B.x=x0;B.w=Math.round(tx-8-x0);B.h=Math.round(H*.62);B.y=H-B.h}
   window.__agDock=function(){if(B&&B.dock){dockBox();fit()}};
-  function fit(){var W=innerWidth,H=innerHeight;if(!B)B={x:0,y:0,w:300,h:H/2,dock:1};if(B.dock)dockBox();B.w=Math.max(220,Math.min(B.w,W));B.h=Math.max(220,Math.min(B.h,H));
+  function fit(){var W=innerWidth,H=innerHeight;if(!B)B={x:0,y:0,w:300,h:Math.round(H*.62),dock:1};if(B.dock)dockBox();B.w=Math.max(220,Math.min(B.w,W));B.h=Math.max(220,Math.min(B.h,H));
     B.x=Math.max(0,Math.min(B.x,W-B.w));B.y=Math.max(0,Math.min(B.y,H-B.h));
     rs.setProperty('--agx',B.x+'px');rs.setProperty('--agy',B.y+'px');rs.setProperty('--agw',B.w+'px');rs.setProperty('--agh',B.h+'px');if(MH)rs.setProperty('--agm',Math.max(170,Math.min(MH,H*0.85))+'px')}
   fit();addEventListener('resize',fit);var dr=null;
   document.addEventListener('pointerdown',function(e){if(!e.target.closest)return;if(e.target.closest('#agh button,#agh a'))return;var z=e.target.closest('[data-agz]'),h=e.target.closest('#agh');if(!z&&!h)return;
-    dr={m:z?z.dataset.agz:'move',x:e.clientX,y:e.clientY,b:{x:B.x,y:B.y,w:B.w,h:B.h},mh:MH||Math.round(innerHeight*.55)};e.preventDefault()});
+    dr={m:z?z.dataset.agz:'move',x:e.clientX,y:e.clientY,b:{x:B.x,y:B.y,w:B.w,h:B.h},mh:MH||Math.round(innerHeight*.62)};e.preventDefault()});
   document.addEventListener('pointermove',function(e){if(!dr)return;var dx=e.clientX-dr.x,dy=e.clientY-dr.y,b=dr.b,m=dr.m;
     if(mob()){MH=Math.max(170,Math.min(innerHeight*.85,dr.mh-dy));rs.setProperty('--agm',MH+'px');return}
     B.dock=0;if(m==='move'){B.x=b.x+dx;B.y=b.y+dy}else{if(m.indexOf('e')>=0)B.w=b.w+dx;if(m.indexOf('s')>=0)B.h=b.h+dy;if(m.indexOf('w')>=0){var w=Math.max(220,b.w-dx);B.x=b.x+(b.w-w);B.w=w}if(m.indexOf('n')>=0){var hh=Math.max(220,b.h-dy);B.y=b.y+(b.h-hh);B.h=hh}}fit()});
-  document.addEventListener('pointerup',function(){if(!dr)return;dr=null;try{localStorage.setItem('tabloAgentBox3',JSON.stringify(B));if(MH)localStorage.setItem('tabloAgentH',String(MH))}catch(e){}})})();
+  document.addEventListener('pointerup',function(){if(!dr)return;dr=null;try{localStorage.setItem('tabloAgentBox4',JSON.stringify(B));if(MH)localStorage.setItem('tabloAgentH',String(MH))}catch(e){}})})();
 function agRate(i,r,c){var x=AG.msgs[i];if(!x)return;if(r){x.r=r;x.saved=false}if(c!=null)x.c=c;var api=window.__tabloAgent;if(api&&api.rate)api.rate({code:AG.code,message:x.id,rating:x.r,comment:x.c||''}).then(function(){if(c!=null){x.saved=true;agDraw()}}).catch(function(){});agDraw()}
 function agCsv(rows){return rows.map(function(r){return (Array.isArray(r)?r:Object.keys(r).map(function(k){return r[k]})).map(function(c){c=c==null?'':String(c);return /[";\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')}).join('\r\n')}
 function agFile(i){var f=(AG.msgs[i]||{}).file;if(!f)return;if(f.url){window.open(f.url,'_blank');return}var txt=f.content||'';if(!txt&&f.rows){var rows=f.rows.slice();if(f.columns)rows.unshift(f.columns);txt=agCsv(rows)}
