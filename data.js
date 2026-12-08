@@ -123,6 +123,14 @@
     });
   };
 
+  window.__tabloUnit = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_unit_economy', {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('unit'); });
+    });
+  };
+
   window.__tabloSocial = function (from, to) {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_social', {
       method: 'POST',
