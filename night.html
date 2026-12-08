@@ -175,7 +175,7 @@ body.min .side .cur1{display:inline-flex;align-items:center;justify-content:cent
 .agb:hover{background:#4f8f8f}.agb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .agw{position:fixed;left:236px;right:0;bottom:0;z-index:41;height:var(--agh,340px);display:none;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.18);overflow:hidden}body.min .agw{left:60px}.agrs{height:10px;margin:-1px 0 -4px;cursor:ns-resize;display:flex;justify-content:center;align-items:center;flex:0 0 auto}.agrs i{width:46px;height:4px;border-radius:2px;background:var(--line)}.agrs:hover i{background:#5fa3a3}body.agshow .wrap{padding-bottom:90px}body.agshow.agopen .wrap{padding-bottom:calc(var(--agh,340px) + 20px)}.agm .am,.agm .ar,.agm .afile{max-width:min(900px,96%)}.agnf{display:flex;gap:8px;align-items:center;flex:1;flex-wrap:wrap}.agnf label{font-size:13px;color:var(--mute)}.agnf input{flex:1;min-width:160px;max-width:320px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;padding:9px 11px}.agnf input:focus{outline:0;border-color:#5fa3a3}
 body.agshow .agb{display:inline-flex}body.agshow.agopen .agb{display:none}body.agshow.agopen .agw{display:flex}
-.agh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px 10px;border-bottom:1px solid var(--line)}.agh b{font-size:15px}.agh span{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.agh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px 10px;border-bottom:1px solid var(--line)}.agh b{font-size:15px}.agh #agn{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .agh button{background:transparent;border:1px solid var(--line);border-radius:8px;width:32px;height:32px;color:var(--mute);padding:0;font-size:18px;line-height:1}.agh button:hover{color:var(--fg);background:var(--panel2)}
 .agm{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px}
 .am{max-width:88%;padding:10px 13px;border-radius:13px;white-space:pre-wrap;word-wrap:break-word;font-size:14px;line-height:1.5}
@@ -291,8 +291,8 @@ th{color:var(--mute)}
 <body>
 <div class="mbar" id="mbar"></div><aside class="side" id="side"></aside><div class="shade" data-side="close"></div><div class="wrap" id="app"><div class="load">Завантаження даних із бази…</div></div>
 <div id="tip"></div>
-<button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Скрудж Макдак</button>
-<div class="agw" id="agw"><div class="agrs" id="agrs" title="Потягніть, щоб змінити висоту"><i></i></div><div class="agh"><b>Скрудж Макдак<span id="agn">запаси й замовлення товару</span></b><button data-ag="close" title="Згорнути панель">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
+<button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Агент</button>
+<div class="agw" id="agw"><div class="agrs" id="agrs" title="Потягніть, щоб змінити висоту"><i></i></div><div class="agh"><b><span id="agnm">Агент</span><span id="agn"></span></b><button data-ag="close" title="Згорнути панель">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
 <script src="./data.js"></script>
 <script src="./europe-map.js"></script>
 <script src="./calc-core.js"></script>
@@ -1047,6 +1047,9 @@ document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.targ
   tip.innerHTML='<b>'+esc(d.t)+'</b>'+(d.x?'<div class="tx">'+esc(d.x)+'</div>':'')+d.r.map(function(r){return '<div class="tr"><span><i style="background:'+r[2]+'"></i>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>'}).join('');
   tip.style.display='block';var w=tip.offsetWidth,h=tip.offsetHeight,x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'});
 /* Вікно агента. Сервер підключається через window.__tabloAgent (data.js): send({page,name,conversation,text}) -> {text,message,file}; rate({message,rating,comment}). */
+/* Агенти за розділами: ім'я й підпис беруться лише звідси (або з відповіді сервера: agent_name, agent_role) */
+var AGENTS={tov:{name:'Скрудж Макдак',role:'запаси й замовлення товару',about:'Відповідаю за запаси й замовлення товару',page:'stock'}};
+function agInfo(){var a=AGENTS[secOf(S.tab)]||AGENTS.tov;return {name:AG.srvName||a.name,role:AG.srvRole||a.role,about:a.about,page:a.page}}
 var AG={open:false,name:null,code:null,conv:null,busy:false,msgs:[],started:false,slow:null};
 function agUser(){var u=window.TABLO_USER;if(u&&u.name){AG.name=String(u.name).split(/\s+/)[0];AG.acct=true}}
 function agNameOk(n){return !!n&&n.length<=25&&!/[.?!,;:]/.test(n)}
@@ -1069,19 +1072,19 @@ function agDraw(){var m=agEl('agm'),h='';AG.msgs.forEach(function(x,i){
     if(x.k==='a'&&x.id)h+='<div class="ar"><div class="q">Допоможи навчити агента. Оціни відповідь:</div><button data-ag="rate" data-i="'+i+'" data-r="useful" class="'+(x.r==='useful'?'on':'')+'">Корисно</button><button data-ag="rate" data-i="'+i+'" data-r="miss" class="'+(x.r==='miss'?'on':'')+'">Мимо</button>'+
       (x.r?'<textarea rows="2" data-agc="'+i+'" placeholder="Коментар, якщо хочете: що було не так або чого бракувало">'+esc(x.c||'')+'</textarea><button data-ag="comment" data-i="'+i+'" style="margin-top:6px">Зберегти коментар</button>'+(x.saved?'<div class="ok">Збережено, дякуємо.</div>':''):'')+'</div>'});
   if(AG.busy)h+='<div class="am w">'+(AG.slow||'Агент думає…')+'</div>';m.innerHTML=h;m.scrollTop=m.scrollHeight;agInput();if(agEl('ags'))agEl('ags').disabled=AG.busy;
-  agEl('agn').innerHTML='запаси й замовлення товару'+(AG.name&&!AG.acct?' · <a href="#" data-ag="rename">не '+esc(AG.name)+'?</a>':'')}
+  var ai=agInfo();agEl('agnm').textContent=ai.name;agEl('agn').innerHTML=esc(ai.role)+(AG.name&&!AG.acct?' · <a href="#" data-ag="rename">не '+esc(AG.name)+'?</a>':'')}
 function agInput(){var el=agEl('agi');if(!el)return;var k=!AG.name?'name':!AG.code?'code':'msg';if(el.dataset.k===k)return;el.dataset.k=k;
   if(k==='name')el.innerHTML='<form class="agnf" data-agf="name"><label for="agt">Ваше ім\'я</label><input id="agt" autocomplete="given-name" maxlength="25"><button id="ags" type="submit">Далі</button></form>';
   else if(k==='code')el.innerHTML='<form class="agnf" data-agf="code"><label for="agt">Код тесту (його дає Ігор)</label><input id="agt" type="password" autocomplete="off"><button id="ags" type="submit">Далі</button></form>';
   else el.innerHTML='<textarea id="agt" rows="1" placeholder="Ваше питання про запаси або замовлення…"></textarea><button id="ags" data-ag="send">Надіслати</button>';
   if(AG.open)setTimeout(function(){var t=agEl('agt');if(t)t.focus()},30)}
-function agHello(){var tn={stock:'Замовлення зараз',soon:'Скоро закінчиться',surplus:'Надлишок'}[S.tab];AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'. Я Скрудж Макдак. Відповідаю за запаси й замовлення товару і все про це знаю. '+(tn?'Ви на вкладці «'+tn+'», питайте про те, що бачите.':'Питайте про запаси або замовлення.')})}
+function agHello(){var tn={stock:'Замовлення зараз',soon:'Скоро закінчиться',surplus:'Надлишок'}[S.tab];var ai=agInfo();AG.msgs.push({k:'a',t:'Привіт, '+AG.name+'. Я '+ai.name+'. '+ai.about+' і все про це знаю. '+(tn?'Ви на вкладці «'+tn+'», питайте про те, що бачите.':'Питайте про запаси або замовлення.')})}
 function agNewConv(){AG.conv=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'c'+Date.now()+Math.random().toString(16).slice(2)}
 function agAsk(text,show,slow){var api=window.__tabloAgent;if(show)AG.msgs.push({k:'u',t:text});
   if(!api||!api.send){AG.msgs.push({k:'e',t:'Агент ще не підключений. Спробуйте пізніше.'});agDraw();return Promise.resolve(false)}
-  AG.busy=true;AG.slow=slow||null;agDraw();return api.send({page:'stock',tab:S.tab,code:AG.code,name:AG.name,conversation:AG.conv,text:text}).then(function(r){AG.busy=false;AG.slow=null;AG.msgs.push({k:'a',t:r.text||'',id:r.message||null,file:r.file||null});agDraw();return true})
+  AG.busy=true;AG.slow=slow||null;agDraw();return api.send({page:agInfo().page,tab:S.tab,code:AG.code,name:AG.name,conversation:AG.conv,text:text}).then(function(r){AG.busy=false;AG.slow=null;if(r.agent_name)AG.srvName=r.agent_name;if(r.agent_role)AG.srvRole=r.agent_role;AG.msgs.push({k:'a',t:r.text||'',id:r.message||null,file:r.file||null});agDraw();return true})
     .catch(function(er){AG.busy=false;AG.slow=null;var c=er&&er.message;AG.msgs.push({k:'e',t:AG_ERR[c]||'Не вдалося отримати відповідь. Спробуйте ще раз за хвилину.'});if(c==='forbidden'){AG.code=null;AG.pend=show?null:text;try{localStorage.removeItem('tabloAgentCode')}catch(e){}}agDraw();return false})}
-function agStart(){if(AG.started)return;AG.started=true;agNewConv();if(AG.name)agHello();else AG.msgs.push({k:'a',t:'Я Скрудж Макдак. Відповідаю за запаси й замовлення товару. На час тесту назвіться один раз, далі я вас пам’ятатиму.'});agDraw()}
+function agStart(){if(AG.started)return;AG.started=true;agNewConv();if(AG.name)agHello();else AG.msgs.push({k:'a',t:'Я '+agInfo().name+'. '+agInfo().about+'. На час тесту назвіться один раз, далі я вас пам’ятатиму.'});agDraw()}
 function agForm(kind){var inp=agEl('agt'),t=inp?inp.value.trim():'';if(!t)return;
   if(kind==='name'){if(!agNameOk(t)){AG.msgs.push({k:'e',t:'Введіть лише ім\'я, без речень і розділових знаків (до 25 символів).'});agDraw();return}AG.name=t;try{localStorage.setItem('tabloAgentName',AG.name)}catch(e){}if(!AG.code)AG.msgs.push({k:'a',t:'Дякую, '+AG.name+'! Це тестова версія: введіть унизу код тесту.'});else agHello();agDraw();return}
   AG.code=t;try{localStorage.setItem('tabloAgentCode',t)}catch(e){}var pt=AG.pend;AG.pend=null;if(pt){agAsk(pt,false)}else{agHello();agDraw()}}
