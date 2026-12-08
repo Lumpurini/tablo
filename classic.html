@@ -787,7 +787,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
   function nm(x){var out=+x.stock===0;return '<td><div class="pn"><b>'+esc(x.name||x.title||x.sku)+'</b>'+(out&&+x.sold90>0?'<span class="st bad">закінчився</span>':'')+'<div>'+esc([x.name?x.title:'',x.sku].filter(Boolean).join(' · '))+'</div></div></td>'}
   function pace(x){var pc=f2(x.paceNow!=null?x.paceNow:x.pace);if(x.paceUnreliable)pc='<span class="wm"'+tipAttr('Темп ненадійний',[['Днів у наявності за '+pmN,nn(x.paceInStockDays),'#f87171'],['Продано за '+pmN,nn(x.paceSold),'#7f8aa3']],'Товар був у наявності замало днів, тож темп може бути далеким від справжнього.')+'>'+pc+'<i></i></span>';return pc}
   var paceTip=tipAttr('Поточний темп на день',[],'Продажі за '+pmN+', поділені на дні, коли товар був у наявності, помножені на тренд місяця ('+trS+').');
-  var its=(ST.items||[]).slice(),h='<div class="note" style="margin:0 0 14px">Залишок на '+dmy(M.stockDay)+'. Продажі — усі канали разом, по вчорашній день включно.</div>',t;
+  var its=(ST.items||[]).slice(),h='<div class="note" style="margin:0 0 14px">Залишок на '+dmy(M.stockDay)+'. Продажі — усі канали разом.</div>',t;
   var qCl='<span class="qm"'+tipAttr('Розпродаж',[],'Рішення потребує вивчення й підтвердження.')+'>?</span>';
   if(S.tab==='surplus'){
     its=its.filter(function(x){return +x.surplusUnits>0});
@@ -1080,14 +1080,22 @@ function pageAct(){var fix=S.tab==='actfix';
 function pageCostClosed(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ тимчасово закрито</h3><div class="mut">Собівартість переїжджає: на табло буде сторінка результатів, а внесення даних — в окремому розділі дій із входом. Поки чинний калькулятор Антона працює як раніше.</div></div>'}
 function pageSoon(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ у розробці</h3><div class="mut">'+SOON[S.tab]+' Ми вже працюємо над цим розділом, він з\'явиться тут, щойно будуть готові дані.</div></div>'}
 function secOf(){if(S.card){var k0=S.card.charAt(0);return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}var t=TABS.filter(function(x){return x[0]===S.tab})[0];return t?t[2]:'eco'}
+function hNote(){var Y='Продажі показано по вчорашній день включно. Табло оновлюється щоночі, сьогоднішніх замовлень тут ще немає.',C='Тут лише закриті місяці, поточного місяця на цій сторінці немає.';
+  var X='Цифри — за закриті місяці. Поточний місяць є лише на графіках по місяцях (блідий стовпчик), по вчорашній день включно.';
+  if(S.card){var k=S.card.charAt(0);return k==='q'?Y:(k==='s'||k==='p')?X:C}
+  if(S.tab==='months')return X;
+  if(['home','stock','soon','surplus'].indexOf(S.tab)>=0)return Y;
+  if(S.tab==='ads')return 'Цифри — за закриті місяці. Поточний місяць (у перемикачі й блідий стовпчик на графіках) — по вчорашній день включно.';
+  if(['europe','msources','funnel','cre','soc','goods','deu'].indexOf(S.tab)>=0)return C;
+  return ''}
 function render(){if(!D)return;if(S.tab==='econ')S.tab='home';var M=D.meta,cm=curM();var okM=shownM().concat(['q3','y']);if(S.tab==='ads'&&!S.card)okM.push(cm);if(!S.m||okM.indexOf(S.m)<0)S.m=closed().slice(-1)[0]||cm;
   var body;if(S.card){var ck=S.card.charAt(0),cid=S.card.slice(2);body=(ck==='b'||ck==='o')?pageCost():ck==='s'?cardSource(cid):ck==='c'?cardCreative(cid):ck==='q'?cardProductNow(cid):cardProduct(cid)}
   else body={europe:pageEurope,soon:pageStock,surplus:pageStock,home:pageHome,goods:pageUnit,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCreatives,stock:pageStock,deliv:pageSoon,deu:pageDelEu,ret:pageSoon,price:pageSoon,econ:pageSoon,soc:pageSocial,funnel:pageFunnel,cost:pageCost,cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct}[S.tab]();
   var upd=M.updatedAt?M.updatedAt.slice(8,10)+'.'+M.updatedAt.slice(5,7)+' о '+M.updatedAt.slice(11):'—';
   var stale=false;try{var nowW=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),u=M.updatedAt?new Date(M.updatedAt.replace('T',' ')+':00'):null;stale=!u||(nowW-u)/36e5>30}catch(e){}
   var head=stale?'<div class="warn" style="margin:10px 0 0">Дані не оновлювалися з '+upd+'. Цифри можуть бути неповні. Повідомте, будь ласка, Ігоря.</div>':
-    '<div class="sub">Продажі показано по вчорашній день включно. Табло оновлюється щоночі, сьогоднішніх замовлень тут ще немає.</div><div class="sub" style="font-size:12px;color:var(--dim)">Останнє оновлення: '+upd+' (час Польщі)</div>';
-  var sec=secOf();if(sec==='cost')head='';
+    (hNote()?'<div class="sub">'+hNote()+'</div>':'')+'<div class="sub" style="font-size:12px;color:var(--dim)">Останнє оновлення: '+upd+' (час Польщі)</div>';
+  var sec=secOf();if(sec==='cost'||S.tab==='people'||(!S.card&&SOON[S.tab]&&!hNote()))head='';
   var IC={eco:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     unit:'<svg viewBox="0 0 24 24"><path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3 12.8V4h8.8l8.7 8.7a.6.6 0 0 1 0 .8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>',
     cost:'<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8v3H8zM8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/></svg>',
