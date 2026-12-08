@@ -90,6 +90,20 @@
     });
   };
 
+  // Розділ «Собівартість»: результати калькулятора лише на читання (функція tablo_cost; поки її немає, сторінка показує собівартість із залишку).
+  window.__tabloCost = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_cost', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) {
+        if (res.ok && body && body.items) return body;
+        throw new Error('cost');
+      });
+    });
+  };
+
   window.__tabloSocial = function (from, to) {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_social', {
       method: 'POST',
