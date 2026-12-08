@@ -123,6 +123,15 @@
     });
   };
 
+  function admPost(fn, body) {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + fn, { method: 'POST', headers: hdr(), body: JSON.stringify(body || {}) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { if (res.ok) return b; var er = new Error((b && b.message) || 'error'); er.code = b && b.code; throw er; }); });
+  }
+  window.__tabloAdmin = {
+    list: function () { return admPost('access_admin_list', {}); },
+    set: function (o) { return admPost('access_admin_set', o); }
+  };
+
   window.__tabloSocial = function (from, to) {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_social', {
       method: 'POST',
