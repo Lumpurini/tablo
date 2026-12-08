@@ -10,13 +10,19 @@
   var STORE = 'lumpurini_tablo_password';
   var API_CRE = 'https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_creatives';
   var lastPw = '';
+  // Заголовки для функцій бази: відкритий ключ + токен людини, яка ввійшла (вхід кодом на пошту).
+  function hdr() {
+    var h = { 'apikey': KEY, 'Content-Type': 'application/json' };
+    try { var s = JSON.parse(localStorage.getItem('tabloSession') || 'null'); if (s && s.access_token) h['Authorization'] = 'Bearer ' + s.access_token; } catch (e) {}
+    return h;
+  }
 
   // Розділ «Креативи»: окрема функція бази. Без дат база сама бере останні 7 днів по вчора.
   // Розділ «Запаси»: окрема функція бази.
   window.__tabloStock = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_stock', {
       method: 'POST',
-      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      headers: hdr(),
       body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) {
@@ -31,7 +37,7 @@
     var b = Object.assign({}, args || {}, { p_password: lastPw });
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + fn, {
       method: 'POST',
-      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      headers: hdr(),
       body: JSON.stringify(b)
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (body) {
@@ -80,7 +86,7 @@
   window.__tabloFunnel = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_funnel', {
       method: 'POST',
-      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      headers: hdr(),
       body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) {
@@ -94,7 +100,7 @@
   window.__tabloCost = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_cost', {
       method: 'POST',
-      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      headers: hdr(),
       body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) {
@@ -107,7 +113,7 @@
   window.__tabloSocial = function (from, to) {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_social', {
       method: 'POST',
-      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      headers: hdr(),
       body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null })
     }).then(function (res) {
       return res.json().then(function (body) {
@@ -120,7 +126,7 @@
   window.__tabloCreatives = function (from, to) {
     return fetch(API_CRE, {
       method: 'POST',
-      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      headers: hdr(),
       body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null })
     }).then(function (res) {
       return res.json().then(function (body) {
@@ -174,7 +180,7 @@
     busy();
     fetch(API, {
       method: 'POST',
-      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      headers: hdr(),
       body: JSON.stringify({ p_password: password })
     }).then(function (res) {
       return res.json().then(function (body) { return { ok: res.ok, body: body }; });
@@ -188,6 +194,7 @@
         try { window.dispatchEvent(new Event('tablo-data')); } catch (e) {}
       } else if (r.body && r.body.code === '28P01') {
         save(null);
+        if (LOGIN_ON) { sSet(null); hide(); lview('mail', 'Увійдіть, щоб побачити табло.'); return; }
         overlay(password ? 'Невірний пароль.' : '');
       } else {
         overlay('Не вдалося отримати дані. Спробуйте ще раз за хвилину.');
@@ -202,13 +209,10 @@
 
   // ---------- Вхід кодом на пошту (Supabase Auth). Вмикається прапорцем LOGIN_ON або посиланням ?login=1 (для перевірки). ----------
   // Поки вхід вимкнено, табло працює як раніше (спільний пароль). Ключів і паролів тут немає: лише відкритий ключ вище.
-  var BASE = 'https://uenhibrpjssbbewbwdoy.supabase.co', SESS = 'tabloSession', LOGIN_ON = false;
-  try {
-    var qs = location.search;
-    if (/[?&]login=1/.test(qs)) localStorage.setItem('tabloLoginTest', '1');
-    if (/[?&]login=0/.test(qs)) localStorage.removeItem('tabloLoginTest');
-    if (localStorage.getItem('tabloLoginTest') === '1') LOGIN_ON = true;
-  } catch (e) {}
+  var BASE = 'https://uenhibrpjssbbewbwdoy.supabase.co', SESS = 'tabloSession', LOGIN_ON = true;
+  try { localStorage.removeItem('tabloLoginTest'); } catch (e) {}
+  // Токен живе годину: оновлюємо заздалегідь, щоб розділи, які довантажуються пізніше, не впиралися у прострочений вхід.
+  setInterval(function () { if (sGet()) fresh(); }, 5 * 60 * 1000);
   function sGet() { try { return JSON.parse(localStorage.getItem(SESS) || 'null'); } catch (e) { return null; } }
   function sSet(v) { try { v ? localStorage.setItem(SESS, JSON.stringify(v)) : localStorage.removeItem(SESS); } catch (e) {} }
   function aPost(path, body, token) {
