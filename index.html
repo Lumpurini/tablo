@@ -580,8 +580,9 @@ function ueLines(cats,ser,o){o=o||{};var W=o.w||640,H=o.h||260,L=60,R=14,T=16,B=
   cats.forEach(function(c,i){g+='<text x="'+x(i)+'" y="'+(H-9)+'" text-anchor="middle">'+esc(c)+'</text>'});
   ser.forEach(function(s){var d='',pen=false;s.values.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});
     g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-    s.values.forEach(function(v,i){if(v!=null)g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="'+s.color+'" stroke="var(--panel)" stroke-width="2"/>'})});
-  cats.forEach(function(c,i){var w=(W-L-R)/Math.max(1,n-1);g+='<rect class="hit"'+tipAttr(c,ser.map(function(s){return [s.name,s.values[i]==null?'не продавався':money(s.values[i]),s.color]}))+' x="'+(x(i)-w/2)+'" y="'+T+'" width="'+w+'" height="'+(H-T-B)+'" fill="transparent"/>'});
+    s.values.forEach(function(v,i){if(v!=null)g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="'+s.color+'" stroke="var(--panel)" stroke-width="2"/>';
+      var so=s.out&&s.out[i];if(so&&so.big){var yy=H-B-6-ser.indexOf(s)*9;g+='<circle cx="'+x(i)+'" cy="'+yy+'" r="4" fill="var(--panel)" stroke="'+s.color+'" stroke-width="2"/>'}})});
+  cats.forEach(function(c,i){var w=(W-L-R)/Math.max(1,n-1);g+='<rect class="hit"'+tipAttr(c,ser.map(function(s){var so=s.out&&s.out[i];return [s.name,so&&so.big?'немає на складі '+so.d+' з '+so.k+' дн.':(s.values[i]==null?'не продавався':money(s.values[i])+(so&&so.d?' · без залишку '+so.d+' дн.':'')),s.color]}))+' x="'+(x(i)-w/2)+'" y="'+T+'" width="'+w+'" height="'+(H-T-B)+'" fill="transparent"/>'});
   return '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+legend(ser)}
 function pageUnit(){ueLoad();var okP=shownM().concat(['q3','y']);if(okP.indexOf(S.ue)<0)S.ue='q3';var p=S.ue,h=periodSeg('ue',p);
   if(!UE)return h+'<div class="card"><div class="mut">'+(UEerr?'Не вдалося отримати дані. Оновіть сторінку за хвилину.':'Завантаження даних…')+'</div></div>';
@@ -614,8 +615,11 @@ function pageUnit(){ueLoad();var okP=shownM().concat(['q3','y']);if(okP.indexOf(
   var tr=Object.keys(bym).map(function(k){var o=bym[k];o.d=(o.v[m3[2]]||0)-(o.v[m3[0]]||0);return o});
   var up=tr.filter(function(o){return o.d>0}).sort(function(a,b){return b.d-a.d}).slice(0,3),dn=tr.filter(function(o){return o.d<0}).sort(function(a,b){return a.d-b.d}).slice(0,3);
   var LC=['#7fa650','#4f8f8f','#9a6f9e'],LD=['#d9534a','#d9a441','#d9709b'],cats=m3.map(function(m){return cap(mName(m))});
-  function lc(A,C){return A.length?ueLines(cats,A.map(function(o,i){return {name:pinfo(o.sku).big||o.nm,color:C[i],values:m3.map(function(m){return o.v[m]==null?null:o.v[m]})}}),{w:640,h:260}):'<div class="mut">Таких товарів немає.</div>'}
-  h+='<div style="height:16px"></div><div class="row">'+card('Ростуть','Три товари, чий заробіток за три місяці зріс найбільше',lc(up,LC))+card('Падають','Три товари, чий заробіток упав найбільше',lc(dn,LD),'Обрив лінії — товар того місяця не продавався.')+'</div>';
+  var SO={};(UE.stock_months||[]).forEach(function(r){SO[r.sku+'|'+String(r.month).slice(0,7)]=r});
+  function out(sku,m){var r=SO[sku+'|'+m];if(!r||!(+r.stockout_days>0))return null;return {d:+r.stockout_days,k:+r.days_known,big:+r.stockout_days>=r.days_known/2}}
+  function lc(A,C){return A.length?ueLines(cats,A.map(function(o,i){var oo=m3.map(function(m){return out(o.sku,m)});return {name:pinfo(o.sku).big||o.nm,color:C[i],out:oo,values:m3.map(function(m,j){return oo[j]&&oo[j].big||o.v[m]==null?null:o.v[m]})}}),{w:640,h:260}):'<div class="mut">Таких товарів немає.</div>'}
+  var NOTE='Обрив лінії з порожнім кружечком унизу — товару не було на складі більшу половину місяця. Обрив без кружечка — товар того місяця не продавався.';
+  h+='<div style="height:16px"></div><div class="row">'+card('Ростуть','Три товари, чий заробіток за три місяці зріс найбільше',lc(up,LC),NOTE)+card('Падають','Три товари, чий заробіток упав найбільше',lc(dn,LD),NOTE)+'</div>';
   // довідка
   var t='<div class="tw"><table><tr><th>Товар</th><th>Штук</th><th>Продаж</th><th>Собівартість</th><th>Комісія<br>й промо</th><th>Доставка</th><th>Обробка</th><th>Заробіток</th><th>Зі 100 zł</th></tr>'+all.map(function(o){
       var est=(o.delivery_est_pln||0)+(o.handling_est_pln||0)>0,miss=(o.commission_missing_units||0)+(o.delivery_missing_units||0)+(o.cost_missing_units||0)>0;
