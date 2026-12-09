@@ -293,7 +293,7 @@
     var head = '<div style="font-size:22px;font-weight:800">Lumpurini</div><div style="font-size:14px;color:var(--mute,#8a7d74);margin:2px 0 20px">Табло показників</div>';
     var err = '<div id="lg-msg" style="min-height:18px;font-size:13px;color:var(--bad,#d14343);margin-bottom:10px">' + (msg || '') + '</div>';
     var h;
-    if (step === 'mail') h = '<form id="lg-mail" style="' + card + '">' + head + '<label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">Твій email</label><input id="lg-in" type="email" autocomplete="email" required style="' + inp + '" value="' + (lbox.dataset.mail || '') + '">' + err + '<button type="submit" style="' + btn + '">Отримати код</button><div style="font-size:12.5px;color:var(--mute,#8a7d74);margin-top:12px">Надішлемо на пошту 6 цифр. Пароль не потрібен.</div></form>';
+    if (step === 'mail') h = '<form id="lg-mail" style="' + card + '">' + head + '<label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">Робоча пошта</label><input id="lg-in" type="email" autocomplete="email" required style="' + inp + '" value="' + (lbox.dataset.mail || '') + '">' + err + '<button type="submit" style="' + btn + '">Отримати код</button><div style="font-size:12.5px;color:var(--mute,#8a7d74);margin-top:12px">Надішлемо на пошту 6 цифр. Пароль не потрібен.</div></form>';
     else if (step === 'code') h = '<form id="lg-code" style="' + card + '">' + head + '<div style="font-size:14px;margin-bottom:8px">Код надіслано на <b>' + esc(lbox.dataset.mail) + '</b></div><label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">6 цифр із листа</label><input id="lg-in" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="' + inp + ';letter-spacing:.3em;font-size:22px;text-align:center">' + err + '<button type="submit" style="' + btn + '">Увійти</button><div style="display:flex;justify-content:space-between;margin-top:12px"><button style="' + lnk + '" data-lg="back">Інша пошта</button><button style="' + lnk + '" data-lg="again">Надіслати ще раз</button></div></form>';
     else if (step === 'busy') h = '<div style="' + card + '">' + head + '<div style="color:var(--mute,#8a7d74)">' + (msg || 'Зачекайте…') + '</div></div>';
     else h = '<div style="' + card + '">' + head + '<div style="font-size:15px;line-height:1.5">' + (msg || '') + '</div><div style="margin-top:16px"><button style="' + lnk + '" data-lg="out">Увійти з іншою поштою</button></div></div>';
@@ -313,7 +313,7 @@
   }
   function afterSignIn(s) {
     return me(s).then(function (u) {
-      if (!u || !u.enabled) { lview('denied', 'Для пошти <b>' + esc(u && u.email) + '</b> доступ до табло не відкрито. Зверніться до Ігоря.'); return; }
+      if (!u || !u.enabled) { lview('denied', 'Для пошти <b>' + esc(u && u.email) + '</b> доступ до табло не відкрито. Увійдіть із робочою поштою або зверніться до Ігоря.'); return; }
       window.TABLO_USER = u; if (lbox) lbox.style.display = 'none';
       try { window.dispatchEvent(new Event('tablo-user')); } catch (e) {}
       start0();
