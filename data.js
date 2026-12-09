@@ -124,7 +124,7 @@
       return res.json().then(function (body) { if (res.ok && body && body.meta) return body; throw new Error('threshold'); });
     });
   };
-  window.__tabloAlerts = function () {
+  window.__tabloAlertsBot = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_alerts', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {

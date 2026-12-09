@@ -334,8 +334,8 @@ function abcArr(o){if(!ABCCUR||S.tab!=='abc'||!o.z)return '';var z=ABCCUR[o.k];i
   return ' <span class="abar '+(up?'abu':'abd')+'"'+tipAttr('Цей місяць',[['Зона за вибраний період',o.z,''],['Зона цього місяця',z,'']])+'>'+'<i class="abat"></i>цього місяця '+z+'</span>'}
 /* ---------- Тривоги: дані бота тривог (tablo_alerts, Архітектор 2, 09.12) ---------- */
 var AL3=null,AL3busy=0,AL3err=0;
-function al3Load(){if(AL3||AL3busy||AL3err||!window.__tabloAlerts)return;AL3busy=1;window.__tabloAlerts().then(function(b){AL3=b;AL3busy=0;render()}).catch(function(){AL3busy=0;AL3err=1;render()})}
-function alrN(){if(window.__tabloAlerts){al3Load();return AL3?(AL3.rules||[]).filter(function(r){return r.active>0}).length:0}return alrGroups().length}
+function al3Load(){if(AL3||AL3busy||AL3err||!window.__tabloAlertsBot)return;AL3busy=1;window.__tabloAlertsBot().then(function(b){AL3=b;AL3busy=0;render()}).catch(function(){AL3busy=0;AL3err=1;render()})}
+function alrN(){if(window.__tabloAlertsBot){al3Load();return AL3?(AL3.rules||[]).filter(function(r){return r.active>0}).length:0}return alrGroups().length}
 var AL3GO={'Скоро закінчиться':'tab=soon','Надлишок':'tab=surplus','ABC':'tab=abc&gp=q3','Продажі':'tab=sales','Тривоги реклами':'tab=adal','Юніт-економіка':'tab=goods','Доставка':'tab=deliv','Європа':'tab=europe'};
 function al3Row(a){var f=a.facts||{},r=a.rule_code,x='',v='',vs='',go=null,g='';
   function w(o){return o&&o.from?gSpan(o):''}
@@ -357,7 +357,7 @@ function al3Stones(R){var A=(AL3.abc||{}),f=((AL3.active||[]).filter(function(a)
     return '<div class="alr" data-go="card=p:'+esc(o.sku)+'"><div class="alx"><b>'+esc(o.name)+tr+'</b><span>'+num(o.units)+' шт за 3 місяці · цього місяця '+num(o.units_now)+' шт</span></div><div class="alm">'+zl(o.earn_pln)+'<small>заробіток за 3 місяці</small></div><span class="alg">Картка товару →</span></div>'}).join('')+'</div>';
   if(ex.length)h+='<div class="mut" style="margin-top:10px">Не рахуємо, бо товару більшу частину часу не було на складі: '+ex.map(function(o){return esc(o.name)}).join(', ')+'.</div>';
   return h}
-function pageAlr3(){if(!window.__tabloAlerts)return pageAlr2();al3Load();
+function pageAlr3(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
   if(!AL3)return '<div class="card"><div class="mut">'+(AL3err?'Не вдалося отримати тривоги. Оновіть сторінку за хвилину.':'Завантаження тривог…')+'</div></div>';
   var R=(AL3.rules||[]).filter(function(r){return r.enabled!==false}),on=R.filter(function(r){return r.active>0}),off=R.filter(function(r){return !(r.active>0)}),A=AL3.active||[],sel=null;
   if(S.alo&&!on.some(function(r){return r.rule_code===S.alo}))S.alo=null;if(!S.alo&&on.length)S.alo=on[0].rule_code;
