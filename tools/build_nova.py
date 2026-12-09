@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ОСНОВНЕ табло (з 09.12.2026): index.html (світла), night.html (темна), teal.html (темна бірюзова).
 Бере classic.html, накладає зміни нижче (tools/nova.js, tools/nova.css) і збирає у фірмовому стилі.
-Заодно збирає попередню версію stara.html / stara-night.html (tools/build_brand.py). Згенеровані файли руками не правити.
+Стара версія stara*.html прибрана 09.12.2026 (тепер переадресація). Згенеровані файли руками не правити.
 Запуск із кореня репозиторію: python3 tools/build_nova.py"""
 import io, sys, os
 sys.path.insert(0, os.path.dirname(__file__))

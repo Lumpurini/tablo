@@ -115,9 +115,8 @@ def build(t, src='classic.html', files=('./', 'night.html')):
     io.open(t['file'], 'w', encoding='utf-8').write(out)
     print(t['file'], len(out))
 
-for t in (DAY, NIGHT):
-    build(t, files=('stara.html', 'stara-night.html'))
+# стару версію (stara*.html) прибрано 09.12.2026 за словом Ігоря; адреси ведуть на основну
 
 STUB = '<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Lumpurini · Табло показників</title><script>location.replace("%s"+location.hash)</script></head><body><a href="%s">Табло показників</a></body></html>\n'
-for f, to in (('brand.html', './'), ('brand-night.html', 'night.html'), ('menu.html', './'), ('menu-night.html', 'night.html')):
+for f, to in (('stara.html', './'), ('stara-night.html', 'night.html'), ('brand.html', './'), ('brand-night.html', 'night.html'), ('menu.html', './'), ('menu-night.html', 'night.html')):
     io.open(f, 'w', encoding='utf-8').write(STUB % (to, to))
