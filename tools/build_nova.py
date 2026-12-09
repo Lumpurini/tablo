@@ -17,7 +17,7 @@ JS = io.open(os.path.join(os.path.dirname(__file__), 'nova.js'), encoding='utf-8
 CSS = io.open(os.path.join(os.path.dirname(__file__), 'nova.css'), encoding='utf-8').read()
 
 # стан і адреса
-R("euc:'',ue:''};", "euc:'',ue:'',gp:'prev',gf:'',gt:'',cmp:'1',ft:'',fc:'',fs:'',alo:'',uc:'',wp:'',wc:'',wx:'-10'};")
+R("euc:'',ue:''};", "euc:'',ue:'',gp:'prev',gf:'',gt:'',cmp:'1',ft:'',fc:'',fs:'',alo:'',uc:'',wp:'',wc:'',wx:'0'};")
 R("'card='+encodeURIComponent(S.card||'')].join('&')}",
   "'gp='+(S.gp||''),'gf='+(S.gf||''),'gt='+(S.gt||''),'cmp='+(S.cmp||''),'ft='+(S.ft||''),'fc='+encodeURIComponent(S.fc||''),'fs='+encodeURIComponent(S.fs||''),'uc='+(S.uc||''),'wp='+encodeURIComponent(S.wp||''),'wc='+(S.wc||''),'wx='+(S.wx||''),'card='+encodeURIComponent(S.card||'')].join('&')}")
 
@@ -25,14 +25,14 @@ R("'card='+encodeURIComponent(S.card||'')].join('&')}",
 a = s.index("var TABS=[['home'"); b = s.index("var SOON={")
 s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
   ['cre','Креативи','acq',0],['funnel','Воронка сайту','acq',0],['soc','Соцмережі','acq',0],['adal','Реклама: де горить','acq',0],
-  ['stock','Замовлення зараз','tov',0,0,'Запаси'],['soon','Скоро закінчиться','tov',0,0,'Запаси'],['surplus','Надлишок','tov',0,0,'Запаси'],['abc','ABC-аналіз','tov',0],
-  ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Що, якщо змінити ціну','unit',0],['cost','Собівартість','unit',0],
+  ['abc','ABC-аналіз','tov',0],['stock','Замовлення зараз','tov',0],['soon','Скоро закінчиться','tov',0],['surplus','Надлишок','tov',0],
+  ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
   ['deliv','Доставка','dlv',0],['ret','Повернення','dlv',0],
   ['europe','Європа','eur',0],
   ['actin','Прихід','act',0],['actfix','Корекція','act',0],['people','Люди й доступи','adm',0]];
 """ + s[b:]
 a = s.index("  var SECS=[["); b = s.index("\n", a)
-s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','stock'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];" + s[b:]
+s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];" + s[b:]
 R("'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+'</span></button>';",
   "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrGroups().length?'<small class=\"abadge\">'+alrGroups().length+'</small>':'')+'</span></button>';")
 R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]==='unit');")
@@ -43,8 +43,10 @@ R("if(sec==='cost'||sec==='adm'", "if(S.tab==='cost'||/^c(bat|wac|sku|ord|sup)$/
 R("if(S.tab==='funnel')bc.push(chName(SHOP));", "")
 
 # сторінки
+R("function hNote(){", "function hNote(){return '';")
 R("else body={alr:pageAlerts,europe:pageEurope,", "else body={alr:pageAlr2,adal:pageAlerts,sales:pageSales,abc:pageUnit,europe:pageEu2,whatif:pageWhatIf,")
 R("goods:pageUnit,", "goods:pageUnit2,")
+R("return '<div class=\"kb\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?", "return '<div class=\"kb\" data-go=\"card=p:'+esc(o.k)+'\" style=\"cursor:pointer\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?")
 R("price:pageSoon,", "price:pagePrice,")
 R("function render(){if(!D)return;", "function render(){if(!D)return;novaPre();")
 R("+head+'</div></div>'+body}", "+head+'</div></div>'+(GBAR[S.tab]&&!S.card?gBar():'')+body}")
