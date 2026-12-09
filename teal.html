@@ -1184,14 +1184,11 @@ function pageFunnel(){fnLoad();
   pickP('fp',fnFind);var P=fnFind(S.fp);if(!P)return '<div class="card"><div class="mut">Даних воронки ще немає.</div></div>';
   var ab=P.abandoned||{},gs=P.groups||[],all=gs.filter(function(g){return g.source_group==='all'})[0],ga=P.ga4_loaded&&all;
   var mc=String((FN.meta||{}).country||''),geo=/europe/i.test(mc)?'лише Європа':mc==='PL'||/poland/i.test(mc)?'Польща':'усі країни, крім України';
-  var h=periodSeg('fp',S.fp,fnFind)+(/europe/i.test(mc)?MKT:'<div class="sub" style="margin:0 0 14px">Інтернет-магазин lumpurini.com, '+geo+'</div>');
+  var h='';
   var df=P.data_from||{},dn=[];[['ga4','кроки воронки'],['orders','замовлення'],['abandoned','кинуті оформлення']].forEach(function(x){if(df[x[0]]&&df[x[0]]>P.period_start)dn.push(x[1]+' з '+dmy(df[x[0]]))});
   if(dn.length)h+='<div class="sub" style="margin:-8px 0 14px;color:var(--dim)">Дані за цей період неповні: '+dn.join(', ')+'.</div>';
   var noGa='Даних Google Analytics за цей період ще немає. Кроки воронки з\'являться тут після завантаження.';
-  var pm=P.payment_methods||[],a2=pm.length?ring(pm.map(function(x){return {name:PAY_UA[x.payment_method]||x.payment_method,value:+x.orders||0,tl:'Замовлень',tv:num(x.orders)}}),num(P.shopify_orders),'замовлень'):'<div class="mut">Замовлень за період не було.</div>';
-  h+='<div class="grid ftop">'+(ga?kpi('Зайшли на сайт',num(all.steps[0].users),'','людей за період'):'')+
-    kpi('Кинуті оформлення',num(ab.count),'','на суму '+num(ab.total_pln)+' zł · без перевірочних покупок команди')+
-    '<div class="card rmini"><div class="kl">Покупки за способами оплати</div>'+a2+'</div></div>';
+  h+=fnTiles(P,all,ga,ab);
   var f;if(ga)f=fnDiagram(all.steps,false);
   else f='<div class="mut">'+noGa+'</div>';
   h+=card('Шлях покупця','Скільки людей дійшло до кожного кроку і який відсоток перейшов із попереднього',f,ga?'Число всередині — люди, що дійшли до кроку. Людина рахується один раз за період. Ширина смуг умовна: звуження показане наочно, не в точному масштабі.'+(all.steps.some(function(x){return x.pct_of_prev_step>100})?' Крок може бути більшим за попередній: Google Analytics фіксує подію «вказали оплату» не в усіх покупців.':''):'');
@@ -1244,7 +1241,7 @@ function pageSocial(){var okP=shownM().concat(['q3','y']);if(okP.indexOf(S.sp)<0
     h+='<div style="height:16px"></div>'+card('Від переходу до покупки','Візити з мітками в посиланні'+(M.sessions_data_from?', дані з '+dmy(M.sessions_data_from):''),'<div class="socf">'+fc+'</div>')}
   var fp=(B.free_placements||[]).filter(function(x){return +x.sessions>0});if(fp.length){var mxp=Math.max.apply(null,fp.map(function(x){return +x.sessions||0}))||1;
     h+='<div style="height:16px"></div>'+card('Безплатні переходи: звідки саме','Де стоїть посилання в соцмережі','<div class="socp">'+fp.map(function(x){return '<div class="kb"><div class="kbh"><span class="kbl">'+esc(x.network)+': '+esc(x.placement)+'</span><b>'+num(x.sessions)+' візитів · '+num(x.cart_sessions)+' в кошик · '+num(x.purchase_sessions)+' купили</b></div><span class="kbt"><i style="width:'+Math.max(1.5,(+x.sessions||0)/mxp*100).toFixed(1)+'%;background:#a3c773"></i></span></div>'}).join('')+'</div>')}
-  if((M.notes||[]).length)h+='<div style="height:16px"></div><div class="card"><h3>Як читати</h3><ul class="howl">'+M.notes.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ul></div>';
+
   return h}
 var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
   ['cre','Креативи','acq',0],['funnel','Воронка сайту','acq',0],['soc','Соцмережі','acq',0],['adal','Реклама: де горить','acq',0],
@@ -1611,6 +1608,15 @@ function pageCre2(){if(!CRUNTIL)cr2Load(null);var p=S[PK()]||'w7';
   return h}
 var _cardCreative=cardCreative;cardCreative=function(key){var r=gRangeFor('cg');var X=CR2[cr2Key(r)];if(X&&!X.err){CR['nova']=X;S.cp='nova'}return _cardCreative(key)};
 function gRangeFor(k){var keep=S.card;S.card=null;var t=S.tab;S.tab='cre';var r=gRange();S.tab=t;S.card=keep;return r}
+
+/* ---------- Воронка: три плитки з порівнянням із попереднім місяцем ---------- */
+function fnTiles(P,all,ga,ab){var p=S.fp,mo=!isP(p),pm=mo?prevOf(p):null,Q=pm?fnFind(pm):null;
+  function stp(X){var g=X&&(X.groups||[]).filter(function(z){return z.source_group==='all'})[0];return X&&X.ga4_loaded&&g?g.steps:null}
+  var qs=stp(Q),an=mo?cap(mName(p)):(p==='q3'?'3 місяці':'Рік'),bn=pm?cap(mName(pm)):'';
+  function rk(l,a,b,col,sub,inv){var h=ringKpi({l:l,a:a,b:b,fmt:num,col:col,an:an,bn:bn,sub:sub});return inv?h.replace(/pill (up|down)/,function(m,c){return 'pill '+(c==='up'?'down':'up')}):h}
+  return '<div class="grid rks g3">'+(ga?rk('Зайшли на сайт',+all.steps[0].users||0,qs?+qs[0].users||0:null,'#6fbdb6','людей за період'):'')+
+    rk('Замовлення',+P.shopify_orders||0,Q?+Q.shopify_orders||0:null,'#a3c773',ga&&all.steps[0].users?'купили '+pct((+P.shopify_orders||0)/all.steps[0].users)+' тих, хто зайшов':'')+
+    rk('Кинуті оформлення',+(ab.count)||0,Q?+((Q.abandoned||{}).count)||0:null,'#e3b85c','на суму '+num(ab.total_pln)+' zł',1)+'</div>'}
 
 var SB={min:false,open:false};try{SB.min=localStorage.getItem('tabloSideMin')==='1'}catch(e){}
 function sideAct(a){var mob=window.matchMedia('(max-width:820px)').matches;if(a==='open')SB.open=true;else if(a==='close')SB.open=false;else if(mob)SB.open=!SB.open;else{SB.min=!SB.min;try{localStorage.setItem('tabloSideMin',SB.min?'1':'0')}catch(e){}}

@@ -18,6 +18,14 @@ JS = io.open(os.path.join(os.path.dirname(__file__), 'nova.js'), encoding='utf-8
 CSS = io.open(os.path.join(os.path.dirname(__file__), 'nova.css'), encoding='utf-8').read()
 
 # стан і адреса
+# Воронка: без плашки «Ринок», без кільця оплат, плитки з порівнянням
+R("var h=periodSeg('fp',S.fp,fnFind)+(/europe/i.test(mc)?MKT:'<div class=\"sub\" style=\"margin:0 0 14px\">Інтернет-магазин lumpurini.com, '+geo+'</div>');", "var h='';")
+R("""  var pm=P.payment_methods||[],a2=pm.length?ring(pm.map(function(x){return {name:PAY_UA[x.payment_method]||x.payment_method,value:+x.orders||0,tl:'Замовлень',tv:num(x.orders)}}),num(P.shopify_orders),'замовлень'):'<div class="mut">Замовлень за період не було.</div>';
+  h+='<div class="grid ftop">'+(ga?kpi('Зайшли на сайт',num(all.steps[0].users),'','людей за період'):'')+
+    kpi('Кинуті оформлення',num(ab.count),'','на суму '+num(ab.total_pln)+' zł · без перевірочних покупок команди')+
+    '<div class="card rmini"><div class="kl">Покупки за способами оплати</div>'+a2+'</div></div>';""", "  h+=fnTiles(P,all,ga,ab);")
+# Соцмережі: без картки «Як читати»
+R("""  if((M.notes||[]).length)h+='<div style="height:16px"></div><div class="card"><h3>Як читати</h3><ul class="howl">'+M.notes.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ul></div>';""", "")
 R("euc:'',ue:''};", "euc:'',ue:'',gp:'prev',gf:'',gt:'',cmp:'m',cg:'w7',cpl:'',cx:'',ft:'',fc:'',fs:'',alo:'',uc:'',wp:'',wc:'',wx:'0',wu:''};")
 R("'card='+encodeURIComponent(S.card||'')].join('&')}",
   "'gp='+(S.gp||''),'cg='+(S.cg||''),'cpl='+encodeURIComponent(S.cpl||''),'gf='+(S.gf||''),'gt='+(S.gt||''),'cmp='+(S.cmp||''),'ft='+(S.ft||''),'fc='+encodeURIComponent(S.fc||''),'fs='+encodeURIComponent(S.fs||''),'uc='+(S.uc||''),'wp='+encodeURIComponent(S.wp||''),'wc='+(S.wc||''),'wx='+(S.wx||''),'wu='+(S.wu||''),'card='+encodeURIComponent(S.card||'')].join('&')}")
