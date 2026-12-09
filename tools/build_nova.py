@@ -36,7 +36,7 @@ s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продаж
   ['cre','Креативи','acq',0],['funnel','Воронка сайту','acq',0],['soc','Соцмережі','acq',0],['adal','Реклама: де горить','acq',0],
   ['abc','ABC-аналіз','tov',0],['stock','Замовлення зараз','tov',0],['soon','Скоро закінчиться','tov',0],['surplus','Надлишок','tov',0],
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
-  ['deliv','Доставка','dlv',0],['ret','Повернення','dlv',0],
+  ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0],['ret','Повернення','dlv',0],
   ['europe','Європа','eur',0],
   ['actin','Прихід','act',0],['actfix','Корекція','act',0],['people','Люди й доступи','adm',0]];
 """ + s[b:]
@@ -53,7 +53,7 @@ R("if(S.tab==='funnel')bc.push(chName(SHOP));", "")
 
 # сторінки
 R("function hNote(){", "function hNote(){return '';")
-R("else body={alr:pageAlerts,europe:pageEurope,", "else body={alr:pageAlr2,adal:pageAlerts,sales:pageSales,abc:pageUnit,europe:pageEu2,whatif:pageWhatIf,")
+R("else body={alr:pageAlerts,europe:pageEurope,", "else body={thr:pageThr,alr:pageAlr2,adal:pageAlerts,sales:pageSales,abc:pageUnit,europe:pageEu2,whatif:pageWhatIf,")
 R("goods:pageUnit,", "goods:pageUnit2,")
 R("return '<div class=\"kb\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?", "return '<div class=\"kb\" data-go=\"card=p:'+esc(o.k)+'\" style=\"cursor:pointer\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?")
 R("price:pageSoon,", "price:pagePrice,")

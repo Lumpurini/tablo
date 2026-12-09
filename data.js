@@ -117,6 +117,13 @@
       return res.json().then(function (body) { if (res.ok && body && body.channels) return body; throw new Error('alerts'); });
     });
   };
+  window.__tabloThreshold = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_threshold_test', {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.meta) return body; throw new Error('threshold'); });
+    });
+  };
   window.__tabloEurope = function (from, to) {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_europe', {
       method: 'POST',
