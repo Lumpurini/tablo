@@ -1,0 +1,25 @@
+/* пробна версія: наскрізний період, фільтри продажів, тривоги */
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px}
+.gbar input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);color-scheme:inherit}
+.gbar .gds{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:14px}
+.gch{font:inherit;font-size:14px;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--mute);cursor:pointer}
+.gch.on{background:var(--panel2);color:var(--fg);font-weight:600}
+.sfl{display:grid;gap:8px;margin:0 0 16px}
+.sfl>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.sfl .navl{min-width:70px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.kb[data-set],.kb[data-go]{cursor:pointer}
+.kb[data-set]:hover .kbl,.kb[data-go]:hover .kbl{color:var(--fg)}
+.abadge{margin-left:8px;font-size:12px;font-weight:700;background:#f97316;color:#fff;border-radius:999px;padding:1px 8px}
+body.min .abadge{display:none}
+.alst{display:grid}
+.alr{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.alr:first-child{border-top:0;padding-top:4px}
+.alr .ald{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.alr .alx{flex:1;min-width:0}
+.alr .alx b{display:block;font-size:16px}
+.alr .alx span{color:var(--mute);font-size:13.5px}
+.alr .alm{font-weight:800;font-size:18px;white-space:nowrap;text-align:right}
+.alr .alm small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.alr .alg{color:var(--mute);font-size:13px;white-space:nowrap}
+.alr:hover .alg{color:var(--fg)}
+@media(max-width:820px){.alr{flex-wrap:wrap}.alr .alg{display:none}.gbar .gds{width:100%}}
