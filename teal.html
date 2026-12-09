@@ -1774,7 +1774,7 @@ var _novaPre=novaPre;novaPre=function(){_novaPre();try{useTrack()}catch(e){}};
 var ALG=[['tov','Товар'],['sal','Продажі'],['adv','Реклама'],['unit','Заробіток'],['dlv','Доставка']];
 var ALKIND={stock_ends:'недоотримуємо',stock_surplus:'заморожено в запасі',sales_falling:'недоотримуємо',ad_no_sales:'витрачено зайве',ad_expensive:'витрачено зайве',ad_budget:'витрачено зайве',earn_minus:'втрачаємо',delivery_anomaly:'переплата',delivery_eu:'переплата'};
 function alMoney(a){var f=a.facts||{},r=a.rule_code,m=null;
-  if(f.money_pln!=null)return {v:+f.money_pln,k:f.money_kind||ALKIND[r]||''};
+  if(f.money_pln!=null)return {v:+f.money_pln,k:(f.money_kind||ALKIND[r]||'')+(f.money_period?' · '+f.money_period:'')+(f.money_is_estimate?' · оцінка':'')};
   if(r==='stock_ends')m=+f.lost_margin_until_arrival_pln_estimate||null;
   else if(r==='stock_surplus')m=+f.surplus_value_pln||null;
   else if(r==='ad_no_sales')m=+f.spend_pln||null;
@@ -1786,7 +1786,7 @@ function alMoney(a){var f=a.facts||{},r=a.rule_code,m=null;
 function alThreat(a){var x=alMoney(a);return x&&a.rule_code!=='stock_surplus'?x.v:0}
 function alSort(a,b){var la=a.level==='горить'?0:1,lb=b.level==='горить'?0:1;if(la!==lb)return la-lb;var ma=alMoney(a),mb=alMoney(b);return ((mb&&mb.v)||0)-((ma&&ma.v)||0)||(b.days_burning||0)-(a.days_burning||0)}
 function al4Row(a){var h=al3Row(a),m=alMoney(a);if(!m||!(m.v>0))return h;
-  var r=a.rule_code;if(r==='stock_ends'||r==='stock_surplus'||r==='ad_no_sales')return h;
+  var r=a.rule_code;if(!(a.facts&&a.facts.money_pln!=null)&&(r==='stock_ends'||r==='stock_surplus'||r==='ad_no_sales'))return h;
   return h.replace(/<div class="alm">[\s\S]*?<\/small><\/div>/,'<div class="alm">'+(r==='delivery_anomaly'?nf(m.v,2)+' zł':zl(m.v))+'<small>'+esc(m.k)+'</small></div>')}
 function fmtM(v){return v>=1000?zl(v):nf(v,v<100?2:0)+' zł'}
 function pageAlr4(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
@@ -1807,7 +1807,7 @@ function pageAlr4(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
   if(sel){var b='';sel.rs.filter(function(r){return r.active>0}).sort(function(a,b){return (b.fire-a.fire)}).forEach(function(r){
       var L=A.filter(function(a){return a.rule_code===r.rule_code}).sort(alSort),all=S.alx===r.rule_code,rm=0;L.forEach(function(a){var x=alMoney(a);if(x)rm+=x.v});
       var lk=AL3GO[r.link_section],st=r.rule_code==='abc_stones';
-      b+='<div class="alrh"><b>'+esc(r.title)+'</b> <span class="mut">· '+(st?nf((AL3.abc||{}).c_share_pct||0,0)+' % товарів у зоні C':plN(L.length,['тривога','тривоги','тривог'])+(rm>0?' · '+zl(rm)+' '+(ALKIND[r.rule_code]||''):''))+'</span>'+(lk?'<a class="all3" data-go="'+lk+'">'+esc(r.link_section)+' →</a>':'')+'</div>';
+      b+='<div class="alrh"><b>'+esc(r.title)+'</b> <span class="mut">· '+(st?nf((AL3.abc||{}).c_share_pct||0,0)+' % товарів у зоні C':plN(L.length,['тривога','тривоги','тривог'])+(rm>0?' · '+zl(rm)+' '+(ALKIND[r.rule_code]||'')+(((L[0]||{}).facts||{}).money_period?' '+L[0].facts.money_period:''):''))+'</span>'+(lk?'<a class="all3" data-go="'+lk+'">'+esc(r.link_section)+' →</a>':'')+'</div>';
       if(st){b+=al3Stones();return}
       b+='<div class="alst">'+(all?L:L.slice(0,5)).map(al4Row).join('')+'</div>';
       if(L.length>5)b+='<button type="button" class="almore" data-set="alx='+(all?'':r.rule_code)+'">'+(all?'Згорнути':'Ще '+(L.length-5))+'</button>'});
@@ -1815,7 +1815,7 @@ function pageAlr4(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
   var C=AL3.closed||[];
   h+=card('Закрилось за 7 днів','Тривоги, які зникли самі, бо зникла причина',C.length?'<div class="alst">'+C.sort(alSort).map(al4Row).join('')+'</div>':'<div class="mut">За останні 7 днів жодна тривога не закрилась.</div>');
   var lc=(AL3.meta||{}).last_check,offR=R.filter(function(r){return !(r.active>0)});
-  h+='<div class="mut al3f">'+(off.length?'Без тривог: '+off.map(function(g){return g.t}).join(', ')+'. ':'')+(offR.length?'Правила без тривог: '+offR.map(function(r){return esc(r.title)}).join(', ')+'. ':'')+(lc?'Перевірка '+dmy(lc.day)+': нових '+num(lc['new'])+', знято '+num(lc.closed)+'. Бот перевіряє щодня близько 07:00. Суми під загрозою — оцінка.':'')+'</div>';
+  h+='<div class="mut al3f">'+(off.length?'Без тривог: '+off.map(function(g){return g.t}).join(', ')+'. ':'')+(offR.length?'Правила без тривог: '+offR.map(function(r){return esc(r.title)}).join(', ')+'. ':'')+(lc?'Перевірка '+dmy(lc.day)+': нових '+num(lc['new'])+', знято '+num(lc.closed)+'. Бот перевіряє щодня близько 07:00. Суми під загрозою — оцінка, строки в правил різні (до приходу, за 30 днів, за вікно реклами), тож це не втрата за місяць; запас у надлишку в суму не входить.':'')+'</div>';
   return h}
 
 var SB={min:false,open:false};try{SB.min=localStorage.getItem('tabloSideMin')==='1'}catch(e){}
