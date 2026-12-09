@@ -296,3 +296,6 @@ function pageThr(){thrLoad();
   var wk=THR.weeks||[];if(wk.length)h+='<div style="height:16px"></div>'+card('По тижнях: заробіток після доставки на 100 сеансів','База проти тесту, тиждень до тижня',ueLines(wk.map(function(w){return 'Тиждень '+w.week}),[{name:'База',color:'var(--c-prev)',values:wk.map(function(w){return w.base==null?null:+w.base})},].concat(wait?[]:[{name:'Тест',color:'#22c55e',values:wk.map(function(w){return w.test==null?null:+w.test})}]),{w:window.innerWidth<820?640:1200,h:260}));
   h+='<div class="rkn" style="margin-top:14px">Замовлень мало (у базі '+num(B.orders||0)+'), тож це напрям, а не остаточний висновок.</div>';
   return h}
+
+/* Доставка (у розробці) + посилання на тест порогу, якого немає в меню */
+function pageDeliv2(){return pageSoon()+'<div style="height:16px"></div><button class="card thrl" data-go="tab=thr"><span>Тест порогу 300 zł</span><span class="mut">безкоштовна доставка від 300 zł, сайт, Польща · 09.12 – 05.01 →</span></button>'}

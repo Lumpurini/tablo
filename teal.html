@@ -405,6 +405,7 @@ body.min .abadge{display:none}
 .thrdw{display:grid;grid-template-columns:1fr 1fr;gap:24px}.thrt{font-weight:600;margin-bottom:10px}.thrs{display:flex!important}.thrs i{border-radius:0!important}.thrs i:first-child{border-radius:6px 0 0 6px!important}.thrs i.est{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 5px,transparent 5px 10px)!important}.kb.est .kbt i{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 5px,transparent 5px 10px)!important}
 @media(max-width:700px){.thrdw{grid-template-columns:1fr}}
 .thrd .kb b{white-space:nowrap}
+.thrl{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;border:1px solid var(--line)}.thrl span:first-child{font-weight:700;font-size:16px}.thrl:hover{border-color:var(--c-brand,#e07a4a)}
 
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
@@ -1252,7 +1253,7 @@ var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
   ['cre','Креативи','acq',0],['funnel','Воронка сайту','acq',0],['soc','Соцмережі','acq',0],['adal','Реклама: де горить','acq',0],
   ['abc','ABC-аналіз','tov',0],['stock','Замовлення зараз','tov',0],['soon','Скоро закінчиться','tov',0],['surplus','Надлишок','tov',0],
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
-  ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0],['ret','Повернення','dlv',0],
+  ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0,1],['ret','Повернення','dlv',0],
   ['europe','Європа','eur',0],
   ['actin','Прихід','act',0],['actfix','Корекція','act',0],['people','Люди й доступи','adm',0]];
 var SOON={econ:'Тут буде економіка компанії: прибуток, витрати, зарплати.',dlv:'Доставка і повернення.',deliv:'Тут будуть показники доставки замовлень.',ret:'Тут будуть повернення товарів і їхні причини.',price0:''};
@@ -1321,7 +1322,7 @@ function hNote(){return '';var Y='Продажі показано по вчор�
   return ''}
 function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab==='mgoods')S.tab='goods';var M=D.meta,cm=curM();var okM=shownM().concat(['q3','y']);if(S.tab==='ads'&&!S.card)okM.push(cm);if(!S.m||okM.indexOf(S.m)<0)S.m=closed().slice(-1)[0]||cm;
   var body;if(S.card){var ck=S.card.charAt(0),cid=S.card.slice(2);body=(ck==='b'||ck==='o')?pageCost():ck==='s'?cardSource(cid):ck==='c'?cardCreative(cid):ck==='q'?cardProductNow(cid):cardProduct(cid)}
-  else body={thr:pageThr,alr:pageAlr2,adal:pageAlerts,sales:pageSales,abc:pageUnit,europe:pageEu2,whatif:pageWhatIf,soon:pageStock,surplus:pageStock,home:pageHome,goods:pageUnit2,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCre2,stock:pageStock,deliv:pageSoon,people:pagePeople,deu:pageDelEu,ret:pageSoon,price:pagePrice,econ:pageSoon,soc:pageSocial,funnel:pageFunnel,cost:pageCost,cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct}[S.tab]();
+  else body={thr:pageThr,alr:pageAlr2,adal:pageAlerts,sales:pageSales,abc:pageUnit,europe:pageEu2,whatif:pageWhatIf,soon:pageStock,surplus:pageStock,home:pageHome,goods:pageUnit2,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCre2,stock:pageStock,deliv:pageDeliv2,people:pagePeople,deu:pageDelEu,ret:pageSoon,price:pagePrice,econ:pageSoon,soc:pageSocial,funnel:pageFunnel,cost:pageCost,cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct}[S.tab]();
   var upd=M.updatedAt?M.updatedAt.slice(8,10)+'.'+M.updatedAt.slice(5,7)+' о '+M.updatedAt.slice(11):'—';
   var stale=false;try{var nowW=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),u=M.updatedAt?new Date(M.updatedAt.replace('T',' ')+':00'):null;stale=!u||(nowW-u)/36e5>30}catch(e){}
   var head=stale?'<div class="warn" style="margin:10px 0 0">Дані не оновлювалися з '+upd+'. Цифри можуть бути неповні. Повідомте, будь ласка, Ігоря.</div>':
@@ -1659,6 +1660,9 @@ function pageThr(){thrLoad();
   var wk=THR.weeks||[];if(wk.length)h+='<div style="height:16px"></div>'+card('По тижнях: заробіток після доставки на 100 сеансів','База проти тесту, тиждень до тижня',ueLines(wk.map(function(w){return 'Тиждень '+w.week}),[{name:'База',color:'var(--c-prev)',values:wk.map(function(w){return w.base==null?null:+w.base})},].concat(wait?[]:[{name:'Тест',color:'#a3c773',values:wk.map(function(w){return w.test==null?null:+w.test})}]),{w:window.innerWidth<820?640:1200,h:260}));
   h+='<div class="rkn" style="margin-top:14px">Замовлень мало (у базі '+num(B.orders||0)+'), тож це напрям, а не остаточний висновок.</div>';
   return h}
+
+/* Доставка (у розробці) + посилання на тест порогу, якого немає в меню */
+function pageDeliv2(){return pageSoon()+'<div style="height:16px"></div><button class="card thrl" data-go="tab=thr"><span>Тест порогу 300 zł</span><span class="mut">безкоштовна доставка від 300 zł, сайт, Польща · 09.12 – 05.01 →</span></button>'}
 
 var SB={min:false,open:false};try{SB.min=localStorage.getItem('tabloSideMin')==='1'}catch(e){}
 function sideAct(a){var mob=window.matchMedia('(max-width:820px)').matches;if(a==='open')SB.open=true;else if(a==='close')SB.open=false;else if(mob)SB.open=!SB.open;else{SB.min=!SB.min;try{localStorage.setItem('tabloSideMin',SB.min?'1':'0')}catch(e){}}
