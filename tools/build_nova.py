@@ -18,9 +18,9 @@ JS = io.open(os.path.join(os.path.dirname(__file__), 'nova.js'), encoding='utf-8
 CSS = io.open(os.path.join(os.path.dirname(__file__), 'nova.css'), encoding='utf-8').read()
 
 # стан і адреса
-R("euc:'',ue:''};", "euc:'',ue:'',gp:'prev',gf:'',gt:'',cmp:'m',ft:'',fc:'',fs:'',alo:'',uc:'',wp:'',wc:'',wx:'0',wu:''};")
+R("euc:'',ue:''};", "euc:'',ue:'',gp:'prev',gf:'',gt:'',cmp:'m',cg:'w7',cpl:'',cx:'',ft:'',fc:'',fs:'',alo:'',uc:'',wp:'',wc:'',wx:'0',wu:''};")
 R("'card='+encodeURIComponent(S.card||'')].join('&')}",
-  "'gp='+(S.gp||''),'gf='+(S.gf||''),'gt='+(S.gt||''),'cmp='+(S.cmp||''),'ft='+(S.ft||''),'fc='+encodeURIComponent(S.fc||''),'fs='+encodeURIComponent(S.fs||''),'uc='+(S.uc||''),'wp='+encodeURIComponent(S.wp||''),'wc='+(S.wc||''),'wx='+(S.wx||''),'wu='+(S.wu||''),'card='+encodeURIComponent(S.card||'')].join('&')}")
+  "'gp='+(S.gp||''),'cg='+(S.cg||''),'cpl='+encodeURIComponent(S.cpl||''),'gf='+(S.gf||''),'gt='+(S.gt||''),'cmp='+(S.cmp||''),'ft='+(S.ft||''),'fc='+encodeURIComponent(S.fc||''),'fs='+encodeURIComponent(S.fs||''),'uc='+(S.uc||''),'wp='+encodeURIComponent(S.wp||''),'wc='+(S.wc||''),'wx='+(S.wx||''),'wu='+(S.wu||''),'card='+encodeURIComponent(S.card||'')].join('&')}")
 
 # меню
 a = s.index("var TABS=[['home'"); b = s.index("var SOON={")
@@ -49,6 +49,7 @@ R("else body={alr:pageAlerts,europe:pageEurope,", "else body={alr:pageAlr2,adal:
 R("goods:pageUnit,", "goods:pageUnit2,")
 R("return '<div class=\"kb\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?", "return '<div class=\"kb\" data-go=\"card=p:'+esc(o.k)+'\" style=\"cursor:pointer\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?")
 R("price:pageSoon,", "price:pagePrice,")
+R("cre:pageCreatives,", "cre:pageCre2,")
 R("function render(){if(!D)return;", "function render(){if(!D)return;novaPre();")
 R("+head+'</div></div>'+body}", "+head+'</div></div>'+(GBAR[S.tab]&&!S.card?gBar():'')+body}")
 R("  if(S.tab==='months')return X;", "  return '';")

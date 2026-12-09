@@ -114,3 +114,8 @@ body.min .abadge{display:none}
 .svu{font-size:12px;font-weight:600;margin-top:2px}.svk{font-size:11px;color:var(--dim)}
 .svr{position:absolute;left:0;right:0;border-top:2px dashed var(--mute);pointer-events:none;opacity:.7}
 .svr span{position:absolute;right:0;top:-18px;font-size:11.5px;color:var(--mute);background:var(--panel);padding:0 4px}
+.lrn{display:block;height:6px;border-radius:4px;background:var(--panel2);margin-top:6px;overflow:hidden}.lrn i{display:block;height:100%;background:var(--c-site)}
+.crb{cursor:pointer}.crb .kbl b{color:var(--fg)}
+.crt{height:9px}.crt+.crt{margin-top:3px}
+.crg{margin-bottom:18px}.crg .abch{margin-bottom:10px}
+.crmore{font:inherit;font-size:13px;margin-top:10px;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--mute);cursor:pointer}
