@@ -384,3 +384,50 @@ function useTrack(){if(!window.__tabloUsage)return;
   else sec=USEC[S.tab]||(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'собівартість':S.tab);
   var k=sec+'|'+(c||S.tab);if(k===USE_LAST)return;USE_LAST=k;window.__tabloUsage(sec,det)}
 var _novaPre=novaPre;novaPre=function(){_novaPre();try{useTrack()}catch(e){}};
+/* ---------- Тривоги кучками: «Головне сьогодні», 5 груп, гроші під загрозою (Ігор 09.12 21:26) ---------- */
+var ALG=[['tov','Товар'],['sal','Продажі'],['adv','Реклама'],['unit','Заробіток'],['dlv','Доставка']];
+var ALKIND={stock_ends:'недоотримуємо',stock_surplus:'заморожено в запасі',sales_falling:'недоотримуємо',ad_no_sales:'витрачено зайве',ad_expensive:'витрачено зайве',ad_budget:'витрачено зайве',earn_minus:'втрачаємо',delivery_anomaly:'переплата',delivery_eu:'переплата'};
+function alMoney(a){var f=a.facts||{},r=a.rule_code,m=null;
+  if(f.money_pln!=null)return {v:+f.money_pln,k:f.money_kind||ALKIND[r]||''};
+  if(r==='stock_ends')m=+f.lost_margin_until_arrival_pln_estimate||null;
+  else if(r==='stock_surplus')m=+f.surplus_value_pln||null;
+  else if(r==='ad_no_sales')m=+f.spend_pln||null;
+  else if(r==='ad_expensive'){var s=+f.spend_pln||0,sl=+f.sales_pln||0;m=f.platform==='allegro'||f.channel==='Allegro'?s-0.10*sl:s-sl/3;if(!(m>0))m=null}
+  else if(r==='earn_minus')m=f.earn_full_pln<0?-f.earn_full_pln:null;
+  else if(r==='delivery_anomaly')m=f.charge_net_pln!=null&&f.median_pln!=null?Math.max(0,f.charge_net_pln-f.median_pln):null;
+  else if(r==='delivery_eu')m=f.delivery_known_pln!=null?Math.max(0,f.delivery_known_pln-(+f.threshold_pct||30)/100*(+f.sales_net_known_pln||0)):null;
+  return m==null?null:{v:m,k:ALKIND[r]||''}}
+function alThreat(a){var x=alMoney(a);return x&&a.rule_code!=='stock_surplus'?x.v:0}
+function alSort(a,b){var la=a.level==='горить'?0:1,lb=b.level==='горить'?0:1;if(la!==lb)return la-lb;var ma=alMoney(a),mb=alMoney(b);return ((mb&&mb.v)||0)-((ma&&ma.v)||0)||(b.days_burning||0)-(a.days_burning||0)}
+function al4Row(a){var h=al3Row(a),m=alMoney(a);if(!m||!(m.v>0))return h;
+  var r=a.rule_code;if(r==='stock_ends'||r==='stock_surplus'||r==='ad_no_sales')return h;
+  return h.replace(/<div class="alm">[\s\S]*?<\/small><\/div>/,'<div class="alm">'+(r==='delivery_anomaly'?nf(m.v,2)+' zł':zl(m.v))+'<small>'+esc(m.k)+'</small></div>')}
+function fmtM(v){return v>=1000?zl(v):nf(v,v<100?2:0)+' zł'}
+function pageAlr4(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
+  if(!AL3)return '<div class="card"><div class="mut">'+(AL3err?'Не вдалося отримати тривоги. Оновіть сторінку за хвилину.':'Завантаження тривог…')+'</div></div>';
+  var R=(AL3.rules||[]).filter(function(r){return r.enabled!==false}),A=AL3.active||[],RB={};R.forEach(function(r){RB[r.rule_code]=r});
+  var G=ALG.map(function(g){var rs=R.filter(function(r){return r.group===g[1]}),L=A.filter(function(a){return RB[a.rule_code]&&RB[a.rule_code].group===g[1]});
+    var m=0;L.forEach(function(a){m+=alThreat(a)});return {c:g[0],t:g[1],rs:rs,L:L,fire:L.filter(function(a){return a.level==='горить'}).length,money:m}});
+  var on=G.filter(function(g){return g.L.length}).sort(function(a,b){return (b.fire-a.fire)||(b.money-a.money)}),off=G.filter(function(g){return !g.L.length});
+  var h='';
+  // головне сьогодні
+  var top=A.filter(function(a){return a.level==='горить'&&a.rule_code!=='abc_stones'}).sort(alSort).slice(0,5);
+  if(top.length){var tm=0;top.forEach(function(a){tm+=alThreat(a)});
+    h+='<div class="card alin2 altop"><h3>Головне сьогодні'+(tm>0?' <span class="mut altm">під загрозою '+zl(tm)+'</span>':'')+'</h3><div class="desc">Тривоги «Горить», найдорожчі першими</div><div class="alst">'+top.map(al4Row).join('')+'</div></div>'}
+  if(!on.length)return h+'<div class="card"><div class="mut">Усе спокійно: сьогодні тривог немає.</div></div>';
+  if(S.alo&&!on.some(function(g){return g.c===S.alo}))S.alo=null;if(!S.alo)S.alo=on[0].c;var sel=null;
+  h+='<div class="atl a3">'+on.map(function(g){var open=S.alo===g.c;if(open)sel=g;var w=g.L.length-g.fire;
+    return '<div class="card atile'+(open?' on':'')+'" data-set="alo='+g.c+'"><div class="atk"><span class="atp'+(g.fire?' hot':'')+'">'+(g.fire?'Горить':'Увага')+'</span>'+esc(g.t)+'</div><div class="atb">'+(g.money>0?zl(g.money):num(g.L.length))+'</div><div class="ats">'+(g.money>0?'під загрозою · ':'')+(g.fire?num(g.fire)+' горить':'')+(g.fire&&w?' · ':'')+(w?num(w)+' увага':'')+'</div></div>'}).join('')+'</div>';
+  if(sel){var b='';sel.rs.filter(function(r){return r.active>0}).sort(function(a,b){return (b.fire-a.fire)}).forEach(function(r){
+      var L=A.filter(function(a){return a.rule_code===r.rule_code}).sort(alSort),all=S.alx===r.rule_code,rm=0;L.forEach(function(a){var x=alMoney(a);if(x)rm+=x.v});
+      var lk=AL3GO[r.link_section],st=r.rule_code==='abc_stones';
+      b+='<div class="alrh"><b>'+esc(r.title)+'</b> <span class="mut">· '+(st?nf((AL3.abc||{}).c_share_pct||0,0)+' % товарів у зоні C':plN(L.length,['тривога','тривоги','тривог'])+(rm>0?' · '+zl(rm)+' '+(ALKIND[r.rule_code]||''):''))+'</span>'+(lk?'<a class="all3" data-go="'+lk+'">'+esc(r.link_section)+' →</a>':'')+'</div>';
+      if(st){b+=al3Stones();return}
+      b+='<div class="alst">'+(all?L:L.slice(0,5)).map(al4Row).join('')+'</div>';
+      if(L.length>5)b+='<button type="button" class="almore" data-set="alx='+(all?'':r.rule_code)+'">'+(all?'Згорнути':'Ще '+(L.length-5))+'</button>'});
+    h+='<div class="card alin2" id="alin"><h3>'+esc(sel.t)+'</h3>'+b+'</div>'}
+  var C=AL3.closed||[];
+  h+=card('Закрилось за 7 днів','Тривоги, які зникли самі, бо зникла причина',C.length?'<div class="alst">'+C.sort(alSort).map(al4Row).join('')+'</div>':'<div class="mut">За останні 7 днів жодна тривога не закрилась.</div>');
+  var lc=(AL3.meta||{}).last_check,offR=R.filter(function(r){return !(r.active>0)});
+  h+='<div class="mut al3f">'+(off.length?'Без тривог: '+off.map(function(g){return g.t}).join(', ')+'. ':'')+(offR.length?'Правила без тривог: '+offR.map(function(r){return esc(r.title)}).join(', ')+'. ':'')+(lc?'Перевірка '+dmy(lc.day)+': нових '+num(lc['new'])+', знято '+num(lc.closed)+'. Бот перевіряє щодня близько 07:00. Суми під загрозою — оцінка.':'')+'</div>';
+  return h}
