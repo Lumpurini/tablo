@@ -68,6 +68,49 @@ s = s[:i] + CSS + s[i:]
 s = s.replace('<title>Lumpurini · Табло показників</title>', '<title>Lumpurini · Табло показників · проба</title>')
 
 B.SRC['nova'] = s
-for t, f, other in ((B.DAY, 'nova.html', ('nova-night.html', 'Нічна версія', 'night')), (B.NIGHT, 'nova-night.html', ('nova.html', 'Денна версія', 'day'))):
-    t2 = dict(t); t2['file'] = f; t2['other'] = other
+
+# ---- третя тема: темна бірюзова ----
+import copy
+T2B = {'#2b231f':'#172526','#352c27':'#1f3132','#41362f':'#29403f','#4f423a':'#34504f','#4a3d35':'#2e4747','#55473e':'#3a5756',
+       '#6d5c51':'#4d6a69','#857469':'#5f7d7c','#958478':'#7d9b99','#a89789':'#93aeac','#c4b4a7':'#a9c4c2','#e3d6cb':'#d3e4e2','#f6ede5':'#eef6f5',
+       '#7fbcbc':'#8fd3cd','#5fa3a3':'#6fbdb6','#9ed0d0':'#b1e2dd','#1f2b2b':'#10201f'}
+def tealize(x):
+    for k, v in T2B.items():
+        x = x.replace(k, v)
+    return x
+TEAL = copy.deepcopy(B.NIGHT)
+TEAL['root'] = tealize(TEAL['root'])
+TEAL['map'] = {k: T2B.get(v, v) for k, v in TEAL['map'].items()}
+TEAL['extra'] = tealize(TEAL['extra'])
+TEAL['name'] = 'teal'
+
+AUTO3 = r"""(function(){var ME='__ME__',FILE={day:'nova.html',night:'nova-night.html',teal:'nova-teal.html'};
+function kyivHour(){var z=['Europe/Kyiv','Europe/Kiev'];for(var i=0;i<z.length;i++){try{return +new Intl.DateTimeFormat('en-GB',{timeZone:z[i],hour:'2-digit',hour12:false}).format(new Date())%24}catch(e){}}return new Date().getHours()}
+function byTime(){var h=kyivHour();return (h>=16||h<7)?'night':'day'}
+function dark(){try{return localStorage.getItem('tabloDark')==='teal'?'teal':'night'}catch(e){return 'night'}}
+function want(){var w=byTime(),r=w==='night'?dark():'day';try{var o=JSON.parse(localStorage.getItem('tabloTheme')||'null');if(o&&o.per===w&&Date.now()-o.t<13*36e5&&FILE[o.v])r=o.v}catch(e){}return r}
+function check(){var w=want();if(w!==ME)location.replace(FILE[w]+location.hash)}
+check();setInterval(check,60000);
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-theme]');if(!a)return;e.preventDefault();var v=a.getAttribute('data-theme');try{if(v!=='day')localStorage.setItem('tabloDark',v);localStorage.setItem('tabloTheme',JSON.stringify({v:v,per:byTime(),t:Date.now()}))}catch(x){}if(v!==ME)location.replace(FILE[v]+location.hash)});
+})();"""
+PAL = [('day', 'Світла', '#fdfaf7', '#eb7542'), ('night', 'Темна', '#2b231f', '#f08a5c'), ('teal', 'Бірюзова', '#172526', '#8fd3cd')]
+def palette(me):
+    return '<div class="thp"><span>Тема</span>' + ''.join('<a href="#" data-theme="%s" title="%s" class="%s"><i style="background:%s;border-color:%s"></i></a>' % (k, n, 'on' if k == me else '', bg, ac) for k, n, bg, ac in PAL) + '</div>'
+PCSS = """
+.thp{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font-size:12px;color:var(--mute)}.thp span{margin-right:auto}
+.thp a{display:block;width:26px;height:26px;border-radius:50%;padding:2px;border:2px solid transparent}.thp a.on{border-color:var(--fg)}
+.thp i{display:block;width:100%;height:100%;border-radius:50%;border:4px solid}
+body.min .thp{display:none}
+"""
+for t, f, me in ((B.DAY, 'nova.html', 'day'), (B.NIGHT, 'nova-night.html', 'night'), (TEAL, 'nova-teal.html', 'teal')):
+    t2 = dict(t); t2['file'] = f; t2['other'] = ('nova.html', 'x', 'day'); t2['name'] = me
     B.build(t2, src='nova', files=('nova.html', 'nova-night.html'))
+    o = io.open(f, encoding='utf-8').read()
+    a1 = o.index('<script>(function(){var ME='); a2 = o.index('})();</script>', a1) + len('})();</script>')
+    o = o[:a1] + '<script>' + AUTO3.replace('__ME__', me) + '</script>' + o[a2:]
+    sw = '<a class="thsw" href="nova.html" data-theme="day">x</a>'
+    assert o.count(sw) == 1
+    o = o.replace(sw, palette(me))
+    i = o.index('</style>'); o = o[:i] + PCSS + o[i:]
+    io.open(f, 'w', encoding='utf-8').write(o)
+    print('ok', f)

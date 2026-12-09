@@ -5,13 +5,14 @@
 <meta charset="utf-8">
 <title>Lumpurini · Табло показників · проба</title>
 <meta name="robots" content="noindex,nofollow">
-<script>(function(){var ME='day',FILE={day:'nova.html',night:'nova-night.html'};
+<script>(function(){var ME='day',FILE={day:'nova.html',night:'nova-night.html',teal:'nova-teal.html'};
 function kyivHour(){var z=['Europe/Kyiv','Europe/Kiev'];for(var i=0;i<z.length;i++){try{return +new Intl.DateTimeFormat('en-GB',{timeZone:z[i],hour:'2-digit',hour12:false}).format(new Date())%24}catch(e){}}return new Date().getHours()}
 function byTime(){var h=kyivHour();return (h>=16||h<7)?'night':'day'}
-function want(){var w=byTime();try{var o=JSON.parse(localStorage.getItem('tabloTheme')||'null');if(o&&o.per===w&&Date.now()-o.t<13*36e5)return o.v}catch(e){}return w}
+function dark(){try{return localStorage.getItem('tabloDark')==='teal'?'teal':'night'}catch(e){return 'night'}}
+function want(){var w=byTime(),r=w==='night'?dark():'day';try{var o=JSON.parse(localStorage.getItem('tabloTheme')||'null');if(o&&o.per===w&&Date.now()-o.t<13*36e5&&FILE[o.v])r=o.v}catch(e){}return r}
 function check(){var w=want();if(w!==ME)location.replace(FILE[w]+location.hash)}
 check();setInterval(check,60000);
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.thsw');if(!a)return;e.preventDefault();var v=a.getAttribute('data-theme');try{localStorage.setItem('tabloTheme',JSON.stringify({v:v,per:byTime(),t:Date.now()}))}catch(x){}location.replace(FILE[v]+location.hash)});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-theme]');if(!a)return;e.preventDefault();var v=a.getAttribute('data-theme');try{if(v!=='day')localStorage.setItem('tabloDark',v);localStorage.setItem('tabloTheme',JSON.stringify({v:v,per:byTime(),t:Date.now()}))}catch(x){}if(v!==ME)location.replace(FILE[v]+location.hash)});
 })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -416,6 +417,11 @@ th{color:var(--mute)}
 .lead2{background:#fdf0e9;border-left-color:#eb7542}.lead2 b{color:#c8423a}
 .mkt{background:#eef5f5}.mkt b{color:#2f6f6f}
 .blogo{height:50px;margin:-4px 0 -4px -6px}
+
+.thp{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font-size:12px;color:var(--mute)}.thp span{margin-right:auto}
+.thp a{display:block;width:26px;height:26px;border-radius:50%;padding:2px;border:2px solid transparent}.thp a.on{border-color:var(--fg)}
+.thp i{display:block;width:100%;height:100%;border-radius:50%;border:4px solid}
+body.min .thp{display:none}
 </style>
 </head>
 <body>
@@ -1341,7 +1347,7 @@ function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab
         if(c===SHOP)r+='<button class="tab mon chs sub2'+(!S.card&&S.tab==='funnel'?' on':'')+'" data-go="tab=funnel" data-sub="1">Воронка</button>';return r}).join('');return b}).join('')+'</div>'}
     if(x[0]==='acq'&&(S.tab==='cre'&&!S.card||S.card&&S.card.charAt(0)==='c'))sd+=crPeriodSide();
     });
-  sd+='<a class="thsw" href="nova-night.html" data-theme="night">Нічна версія</a><div class="ft"><span class="navl">Валюта</span><div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div><button class="cur1" data-set="cur='+(S.cur==='pln'?'eur':'pln')+'" title="Перемкнути валюту">'+(S.cur==='pln'?'zł':'€')+'</button></div>';sd+=userBlock();
+  sd+='<div class="thp"><span>Тема</span><a href="#" data-theme="day" title="Світла" class="on"><i style="background:#fdfaf7;border-color:#eb7542"></i></a><a href="#" data-theme="night" title="Темна" class=""><i style="background:#2b231f;border-color:#f08a5c"></i></a><a href="#" data-theme="teal" title="Бірюзова" class=""><i style="background:#172526;border-color:#8fd3cd"></i></a></div><div class="ft"><span class="navl">Валюта</span><div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div><button class="cur1" data-set="cur='+(S.cur==='pln'?'eur':'pln')+'" title="Перемкнути валюту">'+(S.cur==='pln'?'zł':'€')+'</button></div>';sd+=userBlock();
   var sideEl=document.getElementById('side'),st0=sideEl.scrollTop;sideEl.innerHTML=sd;sideEl.scrollTop=st0;
   var secName=(SECS.filter(function(x){return x[0]===sec})[0]||[0,sec==='adm'?'Люди й доступи':'Дії'])[1],tn=S.card?(S.card.charAt(0)==='s'?chName(S.card.slice(2)):S.card.charAt(0)==='b'?S.card.slice(2):S.card.charAt(0)==='o'?Calc.orderLabel(S.card.slice(2)):''):(TABS.filter(function(t){return t[0]===S.tab})[0]||[])[1]||'';
   document.getElementById('mbar').innerHTML='<button data-side="open" title="Меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>'+secName+'</b>'+(tn&&tn!==secName?'<span>'+tn+'</span>':'');
