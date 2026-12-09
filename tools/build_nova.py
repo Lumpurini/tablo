@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Пробна версія табло за новою структурою (nova.html, nova-night.html).
-Бере classic.html, накладає зміни нижче і збирає у фірмовому стилі. Основний сайт не зачіпає.
+"""ОСНОВНЕ табло (з 09.12.2026): index.html (світла), night.html (темна), teal.html (темна бірюзова).
+Бере classic.html, накладає зміни нижче (tools/nova.js, tools/nova.css) і збирає у фірмовому стилі.
+Заодно збирає попередню версію stara.html / stara-night.html (tools/build_brand.py). Згенеровані файли руками не правити.
 Запуск із кореня репозиторію: python3 tools/build_nova.py"""
 import io, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -65,7 +66,6 @@ a = s.index("var SB={min:false,open:false};")
 s = s[:a] + JS + "\n" + s[a:]
 i = s.index('</style>')
 s = s[:i] + CSS + s[i:]
-s = s.replace('<title>Lumpurini · Табло показників</title>', '<title>Lumpurini · Табло показників · проба</title>')
 
 B.SRC['nova'] = s
 
@@ -84,7 +84,7 @@ TEAL['map'] = {k: T2B.get(v, v) for k, v in TEAL['map'].items()}
 TEAL['extra'] = tealize(TEAL['extra'])
 TEAL['name'] = 'teal'
 
-AUTO3 = r"""(function(){var ME='__ME__',FILE={day:'nova.html',night:'nova-night.html',teal:'nova-teal.html'};
+AUTO3 = r"""(function(){var ME='__ME__',FILE={day:'./',night:'night.html',teal:'teal.html'};
 function kyivHour(){var z=['Europe/Kyiv','Europe/Kiev'];for(var i=0;i<z.length;i++){try{return +new Intl.DateTimeFormat('en-GB',{timeZone:z[i],hour:'2-digit',hour12:false}).format(new Date())%24}catch(e){}}return new Date().getHours()}
 function byTime(){var h=kyivHour();return (h>=16||h<7)?'night':'day'}
 function dark(){try{return localStorage.getItem('tabloDark')==='teal'?'teal':'night'}catch(e){return 'night'}}
@@ -102,15 +102,19 @@ PCSS = """
 .thp i{display:block;width:100%;height:100%;border-radius:50%;border:4px solid}
 body.min .thp{display:none}
 """
-for t, f, me in ((B.DAY, 'nova.html', 'day'), (B.NIGHT, 'nova-night.html', 'night'), (TEAL, 'nova-teal.html', 'teal')):
-    t2 = dict(t); t2['file'] = f; t2['other'] = ('nova.html', 'x', 'day'); t2['name'] = me
-    B.build(t2, src='nova', files=('nova.html', 'nova-night.html'))
+for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'), (TEAL, 'teal.html', 'teal')):
+    t2 = dict(t); t2['file'] = f; t2['other'] = ('./', 'x', 'day'); t2['name'] = me
+    B.build(t2, src='nova', files=('./', 'night.html'))
     o = io.open(f, encoding='utf-8').read()
     a1 = o.index('<script>(function(){var ME='); a2 = o.index('})();</script>', a1) + len('})();</script>')
     o = o[:a1] + '<script>' + AUTO3.replace('__ME__', me) + '</script>' + o[a2:]
-    sw = '<a class="thsw" href="nova.html" data-theme="day">x</a>'
+    sw = '<a class="thsw" href="./" data-theme="day">x</a>'
     assert o.count(sw) == 1
     o = o.replace(sw, palette(me))
     i = o.index('</style>'); o = o[:i] + PCSS + o[i:]
     io.open(f, 'w', encoding='utf-8').write(o)
     print('ok', f)
+
+# старі адреси пробної версії ведуть на основні
+for f, to in (('nova.html', './'), ('nova-night.html', 'night.html'), ('nova-teal.html', 'teal.html')):
+    io.open(f, 'w', encoding='utf-8').write(B.STUB % (to, to))

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Збирає основне табло у фірмовому стилі з вихідного файла classic.html:
-index.html (денна версія) і night.html (нічна). Запуск із кореня репозиторію: python3 tools/build_brand.py.
-index.html і night.html руками НЕ правити: усі зміни робити в classic.html і перезбирати.
+"""Збирає ПОПЕРЕДНЮ версію табло (запасна адреса stara.html / stara-night.html, з 09.12.2026) з classic.html
+і дає функцію build() для tools/build_nova.py, який збирає основне табло. Окремо не запускати: python3 tools/build_nova.py збирає все.
 Нічна версія вмикається сама о 16:00, денна о 07:00 за Києвом; ручний вибір діє до наступного перемикання.
 Кольори сайту lumpurini.com: текст #3f342e, тло #fdfaf7 / #ffffff, акцент #eb7542, пісочний #bba17e; шрифт Nunito.
 Кольори логотипу: бірюзовий #669999, персиковий #f09b77. Скруглення лишаються як в основній версії."""
@@ -9,7 +8,7 @@ import re, io
 SRC = {'classic.html': io.open('classic.html', encoding='utf-8').read()}
 
 DAY = dict(
- file='index.html', name='day', logo='lumpurini-logo.svg', other=('night.html', 'Нічна версія', 'night'),
+ file='stara.html', name='day', logo='lumpurini-logo.svg', other=('stara-night.html', 'Нічна версія', 'night'),
  root=(":root{--bg:#fdfaf7;--panel:#ffffff;--panel2:#f8f0e9;--line:#ebe0d6;--grid:#e9ded4;--fg:#3f342e;--mute:#7b6c62;--dim:#a59689;\n"
   "--c-allegro:#eb7542;--c-site:#4f8f8f;--c-amazon:#d9a441;--c-ttshop:#d9709b;--c-igd:#9a6f9e;--c-ttd:#6fb0c4;\n"
   "--c-free:#4f8f8f;--c-paid:#d9a441;--c-sales:#4f8f8f;--c-profit:#7fa650;--c-spend:#d9534a;--c-units:#9a6f9e;--c-prev:#b9aca1;\n"
@@ -41,7 +40,7 @@ DAY = dict(
 """)
 
 NIGHT = dict(
- file='night.html', name='night', logo='lumpurini-logo-light.svg', other=('./', 'Денна версія', 'day'),
+ file='stara-night.html', name='night', logo='lumpurini-logo-light.svg', other=('stara.html', 'Денна версія', 'day'),
  root=(":root{--bg:#2b231f;--panel:#352c27;--panel2:#41362f;--line:#4f423a;--grid:#55473e;--fg:#f6ede5;--mute:#c4b4a7;--dim:#958478;\n"
   "--c-allegro:#f08a5c;--c-site:#7fbcbc;--c-amazon:#e3b85c;--c-ttshop:#e58fb2;--c-igd:#b993bd;--c-ttd:#8cc6d8;\n"
   "--c-free:#7fbcbc;--c-paid:#e3b85c;--c-sales:#7fbcbc;--c-profit:#a3c773;--c-spend:#ee7d72;--c-units:#b993bd;--c-prev:#857469;\n"
@@ -117,7 +116,7 @@ def build(t, src='classic.html', files=('./', 'night.html')):
     print(t['file'], len(out))
 
 for t in (DAY, NIGHT):
-    build(t)
+    build(t, files=('stara.html', 'stara-night.html'))
 
 STUB = '<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Lumpurini · Табло показників</title><script>location.replace("%s"+location.hash)</script></head><body><a href="%s">Табло показників</a></body></html>\n'
 for f, to in (('brand.html', './'), ('brand-night.html', 'night.html'), ('menu.html', './'), ('menu-night.html', 'night.html')):
