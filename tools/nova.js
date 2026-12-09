@@ -374,3 +374,13 @@ function pageAlr3(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
   var lc=(AL3.meta||{}).last_check;
   h+='<div class="mut al3f">'+(off.length?'Без тривог: '+off.map(function(r){return esc(r.title)}).join(', ')+'. ':'')+(lc?'Перевірка '+dmy(lc.day)+': нових '+num(lc['new'])+', знято '+num(lc.closed)+'. Бот перевіряє щодня близько 07:00.':'')+'</div>';
   return h}
+/* ---------- Статистика використання: один запис на відкриття розділу (без фільтрів і періодів) ---------- */
+var USEC={alr:'тривоги',sales:'продажі',cre:'креативи',funnel:'воронка',soc:'соцмережі',adal:'реклама-де-горить',abc:'abc',stock:'замовлення-зараз',soon:'скоро-закінчиться',surplus:'надлишок',goods:'юніт-економіка',price:'ціни',whatif:'симулятор-ціни',cost:'собівартість',deliv:'доставка',thr:'тест-порогу',ret:'повернення',europe:'європа',people:'люди-і-доступи',actin:'прихід',actfix:'корекція'};
+var USE_LAST=null;
+function useTrack(){if(!window.__tabloUsage)return;
+  if(USE_LAST===null){window.__tabloUsage('вхід',null);USE_LAST=''}
+  var c=S.card||'',sec,det={tab:S.tab};
+  if(c){sec=c.indexOf('c:')===0?'картка-креативу':c.indexOf('p:')===0?'картка-товару':'картка';det.card=c}
+  else sec=USEC[S.tab]||(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'собівартість':S.tab);
+  var k=sec+'|'+(c||S.tab);if(k===USE_LAST)return;USE_LAST=k;window.__tabloUsage(sec,det)}
+var _novaPre=novaPre;novaPre=function(){_novaPre();try{useTrack()}catch(e){}};

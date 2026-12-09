@@ -124,6 +124,15 @@
       return res.json().then(function (body) { if (res.ok && body && body.meta) return body; throw new Error('threshold'); });
     });
   };
+  // Статистика використання платформи (крок 1, слово Ігоря 09.12): лише який розділ відкрили. Помилка нічого не ламає.
+  window.__tabloUsage = function (section, detail) {
+    try {
+      fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_usage', {
+        method: 'POST', headers: hdr(), keepalive: true,
+        body: JSON.stringify({ p_via: 'табло', p_section: section, p_detail: detail || null })
+      }).catch(function () {});
+    } catch (e) {}
+  };
   window.__tabloAlertsBot = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_alerts', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
