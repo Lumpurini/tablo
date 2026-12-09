@@ -188,8 +188,13 @@ function simBars(b,x){var n=simAt(b,x),mx=Math.max(b.p,n.p)||1;
     return '<div class="kb"><div class="kbh"><span class="kbl">'+l+' · '+zl2(o.p)+'</span><b>лишається '+zl2(o.earn)+'</b></div><span class="kbt simk">'+segs+'</span></div>'}
   return row('Зараз',Object.assign({p:b.p},b))+row('Нова ціна',n)+legend(SIMP.map(function(q){return {name:q[0],color:q[2]}}))}
 var SIMB=null,SIMK='';
+var SIMV=[-30,-20,-10,0,10,20,30];
+function simVol(b,x){var n=simAt(b,x),ref=b.earn*b.perM,P=SIMV.map(function(k){var u=Math.max(0,Math.round(b.perM*(1+k/100)));return {k:k,u:u,e:n.earn*u}}),mx=Math.max.apply(null,P.map(function(o){return o.e}).concat([ref,1])),mn=Math.min.apply(null,P.map(function(o){return o.e}).concat([0])),H=150,sc=function(v){return (v-mn)/(mx-mn)*H};
+  var cols=P.map(function(o){var up=o.e>=ref-0.5,h=Math.max(2,sc(o.e)-sc(0)),d=ref?(o.e-ref)/ref*100:0;
+    return '<div class="svc'+(o.k===0?' now':'')+'"'+tipAttr('Продамо '+o.u+' шт',[['Заробіток за місяць',zl(o.e),up?'#22c55e':'#ef4444'],['Зараз',zl(ref),''],['Різниця',sg(o.e-ref)+' zł','']])+'><span class="svv">'+short(o.e)+'</span><span class="svb" style="height:'+h.toFixed(1)+'px;background:'+(up?'#22c55e':'#ef4444')+'"></span><span class="svu">'+o.u+' шт</span><span class="svk">'+(o.k?sg(o.k)+' %':'як зараз')+'</span></div>'}).join('');
+  return '<div class="svw"><div class="svr" style="bottom:'+(sc(ref)+40).toFixed(1)+'px"></div><div class="svg2" style="height:'+(H+60)+'px">'+cols+'</div></div>'}
 function simUp(){if(!SIMB)return;var px=document.querySelector('input[data-sim="p"]');if(!px)return;var x=+px.value;
-  document.getElementById('simv').textContent=sg(x)+' %';document.getElementById('simT').innerHTML=simTiles(SIMB,x);document.getElementById('simB').innerHTML=simBars(SIMB,x)}
+  document.getElementById('simv').textContent=sg(x)+' %';document.getElementById('simT').innerHTML=simTiles(SIMB,x);document.getElementById('simB').innerHTML=simBars(SIMB,x);document.getElementById('simV').innerHTML=simVol(SIMB,x)}
 document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('input[data-sim]'))simUp()});
 document.addEventListener('change',function(e){var r=e.target.closest&&e.target.closest('input[data-sim]');if(!r)return;S.wx=r.value;history.replaceState(null,'',toHash())});
 function simBlock(sku,chs){var cc=chs.filter(function(c){return c[0]===S.wc})[0],b=simBase(sku,S.wc);if(!b)return '';SIMB=b;
@@ -197,7 +202,7 @@ function simBlock(sku,chs){var cc=chs.filter(function(c){return c[0]===S.wc})[0]
   var h='<div class="gbar">'+(S.card?'':dd('Товар',pname(sku),SIML.map(function(k){return {t:pname(k),on:k===sku,set:'wp='+k}}),{wide:true}))+dd('Канал',cc?cc[1]:'усі',[{t:'Усі канали',on:!S.wc,set:'wc='}].concat(chs.map(function(c){return {t:c[1],on:S.wc===c[0],set:'wc='+c[0]}})))+'</div>';
   h+='<div class="card simc"><div class="simr"><div class="siml">Ціна <b id="simv">'+sg(x)+' %</b></div><input type="range" min="-30" max="30" step="1" value="'+x+'" data-sim="p"><span class="simn">від −30 до +30 %</span></div></div>';
   h+='<div class="grid rks g3 simg" id="simT">'+simTiles(b,x)+'</div>';
-  h+='<div class="card simbc"><div id="simB">'+simBars(b,x)+'</div></div>';
+  h+='<div class="row simrow">'+card('Заробіток за місяць, якщо продажі зміняться','За нової ціни. Пунктир — скільки заробляємо зараз: '+zl(b.earn*b.perM)+'. Зелене — більше, червоне — менше','<div id="simV">'+simVol(b,x)+'</div>')+card('Куди йдуть гроші зі штуки','Зараз і за новою ціною','<div id="simB">'+simBars(b,x)+'</div>')+'</div>';
   return h}
 var SIML=[];
 function simList(){var m3=shownM(),tot={};(UE.rows||[]).forEach(function(x){if(m3.indexOf(String(x.month).slice(0,7))>=0&&+x.units_full>0)tot[x.sku]=(tot[x.sku]||0)+(+x.sale_net_pln||0)});SIML=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]});return SIML}
