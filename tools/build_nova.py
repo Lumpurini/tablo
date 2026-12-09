@@ -48,7 +48,7 @@ s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продаж
 a = s.index("  var SECS=[["); b = s.index("\n", a)
 s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];" + s[b:]
 R("'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+'</span></button>';",
-  "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrGroups().length?'<small class=\"abadge\">'+alrGroups().length+'</small>':'')+'</span></button>';")
+  "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrN()?'<small class=\"abadge\">'+alrN()+'</small>':'')+'</span></button>';")
 R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]==='unit');")
 R("if(x[0]==='adv'&&(S.tab==='cre'", "if(x[0]==='acq'&&(S.tab==='cre'")
 R("return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}", "return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'unit':'tov'}")
@@ -58,7 +58,7 @@ R("if(S.tab==='funnel')bc.push(chName(SHOP));", "")
 
 # сторінки
 R("function hNote(){", "function hNote(){return '';")
-R("else body={alr:pageAlerts,europe:pageEurope,", "else body={thr:pageThr,alr:pageAlr2,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,")
+R("else body={alr:pageAlerts,europe:pageEurope,", "else body={thr:pageThr,alr:pageAlr3,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,")
 R("goods:pageUnit,", "goods:pageUnit2,")
 R("return '<div class=\"kb\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?", "return '<div class=\"kb\" data-go=\"card=p:'+esc(o.k)+'\" style=\"cursor:pointer\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+abcArr(o)+'</span><b>'+(o.sold?")
 # стрілка поточного місяця біля зони
