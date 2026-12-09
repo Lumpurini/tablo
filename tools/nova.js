@@ -324,3 +324,11 @@ function cardCre2(key){var r=gRangeFor('cg'),X=CR2[cr2Key(r)],back='<div><button
   if(c.ads&&c.ads.length)h+='<div style="height:16px"></div>'+card('Оголошення','',c.ads.map(function(a){return '<div class="cra"><div><b>'+esc(a.name)+'</b><span class="mut">'+esc(a.campaign||'')+(a.country?' · '+esc(a.country):'')+'</span></div>'+stPill(a.status)+'</div>'}).join(''));
   return h}
 cardCreative=function(key){return cardCre2(key)};
+/* ABC: стрілка «цього місяця вище / нижче» біля зони за вибраний закритий період (правила тривог 09.12) */
+var ABCCUR=null;
+function abcCur(all,RW,p){ABCCUR=null;var cm=curM();if(p===cm)return;
+  var pa=ueAgg(RW,[cm],'sku'),L=all.map(function(o){var x=pa[o.k];return {k:o.k,e:x?Math.max(0,+x.earn_pln||0):0,sold:!!x}});
+  var t=L.reduce(function(s,o){return s+o.e},0);if(!(t>0))return;L.sort(function(a,b){return b.e-a.e});var c=0,Z={};
+  L.forEach(function(o){var sh=c/t*100;Z[o.k]=(!o.sold||o.e<=0)?'C':sh<70?'A':sh<90?'B':'C';c+=o.e});ABCCUR=Z}
+function abcArr(o){if(!ABCCUR||S.tab!=='abc'||!o.z)return '';var z=ABCCUR[o.k];if(!z||z===o.z)return '';var up=z<o.z;
+  return ' <span class="abar '+(up?'abu':'abd')+'"'+tipAttr('Цей місяць',[['Зона за вибраний період',o.z,''],['Зона цього місяця',z,'']])+'>'+'<i class="abat"></i>цього місяця '+z+'</span>'}
