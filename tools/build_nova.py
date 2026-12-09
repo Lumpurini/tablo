@@ -17,7 +17,7 @@ JS = io.open(os.path.join(os.path.dirname(__file__), 'nova.js'), encoding='utf-8
 CSS = io.open(os.path.join(os.path.dirname(__file__), 'nova.css'), encoding='utf-8').read()
 
 # стан і адреса
-R("euc:'',ue:''};", "euc:'',ue:'',gp:'prev',gf:'',gt:'',cmp:'1',ft:'',fc:'',fs:'',uc:'',wp:'',wc:'',wx:'-10'};")
+R("euc:'',ue:''};", "euc:'',ue:'',gp:'prev',gf:'',gt:'',cmp:'1',ft:'',fc:'',fs:'',alo:'',uc:'',wp:'',wc:'',wx:'-10'};")
 R("'card='+encodeURIComponent(S.card||'')].join('&')}",
   "'gp='+(S.gp||''),'gf='+(S.gf||''),'gt='+(S.gt||''),'cmp='+(S.cmp||''),'ft='+(S.ft||''),'fc='+encodeURIComponent(S.fc||''),'fs='+encodeURIComponent(S.fs||''),'uc='+(S.uc||''),'wp='+encodeURIComponent(S.wp||''),'wc='+(S.wc||''),'wx='+(S.wx||''),'card='+encodeURIComponent(S.card||'')].join('&')}")
 
@@ -34,7 +34,7 @@ s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продаж
 a = s.index("  var SECS=[["); b = s.index("\n", a)
 s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','stock'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];" + s[b:]
 R("'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+'</span></button>';",
-  "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrList().length?'<small class=\"abadge\">'+alrList().length+'</small>':'')+'</span></button>';")
+  "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrGroups().length?'<small class=\"abadge\">'+alrGroups().length+'</small>':'')+'</span></button>';")
 R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]==='unit');")
 R("if(x[0]==='adv'&&(S.tab==='cre'", "if(x[0]==='acq'&&(S.tab==='cre'")
 R("return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}", "return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'unit':'tov'}")
@@ -48,7 +48,7 @@ R("goods:pageUnit,", "goods:pageUnit2,")
 R("price:pageSoon,", "price:pagePrice,")
 R("function render(){if(!D)return;", "function render(){if(!D)return;novaPre();")
 R("+head+'</div></div>'+body}", "+head+'</div></div>'+(GBAR[S.tab]&&!S.card?gBar():'')+body}")
-R("  if(S.tab==='months')return X;", "  if(['stock','soon','surplus'].indexOf(S.tab)>=0)return Y;if(S.tab==='adal')return alNote();return GNOTE||'';")
+R("  if(S.tab==='months')return X;", "  return '';")
 # перемикач періоду на сторінках прибираємо: він один, згори
 R("function periodSeg(key,cur,ok,withCur){", "function periodSeg(key,cur,ok,withCur){return '';")
 # ABC окремою сторінкою в «Товарі»
