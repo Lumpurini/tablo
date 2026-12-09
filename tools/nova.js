@@ -131,13 +131,12 @@ function alrGroups(){var G={},o=[];alrList().forEach(function(a){var g=G[a.ty];i
 function pageAlr2(){var G=alrGroups(),wait=!ST||!AL||!UE||!EUD.q3;
   if(!G.length)return '<div class="card"><div class="mut">'+(wait?'Завантаження даних…':'Усе спокійно: сьогодні тривог немає.')+'</div></div>';
   var sel=null,h='<div class="atl">'+G.map(function(g){var T=ALTY[g.ty],one=g.ty==='sur',open=S.alo===g.ty;if(open)sel=g;
-    var big=g.ty==='ad'?zl(g.money)+' без продажів':plN(g.n,T[1]);
-    var sub=g.ty==='sur'?zl(g.money)+' у запасі, більше ніж на 300 днів продажу':g.ty==='ad'?g.L.map(function(a){return a.t.replace(/^Реклама /,'').replace(/:.*$/,'')}).join(', '):g.ty==='eu'?g.L.map(function(a){return a.t}).join('; '):g.L.slice(0,4).map(function(a){return a.t.split(':')[0]}).join(', ')+(g.L.length>4?' та ще '+(g.L.length-4):'');
-    if(g.ty==='drop')sub='−'+zl(g.money)+' за місяць: '+sub;
-    return '<div class="atile'+(open?' on':'')+'" '+(one?'data-go="'+g.L[0].go+'"':'data-set="alo='+(open?'':g.ty)+'"')+'><div class="atk">'+T[0]+' <span class="atp">'+(g.sev>1?'Горить':'Увага')+'</span></div><div class="atb">'+esc(big)+'</div><div class="ats">'+esc(sub)+'</div><div class="atg">'+(one?g.L[0].g+' →':open?'Згорнути ▴':'Показати '+(g.ty==='ad'?'канали':g.ty==='eu'?'країни':'товари')+' ▾')+'</div></div>'}).join('')+'</div>';
-  if(sel)h+='<div class="card alin2"><h3>'+ALTY[sel.ty][0]+'</h3><div class="alst">'+sel.L.map(function(a){return '<div class="alr" data-go="'+a.go+'"><div class="alx"><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span></div><div class="alm">'+a.v+'<small>'+a.vs+'</small></div><span class="alg">'+a.g+' →</span></div>'}).join('')+'</div></div>';
+    var big=g.ty==='ad'?zl(g.money):plN(g.n,T[1]);
+    var sub=g.ty==='sur'?zl(g.money)+' у запасі':g.ty==='ad'?'без продажів: '+g.L.map(function(a){return a.t.replace(/^Реклама /,'').replace(/:.*$/,'')}).join(', '):g.ty==='eu'?g.L.map(function(a){return a.t.split(':')[0]}).join(', '):g.ty==='drop'?'−'+zl(g.money)+' за місяць':g.L.slice(0,3).map(function(a){return a.t.split(':')[0]}).join(', ')+(g.L.length>3?' та ще '+(g.L.length-3):'');
+    return '<div class="card atile'+(open?' on':'')+'" '+(one?'data-go="'+g.L[0].go+'"':'data-set="alo='+(open?'':g.ty)+'"')+'><div class="atk"><span class="atp'+(g.sev>1?' hot':'')+'">'+(g.sev>1?'Горить':'Увага')+'</span>'+T[0]+'</div><div class="atb">'+esc(big)+'</div><div class="ats">'+esc(sub)+'</div><div class="atg">'+(one?'→':open?'▴':'▾')+'</div></div>'}).join('')+'</div>';
+  if(sel){h+='<div class="card alin2" id="alin"><h3>'+ALTY[sel.ty][0]+'</h3><div class="alst">'+sel.L.map(function(a){return '<div class="alr" data-go="'+a.go+'"><div class="alx"><b>'+esc(a.t)+'</b><span>'+esc(a.x)+'</span></div><div class="alm">'+a.v+'<small>'+a.vs+'</small></div><span class="alg">'+a.g+' →</span></div>'}).join('')+'</div></div>';
+    setTimeout(function(){var e=document.getElementById('alin');if(e){var r=e.getBoundingClientRect();if(r.top>innerHeight-120)e.scrollIntoView({behavior:'smooth',block:'start'})}},30)}
   return h}
-
 /* ---------- Заробіток: фільтр каналу, ціни й націнка, «що, якщо змінити ціну» ---------- */
 function ueChs(){var m={},o=[];((UE&&UE.channels)||[]).forEach(function(x){if(!m[x.channel]){m[x.channel]=1;o.push([String(x.channel),x.channel_name])}});return o}
 function ueFl(key){var L=ueChs();if(S[key]&&!L.some(function(x){return x[0]===S[key]}))S[key]='';var cur=L.filter(function(x){return x[0]===S[key]})[0];return dd('Канал',cur?cur[1]:'усі',[{t:'Усі канали',on:!S[key],set:key+'='}].concat(L.map(function(x){return {t:x[1],on:S[key]===x[0],set:key+'='+x[0]}})))}
@@ -172,28 +171,42 @@ function simBase(sku,ch){var m3=shownM(),o={u:0,ua:0,s:0,cost:0,comm:0,del:0,han
   (UE.rows||[]).forEach(function(x){if(x.sku!==sku||m3.indexOf(String(x.month).slice(0,7))<0)return;if(ch&&String(x.channel)!==ch)return;var u=+x.units||0;o.ua+=u;if(!(u>0)||+x.units_full<u)return;
     o.u+=u;o.s+=+x.sale_net_pln||0;o.cost+=+x.cost_pln||0;o.comm+=+x.commission_pln||0;o.del+=(+x.delivery_pln||0);o.hand+=(+x.handling_pln||0);o.earn+=+x.earn_pln||0});
   if(!(o.u>0)||!(o.s>0))return null;var u=o.u;
-  var b={p:o.s/u,cost:o.cost/u,comm:o.comm/u,del:o.del/u,hand:o.hand/u,earn:o.earn/u,perM:o.ua/Math.max(1,m3.length)};b.other=b.p-b.cost-b.comm-b.del-b.hand-b.earn;return b}
+  var b={p:o.s/u,cost:o.cost/u,comm:o.comm/u,del:o.del/u,hand:o.hand/u,earn:o.earn/u,perM:Math.max(1,Math.round(o.ua/Math.max(1,m3.length)))};b.other=b.p-b.cost-b.comm-b.del-b.hand-b.earn;return b}
 function simAt(b,x){var k=1+x/100,p=b.p*k,cm=b.comm*k,e=p-b.cost-cm-b.del-b.hand-b.other;return {p:p,cost:b.cost,comm:cm,del:b.del,hand:b.hand,other:b.other,earn:e,need:e>0&&b.earn>0?b.perM*b.earn/e:null}}
 var SIMP=[['Собівартість','cost','#94a3b8'],['Комісія каналу','comm','#f59e0b'],['Доставка','del','#ef4444'],['Склад','hand','#8b5cf6'],['Інше','other','#ec4899'],['Лишається','earn','#22c55e']];
-function simTiles(b,x){var n=simAt(b,x),an=x?'Нова ціна':'Зараз',bn='Зараз',pc=function(v){return nf(v,v<20?1:0)+' шт'};
-  return ringKpi({l:'Ціна штуки без ПДВ',a:n.p,b:b.p,fmt:zl2,col:'#3b82f6',an:an,bn:bn,neutral:true})+
-    ringKpi({l:'Заробіток зі штуки',a:n.earn,b:b.earn,fmt:zl2,col:'#22c55e',an:an,bn:bn,sub:n.earn<=0?'за такої ціни товар продається в мінус':'до реклами'})+
-    (n.need==null?kpi('Штук на місяць, щоб заробити стільки ж','неможливо','',n.earn<=0?'за такої ціни заробітку немає':'товар зараз не заробляє'):ringKpi({l:'Штук на місяць, щоб заробити стільки ж',a:n.need,b:b.perM,fmt:pc,col:'#8b5cf6',an:an,bn:bn,neutral:true,sub:'зараз продаємо '+pc(b.perM)+' на місяць'}))}
+function sg(v,d){return (v>0?'+':v<0?'−':'')+nf(Math.abs(v),d||0)}
+function simT(l,a,b,fmt,sub,neutral){var d=b?(a-b)/Math.abs(b)*100:0,cl=neutral||Math.abs(d)<0.5?'na':d>0?'up':'down';
+  return '<div class="card sk"><div class="kl">'+l+'</div><div class="skv">'+fmt(a)+(b!=null&&Math.abs(d)>=0.5?' <span class="pill '+cl+'">'+sg(d)+' %</span>':'')+'</div><div class="ks">'+sub+'</div></div>'}
+function simUnits(){return S.wu!==''&&S.wu!=null&&!isNaN(+S.wu)?+S.wu:null}
+function simTiles(b,x,u){var n=simAt(b,x),pc=function(v){return nf(v,v<20?1:0)+' шт'},mNow=b.earn*b.perM,mNew=n.earn*u;
+  return simT('Ціна штуки без ПДВ',n.p,b.p,zl2,'зараз '+zl2(b.p),true)+
+    simT('Заробіток зі штуки',n.earn,b.earn,zl2,n.earn<=0?'за такої ціни — продаж у мінус':'зараз '+zl2(b.earn)+' · до реклами')+
+    simT('Заробіток на місяць',mNew,mNow,zl,'зараз '+zl(mNow)+' ('+pc(b.perM)+')')}
+function simNeed(b,x){var n=simAt(b,x);return n.need==null?'за такої ціни той самий заробіток неможливий':'щоб заробити стільки ж, як зараз, треба '+nf(n.need,n.need<20?1:0)+' шт'}
 function simBars(b,x){var n=simAt(b,x),mx=Math.max(b.p,n.p)||1;
   function row(l,o){var segs=SIMP.map(function(q){var v=Math.max(0,o[q[1]]);return v>0?'<i'+tipAttr(q[0],[[q[0],zl2(o[q[1]]),q[2]]])+' style="width:'+(v/mx*100).toFixed(2)+'%;background:'+q[2]+'"></i>':''}).join('');
-    return '<div class="kb"><div class="kbh"><span class="kbl">'+l+' · ціна '+zl2(o.p)+'</span><b>лишається '+zl2(o.earn)+'</b></div><span class="kbt simk">'+segs+'</span></div>'}
-  return '<div class="socp">'+row('Зараз',Object.assign({p:b.p},b))+row(x?'Нова ціна':'Нова ціна (без змін)',n)+'</div>'+legend(SIMP.map(function(q){return {name:q[0],color:q[2]}}))}
-var SIMB=null;
-document.addEventListener('input',function(e){var r=e.target.closest&&e.target.closest('input[data-sim]');if(!r||!SIMB)return;var x=+r.value;
-  document.getElementById('simv').textContent=(x>0?'+':x<0?'−':'')+Math.abs(x)+' %';document.getElementById('simT').innerHTML=simTiles(SIMB,x);document.getElementById('simB').innerHTML=simBars(SIMB,x)});
-document.addEventListener('change',function(e){var r=e.target.closest&&e.target.closest('input[data-sim]');if(!r)return;S.wx=r.value;history.replaceState(null,'',toHash())});
-function pageWhatIf(){ueLoad();if(!UE)return UEWAIT();var m3=shownM(),tot={};(UE.rows||[]).forEach(function(x){if(m3.indexOf(String(x.month).slice(0,7))>=0&&+x.units_full>0)tot[x.sku]=(tot[x.sku]||0)+(+x.sale_net_pln||0)});
-  var L=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]});if(!L.length)return '<div class="card"><div class="mut">Немає товарів, де відомі всі витрати.</div></div>';
-  if(L.indexOf(S.wp)<0)S.wp=L[0];var sku=S.wp,chs=ueChs().filter(function(c){return simBase(sku,c[0])});if(S.wc&&!chs.some(function(c){return c[0]===S.wc}))S.wc='';
-  var x=+S.wx;if(!(x>=-30&&x<=30)||isNaN(x))x=0;var b=simBase(sku,S.wc);SIMB=b;var cc=chs.filter(function(c){return c[0]===S.wc})[0];
-  GX='<div class="gbar">'+dd('Товар',pname(sku),L.map(function(k){return {t:pname(k),on:k===sku,set:'wp='+k}}),{wide:true})+dd('Канал',cc?cc[1]:'усі',[{t:'Усі канали',on:!S.wc,set:'wc='}].concat(chs.map(function(c){return {t:c[1],on:S.wc===c[0],set:'wc='+c[0]}})))+'</div>';
-  var h=GX;GX='';
-  h+='<div class="card simc"><div class="simh"><span>Потягніть повзунок, щоб змінити ціну</span><b id="simv">'+(x>0?'+':x<0?'−':'')+Math.abs(x)+' %</b></div><input type="range" min="-30" max="30" step="1" value="'+x+'" data-sim><div class="simsc"><span>−30 %</span><span>зараз</span><span>+30 %</span></div></div>';
-  h+='<div class="grid rks g3" id="simT">'+simTiles(b,x)+'</div>';
-  h+=card('Куди йдуть гроші зі штуки','Зараз і за новою ціною','<div id="simB">'+simBars(b,x)+'</div>','Арифметика, а не прогноз попиту. Комісія змінюється разом із ціною, інші витрати на штуку лишаються.');
+    return '<div class="kb"><div class="kbh"><span class="kbl">'+l+' · '+zl2(o.p)+'</span><b>лишається '+zl2(o.earn)+'</b></div><span class="kbt simk">'+segs+'</span></div>'}
+  return row('Зараз',Object.assign({p:b.p},b))+row('Нова ціна',n)+legend(SIMP.map(function(q){return {name:q[0],color:q[2]}}))}
+var SIMB=null,SIMK='';
+function simUp(){if(!SIMB)return;var px=document.querySelector('input[data-sim="p"]'),pu=document.querySelector('input[data-sim="u"]');if(!px||!pu)return;var x=+px.value,u=+pu.value;
+  document.getElementById('simv').textContent=sg(x)+' %';document.getElementById('simuv').textContent=nf(u,0)+' шт';document.getElementById('simun').textContent=simNeed(SIMB,x);
+  document.getElementById('simT').innerHTML=simTiles(SIMB,x,u);document.getElementById('simB').innerHTML=simBars(SIMB,x)}
+document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('input[data-sim]'))simUp()});
+document.addEventListener('change',function(e){var r=e.target.closest&&e.target.closest('input[data-sim]');if(!r)return;if(r.dataset.sim==='p')S.wx=r.value;else S.wu=r.value;history.replaceState(null,'',toHash())});
+function simBlock(sku,chs){var cc=chs.filter(function(c){return c[0]===S.wc})[0],b=simBase(sku,S.wc);if(!b)return '';SIMB=b;
+  var k=sku+'|'+(S.wc||'');if(SIMK!==k){if(SIMK)S.wu='';SIMK=k}
+  var x=+S.wx;if(!(x>=-30&&x<=30)||isNaN(x))x=0;var mxU=Math.max(10,Math.ceil(b.perM*3)),u=simUnits();if(u==null||u>mxU)u=Math.round(b.perM);
+  var h='<div class="gbar">'+(S.card?'':dd('Товар',pname(sku),SIML.map(function(k){return {t:pname(k),on:k===sku,set:'wp='+k}}),{wide:true}))+dd('Канал',cc?cc[1]:'усі',[{t:'Усі канали',on:!S.wc,set:'wc='}].concat(chs.map(function(c){return {t:c[1],on:S.wc===c[0],set:'wc='+c[0]}})))+'</div>';
+  h+='<div class="card simc"><div class="simr"><div class="siml">Ціна <b id="simv">'+sg(x)+' %</b></div><input type="range" min="-30" max="30" step="1" value="'+x+'" data-sim="p"><span class="simn">від −30 до +30 %</span></div>'+
+    '<div class="simr"><div class="siml">Продамо на місяць <b id="simuv">'+nf(u,0)+' шт</b></div><input type="range" min="0" max="'+mxU+'" step="1" value="'+u+'" data-sim="u"><span class="simn" id="simun">'+simNeed(b,x)+'</span></div></div>';
+  h+='<div class="grid rks g3 simg" id="simT">'+simTiles(b,x,u)+'</div>';
+  h+='<div class="card simbc"><div id="simB">'+simBars(b,x)+'</div></div>';
   return h}
+var SIML=[];
+function simList(){var m3=shownM(),tot={};(UE.rows||[]).forEach(function(x){if(m3.indexOf(String(x.month).slice(0,7))>=0&&+x.units_full>0)tot[x.sku]=(tot[x.sku]||0)+(+x.sale_net_pln||0)});SIML=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]});return SIML}
+function simChs(sku){return ueChs().filter(function(c){return simBase(sku,c[0])})}
+function pageWhatIf(){ueLoad();if(!UE)return UEWAIT();var L=simList();if(!L.length)return '<div class="card"><div class="mut">Немає товарів, де відомі всі витрати.</div></div>';
+  if(L.indexOf(S.wp)<0)S.wp=L[0];var chs=simChs(S.wp);if(S.wc&&!chs.some(function(c){return c[0]===S.wc}))S.wc='';return simBlock(S.wp,chs)}
+var _cardProduct2=cardProduct;cardProduct=function(sku){var h=_cardProduct2(sku);ueLoad();if(!UE)return h;simList();var chs=simChs(sku);if(!simBase(sku,'')&&!chs.length)return h;
+  if(S.wc&&!chs.some(function(c){return c[0]===S.wc}))S.wc='';var blk='<h3 class="simh3">Симулятор ціни</h3>'+simBlock(sku,chs);
+  var i=h.indexOf('<div class="row">');return i<0?h+blk:h.slice(0,i)+blk+'<div style="height:16px"></div>'+h.slice(i)};
