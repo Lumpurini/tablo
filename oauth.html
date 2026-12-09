@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дозвіл для Claude · Lumpurini</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#fdfaf7;--panel:#fff;--line:#eadfd6;--fg:#3f342e;--mute:#7b6c62;--acc:#4f8f8f;--bad:#c8423a}
+@media(prefers-color-scheme:dark){:root{--bg:#12282a;--panel:#183436;--line:#2b4a4c;--fg:#e8f2f2;--mute:#9dbcbd;--acc:#5fb3ab}}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font:15px/1.5 Nunito,Inter,system-ui,sans-serif}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 28px 26px;width:380px;max-width:92vw;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+h1{font-size:22px;margin:0}.s{color:var(--mute);font-size:14px;margin:2px 0 20px}
+label{font-size:13px;color:var(--mute)}input{display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg)}
+button{font:inherit;cursor:pointer}.b{width:100%;padding:12px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:15px;font-weight:700}
+.b2{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--fg);font-size:15px;margin-top:10px}
+.l{background:none;border:0;padding:0;color:var(--acc);font-size:13px;text-decoration:underline}
+.e{min-height:18px;font-size:13px;color:var(--bad);margin-bottom:10px}.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 18px;font-size:14px}
+.box div+div{margin-top:4px}.m{color:var(--mute)}
+</style></head><body><div id="app" class="c"><h1>Lumpurini</h1><div class="s">Дозвіл для Claude</div><div class="m">Зачекайте…</div></div>
+<script>
+/* Сторінка згоди OAuth для MCP-сервера платформи (Supabase Auth OAuth 2.1 server).
+   Supabase відкриває її з ?authorization_id=…; людина входить кодом на пошту (той самий вхід, що на табло),
+   бачить, хто просить доступ, і дозволяє або відхиляє. Ключів і паролів тут немає: лише відкритий ключ. */
+(function(){
+var BASE='https://uenhibrpjssbbewbwdoy.supabase.co',KEY='sb_publishable_9I_7JlSOJ67bfE-HgQh5yg_3px6bAft',SESS='tabloSession';
+var app=document.getElementById('app'),AID=new URLSearchParams(location.search).get('authorization_id'),mail='';
+var HEAD='<h1>Lumpurini</h1><div class="s">Дозвіл для Claude</div>';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sGet(){try{return JSON.parse(localStorage.getItem(SESS)||'null')}catch(e){return null}}
+function sSet(v){try{v?localStorage.setItem(SESS,JSON.stringify(v)):localStorage.removeItem(SESS)}catch(e){}}
+function req(method,path,body,token){var h={'apikey':KEY,'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;
+  return fetch(BASE+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(b){
+    if(r.ok)return b;var er=new Error((b&&(b.msg||b.error_description||b.message||b.error))||('помилка '+r.status));er.status=r.status;throw er})})}
+function keep(b){var s={access_token:b.access_token,refresh_token:b.refresh_token,expires_at:Math.floor(Date.now()/1000)+(+b.expires_in||3600)-60};sSet(s);return s}
+function fresh(){var s=sGet();if(!s||!s.refresh_token)return Promise.resolve(null);if(s.expires_at>Date.now()/1000)return Promise.resolve(s);
+  return req('POST','/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token}).then(keep).catch(function(){sSet(null);return null})}
+function show(h){app.innerHTML=HEAD+h;var f=app.querySelector('input');if(f)setTimeout(function(){f.focus()},50)}
+function msg(t,out){show('<div style="font-size:15px">'+t+'</div>'+(out?'<div style="margin-top:16px"><button class="l" data-a="out">Увійти з іншою поштою</button></div>':''))}
+function vMail(e){show('<form id="fm"><label for="in">Робоча пошта</label><input id="in" type="email" autocomplete="email" required value="'+esc(mail)+'"><div class="e">'+(e||'')+'</div><button class="b">Отримати код</button><div class="m" style="font-size:12.5px;margin-top:12px">Надішлемо на пошту 6 цифр. Пароль не потрібен.</div></form>')}
+function vCode(e){show('<form id="fc"><div style="font-size:14px;margin-bottom:8px">Код надіслано на <b>'+esc(mail)+'</b></div><label for="in">6 цифр із листа</label><input id="in" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="letter-spacing:.3em;font-size:22px;text-align:center"><div class="e">'+(e||'')+'</div><button class="b">Увійти</button><div style="display:flex;justify-content:space-between;margin-top:12px"><button type="button" class="l" data-a="back">Інша пошта</button><button type="button" class="l" data-a="again">Надіслати ще раз</button></div></form>')}
+function send(){show('<div class="m">Надсилаємо код…</div>');req('POST','/auth/v1/otp',{email:mail,create_user:true}).then(function(){vCode()}).catch(function(er){vMail(er.status===429?'Забагато спроб. Зачекайте хвилину.':esc(er.message))})}
+function check(code){show('<div class="m">Перевіряємо код…</div>');req('POST','/auth/v1/verify',{type:'email',email:mail,token:code}).then(function(b){go(keep(b))}).catch(function(){vCode('Код не підійшов або застарів. Спробуйте ще раз.')})}
+var DET=null,TOK=null;
+function go(s){TOK=s.access_token;
+  req('POST','/rest/v1/rpc/access_me',{},TOK).then(function(u){
+    if(!u||!u.enabled){msg('Для пошти <b>'+esc(u&&u.email)+'</b> доступ до платформи не відкрито. Зверніться до Ігоря.',1);return}
+    return req('GET','/auth/v1/oauth/authorizations/'+encodeURIComponent(AID),null,TOK).then(function(d){
+      if(d&&d.redirect_url&&!d.authorization_id){location.replace(d.redirect_url);return}
+      DET=d;var cl=(d&&d.client)||{},who=cl.name||cl.client_name||'Claude';
+      show('<div style="font-size:16px;margin-bottom:14px"><b>'+esc(who)+'</b> просить доступ до даних платформи Lumpurini, <b>лише читання</b>.</div>'+
+        '<div class="box"><div><span class="m">Ви увійшли як</span> <b>'+esc(u.email||(d.user&&d.user.email))+'</b></div>'+(cl.uri?'<div class="m">'+esc(cl.uri)+'</div>':'')+'</div>'+
+        '<div class="e"></div><button class="b" data-a="ok">Дозволити</button><button class="b2" data-a="no">Відхилити</button>'+
+        '<div style="margin-top:14px"><button class="l" data-a="out">Це не я, увійти з іншою поштою</button></div>')})
+  }).catch(function(er){msg('Не вдалося отримати запит на доступ ('+esc(er.message)+'). Почніть підключення в Claude ще раз.',1)})}
+function consent(action){var e=app.querySelector('.e');app.querySelectorAll('button').forEach(function(b){b.disabled=true});
+  req('POST','/auth/v1/oauth/authorizations/'+encodeURIComponent(AID)+'/consent',{action:action},TOK).then(function(r){
+    if(r&&r.redirect_url){location.replace(r.redirect_url);return}msg(action==='approve'?'Доступ дозволено. Можна повертатися в Claude.':'Доступ відхилено.')
+  }).catch(function(er){if(e)e.textContent='Не вдалося: '+er.message;app.querySelectorAll('button').forEach(function(b){b.disabled=false})})}
+app.addEventListener('submit',function(ev){ev.preventDefault();var v=(ev.target.querySelector('input')||{}).value||'';v=v.trim();
+  if(ev.target.id==='fm'&&v){mail=v.toLowerCase();send()}if(ev.target.id==='fc'&&v)check(v.replace(/\D/g,''))});
+app.addEventListener('click',function(ev){var t=ev.target.closest('[data-a]');if(!t)return;var a=t.dataset.a;
+  if(a==='back')vMail();if(a==='again')send();if(a==='out'){sSet(null);vMail()}if(a==='ok')consent('approve');if(a==='no')consent('deny')});
+if(!AID){msg('Цю сторінку відкриває Claude під час підключення до платформи. Почніть підключення в Claude.');return}
+fresh().then(function(s){s?go(s):vMail()});
+})();
+</script></body></html>
