@@ -58,7 +58,7 @@ R("if(S.tab==='funnel')bc.push(chName(SHOP));", "")
 
 # сторінки
 R("function hNote(){", "function hNote(){return '';")
-R("else body={alr:pageAlerts,europe:pageEurope,", "else body={thr:pageThr,alr:pageAlr2,adal:pageAlerts,sales:pageSales,abc:pageUnit,europe:pageEu2,whatif:pageWhatIf,")
+R("else body={alr:pageAlerts,europe:pageEurope,", "else body={thr:pageThr,alr:pageAlr2,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,")
 R("goods:pageUnit,", "goods:pageUnit2,")
 R("return '<div class=\"kb\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?", "return '<div class=\"kb\" data-go=\"card=p:'+esc(o.k)+'\" style=\"cursor:pointer\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?")
 R("price:pageSoon,", "price:pagePrice,")
