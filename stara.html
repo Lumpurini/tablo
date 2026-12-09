@@ -1231,7 +1231,7 @@ function render(){if(!D)return;if(S.tab==='econ')S.tab='home';if(S.tab==='mgoods
   var secName=(SECS.filter(function(x){return x[0]===sec})[0]||[0,sec==='adm'?'Люди й доступи':'Дії'])[1],tn=S.card?(S.card.charAt(0)==='s'?chName(S.card.slice(2)):S.card.charAt(0)==='b'?S.card.slice(2):S.card.charAt(0)==='o'?Calc.orderLabel(S.card.slice(2)):''):(TABS.filter(function(t){return t[0]===S.tab})[0]||[])[1]||'';
   document.getElementById('mbar').innerHTML='<button data-side="open" title="Меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>'+secName+'</b>'+(tn&&tn!==secName?'<span>'+tn+'</span>':'');
   document.body.classList.toggle('min',SB.min);document.body.classList.toggle('sopen',SB.open);
-  document.body.classList.toggle('agshow',!!window.__tabloAgent&&sec==='tov'&&['stock','soon','surplus'].indexOf(S.tab)>=0&&!S.card);
+  document.body.classList.toggle('agshow',AGENT_ON&&!!window.__tabloAgent&&sec==='tov'&&['stock','soon','surplus'].indexOf(S.tab)>=0&&!S.card);
   var bc=[secName],h2='';if(S.card&&S.card.charAt(0)==='s')bc.push(tn);if(S.card&&S.card.charAt(0)==='b')bc.push('Партії',esc(tn));if(S.card&&S.card.charAt(0)==='o')bc.push('Замовлення й оплати',esc(tn));if(!S.card){var nsub=TABS.filter(function(t){return t[2]===sec&&!t[4]}).length,tt=TABS.filter(function(t){return t[0]===S.tab})[0]||[];if(S.tab==='funnel')bc.push(chName(SHOP));if(tt[5])bc.push(tt[5]);if((nsub>1||sec==='chan'||sec==='econ')&&tn&&tn!==secName)bc.push(tn);
     if(S.tab==='stock'&&ST&&ST.meta&&ST.meta.order&&ST.meta.order.arrivalIfOrderedToday){bc.push(dmy(ST.meta.order.arrivalIfOrderedToday));if(ST.meta.order.coverUntil)h2='<div class="h2">Запас розраховано до '+dmy(ST.meta.order.coverUntil)+'</div>'}}
   var h1=bc.map(function(x,i){return i<bc.length-1?'<span class="bcp">'+x+'</span><span class="bcs">/</span>':x}).join('');
@@ -1257,6 +1257,7 @@ document.addEventListener('mousemove',function(e){var t=e.target.closest&&e.targ
   if(!t){tip.style.display='none';return}var d=JSON.parse(t.dataset.tip);t.classList.add('act');var sv=t.closest('svg');if(sv&&t.tagName!=='rect')sv.classList.add('hov');
   tip.innerHTML='<b>'+esc(d.t)+'</b>'+(d.x?'<div class="tx">'+esc(d.x)+'</div>':'')+d.r.map(function(r){return '<div class="tr"><span><i style="background:'+r[2]+'"></i>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>'}).join('');
   tip.style.display='block';var w=tip.offsetWidth,h=tip.offsetHeight,x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'});
+var AGENT_ON=false; /* Агента вимкнено 09.12 за словом Ігоря; true повертає кнопку */
 /* Вікно агента. Сервер підключається через window.__tabloAgent (data.js): send({page,name,conversation,text}) -> {text,message,file}; rate({message,rating,comment}). */
 /* Агенти за розділами: ім'я й підпис беруться лише звідси (або з відповіді сервера: agent_name, agent_role) */
 var AGENTS={tov:{name:'Скрудж Макдак',role:'запаси й замовлення товару',about:'Відповідаю за запаси й замовлення товару',page:'stock'}};
