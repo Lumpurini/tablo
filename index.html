@@ -439,10 +439,10 @@ body.min .thp{display:none}
 <div id="tip"></div>
 <button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Агент</button>
 <div class="agw" id="agw"><div class="agz n" data-agz="n"></div><div class="agz s" data-agz="s"></div><div class="agz e" data-agz="e"></div><div class="agz w" data-agz="w"></div><div class="agz ne" data-agz="ne"></div><div class="agz nw" data-agz="nw"></div><div class="agz se" data-agz="se"></div><div class="agz sw" data-agz="sw"></div><div class="agh" id="agh" title="Потягніть, щоб перемістити вікно"><span id="agn"></span><i class="grip"></i><button data-ag="close" title="Згорнути">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
-<script src="./data.js"></script>
-<script src="./europe-map.js"></script>
-<script src="./calc-core.js"></script>
-<script src="./calc.js"></script>
+<script src="./data.js?v=0bcc1e38"></script>
+<script src="./europe-map.js?v=af09e49e"></script>
+<script src="./calc-core.js?v=4728bdc0"></script>
+<script src="./calc.js?v=096c85a2"></script>
 <script>
 (function(){
 'use strict';
@@ -1633,7 +1633,7 @@ function thrBar(lab,val,mx,col,cls,txt){return '<div class="kb'+(cls||'')+'"><di
 function shiftDay(d,n){var t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
 function thrOut(k){var o=(THR.bins_out||{})[k];if(o==null)return '—';if(typeof o==='object')return 'база '+num(+o.base||0)+(+((THR.meta||{}).day_n)>0?', тест '+num(+o.test||0):'');return num(+o)}
 function pageThr(){thrLoad();
-  if(!THR)return '<div class="card"><div class="mut">'+(THRerr?'Даних тесту ще немає.':'Завантаження…')+'</div></div>';
+  if(!THR)return '<div class="card"><div class="mut">'+(!window.__tabloThreshold?'Сторінка оновилась. Перезавантажте її, щоб підтягнути дані.':THRerr?'Не вдалося отримати дані тесту. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div>';
   var M=THR.meta||{},A=THR.test||{},B=THR.base||{},thr=+M.threshold_pln||300,wait=!(+M.day_n>0);
   function sh(d){return d?d.slice(8,10)+'.'+d.slice(5,7):''}
   var h='<div class="thrh"><b>'+(wait?'Тест почався '+sh(M.test_from)+', перші дані будуть '+sh(shiftDay(M.test_from,1))+' вранці':'День '+num(M.day_n)+' із '+num(M.days_total||28))+'</b><span>тест '+sh(M.test_from)+' – '+dmy(M.test_to)+'</span><span>база '+sh(M.base_from)+' – '+dmy(M.base_to)+'</span><span class="pill na">у базі Black Weeks, у тесті Різдво</span></div>';

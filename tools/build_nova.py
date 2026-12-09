@@ -26,6 +26,11 @@ R("""  var pm=P.payment_methods||[],a2=pm.length?ring(pm.map(function(x){return 
     '<div class="card rmini"><div class="kl">Покупки за способами оплати</div>'+a2+'</div></div>';""", "  h+=fnTiles(P,all,ga,ab);")
 # Соцмережі: без картки «Як читати»
 R("""  if((M.notes||[]).length)h+='<div style="height:16px"></div><div class="card"><h3>Як читати</h3><ul class="howl">'+M.notes.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ul></div>';""", "")
+# Версія скриптів у посиланні: браузер не візьме стару копію з кешу після оновлення
+import hashlib as _h
+def _v(f): return _h.md5(open(f,'rb').read()).hexdigest()[:8]
+for _f in ('data.js','europe-map.js','calc-core.js','calc.js'):
+    R('<script src="./%s"></script>' % _f, '<script src="./%s?v=%s"></script>' % (_f, _v(_f)))
 R("euc:'',ue:''};", "euc:'',ue:'',gp:'prev',gf:'',gt:'',cmp:'m',cg:'w7',cpl:'',cx:'',ft:'',fc:'',fs:'',alo:'',uc:'',wp:'',wc:'',wx:'0',wu:''};")
 R("'card='+encodeURIComponent(S.card||'')].join('&')}",
   "'gp='+(S.gp||''),'cg='+(S.cg||''),'cpl='+encodeURIComponent(S.cpl||''),'gf='+(S.gf||''),'gt='+(S.gt||''),'cmp='+(S.cmp||''),'ft='+(S.ft||''),'fc='+encodeURIComponent(S.fc||''),'fs='+encodeURIComponent(S.fs||''),'uc='+(S.uc||''),'wp='+encodeURIComponent(S.wp||''),'wc='+(S.wc||''),'wx='+(S.wx||''),'wu='+(S.wu||''),'card='+encodeURIComponent(S.card||'')].join('&')}")

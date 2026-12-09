@@ -267,7 +267,7 @@ function thrBar(lab,val,mx,col,cls,txt){return '<div class="kb'+(cls||'')+'"><di
 function shiftDay(d,n){var t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
 function thrOut(k){var o=(THR.bins_out||{})[k];if(o==null)return '—';if(typeof o==='object')return 'база '+num(+o.base||0)+(+((THR.meta||{}).day_n)>0?', тест '+num(+o.test||0):'');return num(+o)}
 function pageThr(){thrLoad();
-  if(!THR)return '<div class="card"><div class="mut">'+(THRerr?'Даних тесту ще немає.':'Завантаження…')+'</div></div>';
+  if(!THR)return '<div class="card"><div class="mut">'+(!window.__tabloThreshold?'Сторінка оновилась. Перезавантажте її, щоб підтягнути дані.':THRerr?'Не вдалося отримати дані тесту. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div>';
   var M=THR.meta||{},A=THR.test||{},B=THR.base||{},thr=+M.threshold_pln||300,wait=!(+M.day_n>0);
   function sh(d){return d?d.slice(8,10)+'.'+d.slice(5,7):''}
   var h='<div class="thrh"><b>'+(wait?'Тест почався '+sh(M.test_from)+', перші дані будуть '+sh(shiftDay(M.test_from,1))+' вранці':'День '+num(M.day_n)+' із '+num(M.days_total||28))+'</b><span>тест '+sh(M.test_from)+' – '+dmy(M.test_to)+'</span><span>база '+sh(M.base_from)+' – '+dmy(M.base_to)+'</span><span class="pill na">у базі Black Weeks, у тесті Різдво</span></div>';
