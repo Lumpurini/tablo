@@ -79,3 +79,5 @@ body.min .abadge{display:none}
 .ddm.wide{min-width:540px}
 .calms{flex-wrap:nowrap}
 @media(max-width:820px){.ddm.wide{min-width:0}.calms{flex-wrap:wrap}}
+.gbar+.gbar{margin-top:-8px}
+.dd{min-width:0;max-width:100%}.ddb{max-width:100%}.ddb b{overflow:hidden;text-overflow:ellipsis;min-width:0}
