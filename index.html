@@ -433,7 +433,7 @@ th{color:var(--mute)}
 .thp a{display:block;width:26px;height:26px;border-radius:50%;padding:2px;border:2px solid transparent}.thp a.on{border-color:var(--fg)}
 .thp i{display:block;width:100%;height:100%;border-radius:50%;border:4px solid}
 body.min .thp{display:none}
-.br:has(.sclg){flex:1 1 auto;min-width:0}.sclg{display:flex;align-items:center;gap:6px;margin:-8px 0 -4px -6px}.scd{height:64px;width:auto;flex:0 0 auto}.scx{display:flex;flex-direction:column;min-width:0}.scw{display:block;width:118px;height:auto}.scx small{margin-top:4px;font-size:10.5px;line-height:1.2;white-space:normal}body.min .scw{display:none}body.min .scd{height:40px}
+.br:has(.sclg){flex:1 1 auto;min-width:0}.sclg{display:flex;align-items:center;gap:6px;margin:-8px 0 -4px -6px}.scd{height:64px;width:auto;flex:0 0 auto}.scx{display:flex;flex-direction:column;gap:2px;min-width:0}.scw1{display:block;height:30.8px;width:auto}.scw2{display:block;height:29.2px;width:auto}body.min .scw{display:none}body.min .scd{height:40px}
 </style>
 </head>
 <body>
@@ -1346,7 +1346,7 @@ function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab
     ret:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>'};
   IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];
   var monTab=!S.card&&TABS.some(function(t){return t[0]===S.tab&&t[3]===1}),prodCmp=S.card&&S.card.charAt(0)==='p';
-  var sd='<div class="sh"><span class="br"><span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw" src="scrooge-word.png" alt="Scrooge McDuck"><small>Платформа заробітку грошей</small></span></span></span><button class="tg" data-side="toggle" title="Згорнути або розгорнути меню"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="tgl" d="M16 9.5L13.5 12l2.5 2.5"/><path class="tgr" d="M13.5 9.5L16 12l-2.5 2.5"/></svg></button></div>';
+  var sd='<div class="sh"><span class="br"><span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw1" src="scrooge-w1.png" alt="Scrooge"><img class="scw2" src="scrooge-w2.png" alt="McDuck"></span></span></span><button class="tg" data-side="toggle" title="Згорнути або розгорнути меню"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="tgl" d="M16 9.5L13.5 12l2.5 2.5"/><path class="tgr" d="M13.5 9.5L16 12l-2.5 2.5"/></svg></button></div>';
   SECS.forEach(function(x){var on=sec===x[0]||(sec==='act'&&x[0]==='unit');sd+='<button class="sb'+(on?' on':'')+'" data-go="tab='+x[2]+'" data-sec="'+x[0]+'" title="'+x[1]+'">'+IC[x[0]]+'<span>'+x[1]+(SOON[x[0]]?'<small class="soon">у розробці</small>':'')+(x[0]==='alr'&&alrGroups().length?'<small class="abadge">'+alrGroups().length+'</small>':'')+'</span></button>';
     if(!on)return;var tb=TABS.filter(function(t){return t[2]===x[0]&&!t[4]}),cur=S.tab==='mgoods'?'goods':S.tab;
     if(tb.length>1||x[0]==='chan'){var g0=null;sd+='<div class="subs">'+tb.map(function(t){var b='';

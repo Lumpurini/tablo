@@ -116,7 +116,7 @@ PCSS = """
 .thp a{display:block;width:26px;height:26px;border-radius:50%;padding:2px;border:2px solid transparent}.thp a.on{border-color:var(--fg)}
 .thp i{display:block;width:100%;height:100%;border-radius:50%;border:4px solid}
 body.min .thp{display:none}
-.br:has(.sclg){flex:1 1 auto;min-width:0}.sclg{display:flex;align-items:center;gap:6px;margin:-8px 0 -4px -6px}.scd{height:64px;width:auto;flex:0 0 auto}.scx{display:flex;flex-direction:column;min-width:0}.scw{display:block;width:118px;height:auto}.scx small{margin-top:4px;font-size:10.5px;line-height:1.2;white-space:normal}body.min .scw{display:none}body.min .scd{height:40px}
+.br:has(.sclg){flex:1 1 auto;min-width:0}.sclg{display:flex;align-items:center;gap:6px;margin:-8px 0 -4px -6px}.scd{height:64px;width:auto;flex:0 0 auto}.scx{display:flex;flex-direction:column;gap:2px;min-width:0}.scw1{display:block;height:30.8px;width:auto}.scw2{display:block;height:29.2px;width:auto}body.min .scw{display:none}body.min .scd{height:40px}
 """
 for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'), (TEAL, 'teal.html', 'teal')):
     t2 = dict(t); t2['file'] = f; t2['other'] = ('./', 'x', 'day'); t2['name'] = me
@@ -130,7 +130,7 @@ for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'),
     # логотип Scrooge McDuck (картинки від Ігоря 09.12) замість Lumpurini
     lg = '<img class="blogo" src="%s" alt="lumpurini"><small>Табло показників</small>' % t['logo']
     assert o.count(lg) == 1
-    o = o.replace(lg, '<span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw" src="scrooge-word.png" alt="Scrooge McDuck"><small>Платформа заробітку грошей</small></span></span>')
+    o = o.replace(lg, '<span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw1" src="scrooge-w1.png" alt="Scrooge"><img class="scw2" src="scrooge-w2.png" alt="McDuck"></span></span>')
     o = o.replace('<title>Lumpurini · Табло показників</title>', '<title>Scrooge McDuck · Платформа заробітку грошей</title>')
     i = o.index('</style>'); o = o[:i] + PCSS + o[i:]
     io.open(f, 'w', encoding='utf-8').write(o)
