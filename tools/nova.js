@@ -431,3 +431,24 @@ function pageAlr4(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
   var lc=(AL3.meta||{}).last_check,offR=R.filter(function(r){return !(r.active>0)});
   h+='<div class="mut al3f">'+(off.length?'Без тривог: '+off.map(function(g){return g.t}).join(', ')+'. ':'')+(offR.length?'Правила без тривог: '+offR.map(function(r){return esc(r.title)}).join(', ')+'. ':'')+(lc?'Перевірка '+dmy(lc.day)+': нових '+num(lc['new'])+', знято '+num(lc.closed)+'. Бот перевіряє щодня близько 07:00. Суми під загрозою — оцінка, строки в правил різні (до приходу, за 30 днів, за вікно реклами), тож це не втрата за місяць; запас у надлишку в суму не входить.':'')+'</div>';
   return h}
+/* ---------- Соцмережі: пости Instagram (частина instagram у tablo_social, з 10.12) ---------- */
+function igBlock(B){var I=B&&B.instagram;if(!I||!I.account)return '';var A=I.account,TP=I.totals_period||{},TA=I.totals_all||{},inP=(TP.posts||0)>0;
+  var PS=(I.posts||[]).filter(function(p){return inP?p.in_period:true}).sort(function(a,b){return (b.reach||0)-(a.reach||0)});
+  var days=I.last_post_day?Math.round((new Date(A.snapshot+'T00:00:00')-new Date(I.last_post_day+'T00:00:00'))/864e5):null;
+  function tile(l,v,s,warn){return '<div class="card rk"><div class="kl">'+l+'</div><div class="kv">'+v+'</div><div class="ks'+(warn?' igw':'')+'">'+s+'</div></div>'}
+  var fd=A.followers_7d_ago!=null?(A.followers-A.followers_7d_ago):null;
+  var h='<div class="h2" style="margin:26px 0 12px">Instagram · @'+esc(A.username)+'</div><div class="grid rks g3">'+
+    tile('Підписники',num(A.followers),fd!=null?(fd>=0?'+':'')+num(fd)+' за 7 днів':'приріст за 7 днів буде з '+dm(addDays(I.snapshots_from||A.snapshot,7)))+
+    tile('Постів за період',num(TP.posts||0),I.last_post_day?'останній пост '+dmy(I.last_post_day)+(days!=null?' · '+plN(days,['день','дні','днів'])+' тому':''):'постів немає',days!=null&&days>14)+
+    tile(inP?'Охоплення постів за період':'Охоплення постів за весь час',num(inP?TP.reach_sum:TA.reach_sum),(inP?num(TP.total_interactions):num(TA.total_interactions))+' реакцій · '+num(inP?TP.posts:TA.posts)+' постів')+'</div>';
+  var K=I.by_kind||[],mr=Math.max.apply(null,K.map(function(k){return k.reach_avg||0}).concat([1])),mi=Math.max.apply(null,K.map(function(k){return k.interactions_per_reach_pct||0}).concat([1]));
+  var kb='<div class="socp">'+K.map(function(k){return '<div style="display:grid;gap:8px"><div style="font-weight:700">'+esc(k.kind)+' <span class="mut" style="font-weight:400">· '+plN(k.posts,['пост','пости','постів'])+'</span></div>'+
+    '<div class="kb"><div class="kbh"><span class="kbl">Середнє охоплення поста</span><b>'+num(k.reach_avg)+'</b></div><span class="kbt"><i style="width:'+Math.max(1.5,(k.reach_avg||0)/mr*100).toFixed(1)+'%;background:var(--c-allegro)"></i></span></div>'+
+    '<div class="kb"><div class="kbh"><span class="kbl">Реакцій на 100 охоплених</span><b>'+nf(k.interactions_per_reach_pct||0,1)+'</b></div><span class="kbt"><i style="width:'+Math.max(1.5,(k.interactions_per_reach_pct||0)/mi*100).toFixed(1)+'%;background:#4f8f8f"></i></span></div></div>'}).join('<div style="height:6px"></div>')+'</div>';
+  var all=S.igall,L=all?PS:PS.slice(0,5),mx=Math.max.apply(null,PS.map(function(p){return p.reach||0}).concat([1]));
+  var pl='<div class="alst">'+L.map(function(p){return '<div class="kb igp"><div class="kbh"><span class="kbl"><span class="igk">'+esc(p.kind)+'</span> '+dmy(p.posted_day)+' · '+esc(p.caption_short||'')+'</span><b>'+num(p.reach)+' <span class="mut" style="font-weight:400">охопл. · '+num(p.total_interactions)+' реакц.</span><a class="iga" href="'+esc(p.permalink)+'" target="_blank" rel="noopener" title="Відкрити в Instagram">↗</a></b></div><span class="kbt"><i style="width:'+Math.max(1.5,(p.reach||0)/mx*100).toFixed(1)+'%;background:var(--c-allegro)"></i></span></div>'}).join('')+'</div>'+
+    (PS.length>5?'<button type="button" class="almore" data-set="igall='+(all?'':'1')+'">'+(all?'Згорнути':'Показати ще '+(PS.length-5))+'</button>':'');
+  h+='<div class="row">'+card('Що заходить краще','За типом поста, усі пости',kb)+card(inP?'Пости за період':'Пости за весь час',inP?'За охопленням':'За період постів не було, тому всі пости за охопленням',PS.length?pl:'<div class="mut">Постів немає.</div>')+'</div>';
+  if((I.notes||[]).length)h+='<div class="mut al3f">'+I.notes.map(esc).join(' ')+'</div>';
+  return h}
+var _pageSocial=pageSocial;pageSocial=function(){var h=_pageSocial();try{h+=igBlock(SOC[S.sp])}catch(e){}return h};

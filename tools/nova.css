@@ -146,3 +146,12 @@ body.dark .abar.abu{color:#8fd19e}body.dark .abar.abd{color:#f0a097}
 .almore{margin:6px 0 2px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:13.5px;color:var(--fg);cursor:pointer}
 .altm{font-size:14px;font-weight:600;margin-left:6px}
 .atl.a3 .ats{white-space:normal}
+.igk{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;background:rgba(235,117,66,.14);color:var(--c-allegro);margin-right:4px}
+.iga{margin-left:8px;font-weight:600;font-size:13px;color:var(--mute);text-decoration:none}.iga:hover{color:var(--fg)}
+.igp .kbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ks.igw{color:var(--c-allegro);font-weight:600}
+.igp .kbh{flex-wrap:nowrap}.igp .kbl{flex:1 1 0;min-width:0}.igp .kbh b{flex:0 0 auto}
+.iga{font-size:15px}
+.row>.card{min-width:0}
+.alst{grid-template-columns:minmax(0,1fr)}
+.alst .igp{margin-bottom:10px}
