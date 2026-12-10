@@ -169,13 +169,13 @@ var _cardProduct=cardProduct;cardProduct=function(sku){var h=_cardProduct(sku),C
   var blk=card('Ціна сьогодні по каналах','Середня ціна штуки без ПДВ за останні 30 днів',C.length?'<div class="grid rks g3" style="margin:0">'+C.map(prTile).join('')+'</div>':'<div class="mut">За останні 30 днів продажів не було.</div>');
   h=h.replace('data-go="tab=mgoods"','data-go="tab='+(S.from&&S.from!=='mgoods'?S.from:'abc')+'"');
   var i=h.indexOf('<div class="row">');return i<0?h+blk:h.slice(0,i)+'<div style="margin-bottom:16px">'+blk+'</div>'+h.slice(i)};
-function simBase(sku,ch){var m3=shownM(),o={u:0,ua:0,s:0,cost:0,comm:0,del:0,hand:0,earn:0};
+function simBase(sku,ch){var m3=shownM(),o={u:0,ua:0,s:0,cost:0,comm:0,del:0,hand:0,earn:0};/* del = доставка за наш рахунок: плата перевізнику мінус оплата покупця */
   (UE.rows||[]).forEach(function(x){if(x.sku!==sku||m3.indexOf(String(x.month).slice(0,7))<0)return;if(ch&&String(x.channel)!==ch)return;var u=+x.units||0;o.ua+=u;if(!(u>0)||+x.units_full<u)return;
-    o.u+=u;o.s+=+x.sale_net_pln||0;o.cost+=+x.cost_pln||0;o.comm+=+x.commission_pln||0;o.del+=(+x.delivery_pln||0);o.hand+=(+x.handling_pln||0);o.earn+=+x.earn_pln||0});
+    o.u+=u;o.s+=+x.sale_net_pln||0;o.cost+=+x.cost_pln||0;o.comm+=+x.commission_pln||0;o.del+=(+x.delivery_pln||0)-(+x.delivery_paid_pln||0);o.hand+=(+x.handling_pln||0);o.earn+=+x.earn_pln||0});
   if(!(o.u>0)||!(o.s>0))return null;var u=o.u;
   var b={p:o.s/u,cost:o.cost/u,comm:o.comm/u,del:o.del/u,hand:o.hand/u,earn:o.earn/u,perM:Math.max(1,Math.round(o.ua/Math.max(1,m3.length)))};b.other=b.p-b.cost-b.comm-b.del-b.hand-b.earn;return b}
 function simAt(b,x){var k=1+x/100,p=b.p*k,cm=b.comm*k,e=p-b.cost-cm-b.del-b.hand-b.other;return {p:p,cost:b.cost,comm:cm,del:b.del,hand:b.hand,other:b.other,earn:e,need:e>0&&b.earn>0?b.perM*b.earn/e:null}}
-var SIMP=[['Собівартість','cost','#94a3b8'],['Комісія каналу','comm','#f59e0b'],['Доставка','del','#ef4444'],['Склад','hand','#8b5cf6'],['Інше','other','#ec4899'],['Лишається','earn','#22c55e']];
+var SIMP=[['Собівартість','cost','#94a3b8'],['Комісія каналу','comm','#f59e0b'],['Доставка за наш рахунок','del','#ef4444'],['Склад','hand','#8b5cf6'],['Інше','other','#ec4899'],['Лишається','earn','#22c55e']];
 function sg(v,d){return (v>0?'+':v<0?'−':'')+nf(Math.abs(v),d||0)}
 function simT(l,a,b,fmt,sub,neutral){var d=b?(a-b)/Math.abs(b)*100:0,cl=neutral||Math.abs(d)<0.5?'na':d>0?'up':'down';
   return '<div class="card sk"><div class="kl">'+l+'</div><div class="skv">'+fmt(a)+(b!=null&&Math.abs(d)>=0.5?' <span class="pill '+cl+'">'+sg(d)+' %</span>':'')+'</div><div class="ks">'+sub+'</div></div>'}
