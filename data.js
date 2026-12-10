@@ -133,6 +133,21 @@
       }).catch(function () {});
     } catch (e) {}
   };
+  // «Мій кабінет»: анкета (договір /mnt/project-files/arkhitektor/kabinet-anketa-dohovir-2026-12-10.md)
+  window.__tabloCabinetLoad = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_cabinet_load', {
+      method: 'POST', headers: hdr(), body: '{}'
+    }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.items) return body; throw new Error('cabinet'); });
+    });
+  };
+  window.__tabloCabinetSave = function (answers) {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_cabinet_save', {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ p_answers: answers })
+    }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.saved !== false) return body; throw new Error('cabinet-save'); });
+    });
+  };
   window.__tabloDelivTariff = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_delivery_tariff', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })

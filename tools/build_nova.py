@@ -43,7 +43,7 @@ s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продаж
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
   ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0,1],['ret','Повернення','dlv',0],
   ['europe','Європа','eur',0],
-  ['actin','Прихід','act',0],['actfix','Корекція','act',0],['people','Люди й доступи','adm',0]];
+  ['actin','Прихід','act',0],['actfix','Корекція','act',0],['people','Люди й доступи','adm',0],['cab','Мій кабінет','adm',0,1]];
 """ + s[b:]
 a = s.index("  var SECS=[["); b = s.index("\n", a)
 s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];" + s[b:]
@@ -58,7 +58,9 @@ R("if(S.tab==='funnel')bc.push(chName(SHOP));", "")
 
 # сторінки
 R("function hNote(){", "function hNote(){return '';")
-R("else body={alr:pageAlerts,europe:pageEurope,", "else body={thr:pageThr,alr:pageAlr4,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,")
+R("sec==='adm'?'Люди й доступи':'Дії'", "sec==='adm'?(S.tab==='cab'?'Мій кабінет':'Люди й доступи'):'Дії'")
+R("'<button data-auth=\"out\">Вийти</button>", "'<button data-go=\"tab=cab\">Мій кабінет</button><button data-auth=\"out\">Вийти</button>")
+R("else body={alr:pageAlerts,europe:pageEurope,", "else body={cab:pageCab,thr:pageThr,alr:pageAlr4,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,")
 R("goods:pageUnit,", "goods:pageUnit2,")
 R("return '<div class=\"kb\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?", "return '<div class=\"kb\" data-go=\"card=p:'+esc(o.k)+'\" style=\"cursor:pointer\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+abcArr(o)+'</span><b>'+(o.sold?")
 # стрілка поточного місяця біля зони

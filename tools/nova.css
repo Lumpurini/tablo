@@ -157,3 +157,13 @@ body.dark .abar.abu{color:#8fd19e}body.dark .abar.abd{color:#f0a097}
 .alst .igp{margin-bottom:10px}
 .dto{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line)}.dto:first-child{border-top:0;padding-top:2px}
 .dtoh b{display:block;font-size:15px}.dtoh span{font-size:13px}
+/* Мій кабінет */
+.cbi .cbx{font-size:15px;line-height:1.55;max-width:760px}
+.cbk{margin-top:16px}.cbg{font-weight:700;margin:18px 0 4px;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.cbr{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.cbr .cbt{display:grid;gap:2px;min-width:0;flex:1 1 260px}.cbr .cbt span{font-size:13px}
+.cbs{flex:0 0 auto;flex-wrap:wrap}.cbs button{padding:6px 12px}.cbs button.on{background:#eb7542;color:#fff}
+.cbf{display:grid;grid-template-columns:minmax(0,1fr)}.cbf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);padding:8px 10px;font:inherit;resize:vertical}
+.cbsv{display:flex;align-items:center;gap:14px;margin:18px 0 8px;flex-wrap:wrap}
+.cbb{background:#eb7542;color:#fff;border:0;border-radius:8px;padding:10px 22px;font-weight:700;font-size:15px;cursor:pointer}.cbb:disabled{opacity:.6}
+@media(max-width:640px){.cbs{display:flex;width:100%}.cbs button{flex:1 1 auto;padding:7px 6px;font-size:13px}}

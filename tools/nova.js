@@ -495,3 +495,29 @@ function pageDeliv2(){var thr='<button class="card thrl" data-go="tab=thr"><span
   h+='<div style="height:16px"></div>'+thr;
   h+='<div class="mut al3f">'+(meta.notes||[]).map(function(t){return esc(dtNote(t))}).join(' ')+'</div>';
   return h}
+/* «Мій кабінет»: перший крок — анкета (рішення Ігоря 10.12). Відповіді бачить лише Ігор. */
+var CAB=null,CABbusy=0,CABerr=0,CABans={},CABst='';
+function cabLoad(){if(CAB||CABbusy||!window.__tabloCabinetLoad)return;CABbusy=1;window.__tabloCabinetLoad().then(function(b){CAB=b;CABans=Object.assign({},b.answers||{});CABbusy=0;render()}).catch(function(){CABbusy=0;CABerr=1;render()})}
+var CAB_INTRO='Уявіть, що всі дані для роботи ви отримуєте лише тут і вам не треба ходити в окремі інструменти. Порівняйте зі своїм контуром і напрямом: що саме вам потрібно? Зайва інформація заважає, тому позначайте лише потрібне.';
+function cabRow(i,sc){var k=esc(i.item_key),a=CABans[i.item_key]||'';
+  if(i.kind==='вільний рядок')return '<div class="cbr cbf"><div class="cbt"><b>'+esc(i.title)+'</b>'+(i.hint?'<span class="mut">'+esc(i.hint)+'</span>':'')+'</div><textarea data-cabt="'+k+'" maxlength="2000" rows="3" placeholder="Напишіть своїми словами">'+esc(a)+'</textarea></div>';
+  return '<div class="cbr"><div class="cbt"><b>'+esc(i.title)+'</b>'+(i.hint?'<span class="mut">'+esc(i.hint)+'</span>':'')+'</div><div class="seg cbs">'+sc.map(function(v){return '<button data-cab="'+k+'" data-v="'+esc(v)+'" class="'+(a===v?'on':'')+'">'+esc(v)+'</button>'}).join('')+'</div></div>'}
+function pageCab(){cabLoad();if(!CAB)return '<div class="card"><div class="mut">'+(CABerr?'Не вдалося відкрити кабінет. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div>';
+  var sc=CAB.scale||['завжди','щотижня','щомісяця','не потрібно'],nm=(CAB.person&&CAB.person.full_name)||'';
+  var h='<div class="card cbi"><h3>'+(nm?esc(nm.split(' ')[0])+', ':'')+'це ваш кабінет</h3><div class="cbx">'+CAB_INTRO+'</div></div>';
+  var L=CAB.items||[];if(!L.length)return h+'<div class="card"><div class="mut">Анкета ще готується.</div></div>';
+  var blk={'дані':'Дані','патерн':'Патерни'},cur=null,grp=null,body='';
+  L.forEach(function(i){var b=i.kind==='вільний рядок'?cur:i.kind;if(b!==cur&&blk[b]){if(cur)body+='</div>';body+='<div class="card cbk"><h3>'+blk[b]+'</h3>'+(b==='патерн'?'<div class="desc">Що платформа має помічати сама: хороше й погане</div>':'<div class="desc">Як часто вам потрібна кожна з цих речей</div>');cur=b;grp=null}
+    if(!cur){body+='<div class="card cbk">';cur='дані'}
+    if(i.grp&&i.grp!==grp&&i.kind!=='вільний рядок'){body+='<div class="cbg">'+esc(i.grp)+'</div>';grp=i.grp}
+    body+=cabRow(i,sc)});
+  if(cur)body+='</div>';
+  var done=CAB.answered_at?'Ви вже відповідали '+String(CAB.answered_at).slice(8,10)+'.'+String(CAB.answered_at).slice(5,7)+'. Відповіді можна змінити.':'';
+  return h+body+'<div class="cbsv"><button class="cbb" data-cabsave>Зберегти</button><span class="mut" id="cabst">'+(CABst||done)+'</span></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cab]');if(b){var k=b.getAttribute('data-cab'),v=b.getAttribute('data-v');CABans[k]=CABans[k]===v?'':v;
+    b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',CABans[k]===x.getAttribute('data-v'))});return}
+  var s=e.target.closest&&e.target.closest('[data-cabsave]');if(!s||!window.__tabloCabinetSave)return;
+  document.querySelectorAll('textarea[data-cabt]').forEach(function(t){CABans[t.getAttribute('data-cabt')]=t.value.trim()});
+  var st=document.getElementById('cabst');s.disabled=true;if(st)st.textContent='Зберігаю…';
+  window.__tabloCabinetSave(CABans).then(function(){CABst='Дякуємо за відповіді! Їх можна змінити будь-коли.';if(CAB)CAB.answered_at=new Date().toISOString();s.disabled=false;if(st)st.textContent=CABst})
+    .catch(function(){s.disabled=false;if(st)st.textContent='Не вдалося зберегти. Спробуйте ще раз за хвилину.'})});
