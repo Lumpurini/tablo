@@ -158,7 +158,7 @@ body.dark .abar.abu{color:#8fd19e}body.dark .abar.abd{color:#f0a097}
 .dto{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line)}.dto:first-child{border-top:0;padding-top:2px}
 .dtoh b{display:block;font-size:15px}.dtoh span{font-size:13px}
 /* Мій кабінет */
-.cbi .cbx{font-size:15px;line-height:1.55;max-width:760px}
+.cbi .cbx{font-size:15px;line-height:1.55;max-width:760px}.cbi .cbx p{margin:0 0 8px}.cbi .cbx p:last-child{margin:0}
 .cbk{margin-top:16px}.cbg{font-weight:700;margin:18px 0 4px;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
 .cbr{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .cbr .cbt{display:grid;gap:2px;min-width:0;flex:1 1 260px}.cbr .cbt span{font-size:13px}

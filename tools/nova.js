@@ -504,7 +504,7 @@ function cabRow(i,sc){var k=esc(i.item_key),a=CABans[i.item_key]||'';
   return '<div class="cbr"><div class="cbt"><b>'+esc(i.title)+'</b>'+(i.hint?'<span class="mut">'+esc(i.hint)+'</span>':'')+'</div><div class="seg cbs">'+sc.map(function(v){return '<button data-cab="'+k+'" data-v="'+esc(v)+'" class="'+(a===v?'on':'')+'">'+esc(v)+'</button>'}).join('')+'</div></div>'}
 function pageCab(){cabLoad();if(!CAB)return '<div class="card"><div class="mut">'+(CABerr?'Не вдалося відкрити кабінет. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div>';
   var sc=CAB.scale||['завжди','щотижня','щомісяця','не потрібно'],nm=(CAB.person&&CAB.person.full_name)||'';
-  var h='<div class="card cbi"><h3>'+(nm?esc(nm.split(' ')[0])+', ':'')+'це ваш кабінет</h3><div class="cbx">'+CAB_INTRO+'</div></div>';
+  var h='<div class="card cbi"><h3>'+(nm?esc(nm.split(' ')[0])+', ':'')+'це ваш кабінет</h3><div class="cbx">'+((CAB.intro&&CAB.intro.length)?CAB.intro.map(function(t){return '<p>'+esc(t)+'</p>'}).join(''):esc(CAB_INTRO))+'</div></div>';
   var L=CAB.items||[];if(!L.length)return h+'<div class="card"><div class="mut">Анкета ще готується.</div></div>';
   var blk={'дані':'Дані','патерн':'Патерни'},cur=null,grp=null,body='';
   L.forEach(function(i){var b=i.kind==='вільний рядок'?cur:i.kind;if(b!==cur&&blk[b]){if(cur)body+='</div>';body+='<div class="card cbk"><h3>'+blk[b]+'</h3>'+(b==='патерн'?'<div class="desc">Що платформа має помічати сама: хороше й погане</div>':'<div class="desc">Як часто вам потрібна кожна з цих речей</div>');cur=b;grp=null}
@@ -519,5 +519,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var s=e.target.closest&&e.target.closest('[data-cabsave]');if(!s||!window.__tabloCabinetSave)return;
   document.querySelectorAll('textarea[data-cabt]').forEach(function(t){CABans[t.getAttribute('data-cabt')]=t.value.trim()});
   var st=document.getElementById('cabst');s.disabled=true;if(st)st.textContent='Зберігаю…';
-  window.__tabloCabinetSave(CABans).then(function(){CABst='Дякуємо за відповіді! Їх можна змінити будь-коли.';if(CAB)CAB.answered_at=new Date().toISOString();s.disabled=false;if(st)st.textContent=CABst})
+  window.__tabloCabinetSave(CABans).then(function(){CABst=(CAB&&CAB.thanks)||'Дякуємо за відповіді! Їх можна змінити будь-коли.';if(CAB)CAB.answered_at=new Date().toISOString();s.disabled=false;if(st)st.textContent=CABst})
     .catch(function(){s.disabled=false;if(st)st.textContent='Не вдалося зберегти. Спробуйте ще раз за хвилину.'})});
