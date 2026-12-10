@@ -1748,6 +1748,9 @@ function al3Row(a){var f=a.facts||{},r=a.rule_code,x='',v='',vs='',go=null,g='';
   else if(r==='ad_budget'){var b=f.budget||{};x=(f.channel||'')+(b.limit_pct!=null?' · ліміт '+nf(b.limit_pct,0)+' % продажів':'');v=b.spend_pln!=null?zl(b.spend_pln):'';vs='витрачено з 1-го числа';go='tab=adal';g='Тривоги реклами'}
   else if(r==='earn_minus'){x=num(f.units_full)+' шт · продаж '+zl(f.sale_net_full_pln)+' без ПДВ';v=zl(f.earn_full_pln);vs='заробіток за 3 місяці';go='tab=goods';g='Юніт-економіка'}
   else if(r==='delivery_anomaly'){x=dmy(f.order_date)+' · '+(f.delivery_method||'')+' · '+(f.country||'')+' · '+(f.weight_kg!=null?nf(f.weight_kg,1)+' кг':f.weight_group||'');v=nf(f.charge_net_pln,2)+' zł';vs='звичайно '+nf(f.median_pln,2)+' zł · ×'+nf(f.ratio,2);go='tab=deliv';g='Доставка'}
+  else if(r==='order_not_shipped'||r==='order_unconfirmed_live'){x=dmy(f.order_date)+' · '+(f.channel_name||f.channel||'')+' · '+(CCN[f.country]||f.country||'')+(f.status_name?' · статус «'+f.status_name+'»':'')+(f.payment_done?' · оплачено':'')+(f.items||f.skus?' · '+(f.items||f.skus):'');v=plN(f.days_waiting||0,['день','дні','днів']);vs=r==='order_not_shipped'?'чекає відправки':'не підтверджено в каналі';go='tab=deliv';g='Доставка'}
+  else if(r==='box_check'){var al=f.allegro||{},si=f.site||{},b=f.box||{};x=(al.hit?'Allegro: доплата в '+num(al.surcharged_orders)+' із '+num(al.orders)+' замовлень':'')+(si.hit?(al.hit?' · ':'')+'сайт: '+num(si.over_parcels)+' із '+num(si.parcels)+' посилок дорожче тарифу':'')+(b.length_cm?' · коробка '+[b.length_cm,b.width_cm,b.height_cm].join('×')+' см, '+nf(b.weight_kg||0,1)+' кг':'');v=zl(f.extra_paid_pln);vs='доплатили за коробку';go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
+  else if(r==='box_missing'){x=f.problem||f.reason||'немає габаритів коробки або не влазить у тариф';go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
   else if(r==='delivery_eu'){x=num(f.delivery_known_orders)+' замовлень із відомою доставкою · поріг '+nf(f.threshold_pct,0)+' %';v=nf(f.delivery_share_pct,0)+' %';vs='доставка від продажу';go='tab=europe';g='Європа'}
   var when=a.closed_at?'закрилось '+dm(a.closed_at)+' · трималось '+plN(a.days_burning||1,['день','дні','днів']):'з '+dm(a.first_seen)+' · '+(a.level==='горить'?'горить ':'триває ')+plN(a.days_burning||1,['день','дні','днів'])+(a.pending_close?' · умови вже немає, знімається':'');
   return '<div class="alr"'+(go?' data-go="'+go+'"':'')+'><div class="alx"><b><span class="atp'+(a.level==='горить'?' hot':'')+'">'+(a.level==='горить'?'Горить':'Увага')+'</span> '+esc(a.object_name)+'</b><span>'+esc(x)+'</span><span class="alw">'+esc(when)+'</span></div><div class="alm">'+esc(v)+'<small>'+esc(vs)+'</small></div>'+(g?'<span class="alg">'+g+' →</span>':'')+'</div>'}
@@ -1786,7 +1789,7 @@ function useTrack(){if(!window.__tabloUsage)return;
 var _novaPre=novaPre;novaPre=function(){_novaPre();try{useTrack()}catch(e){}};
 /* ---------- Тривоги кучками: «Головне сьогодні», 5 груп, гроші під загрозою (Ігор 09.12 21:26) ---------- */
 var ALG=[['tov','Товар'],['sal','Продажі'],['adv','Реклама'],['unit','Заробіток'],['dlv','Доставка']];
-var ALKIND={stock_ends:'недоотримуємо',stock_surplus:'заморожено в запасі',sales_falling:'недоотримуємо',ad_no_sales:'витрачено зайве',ad_expensive:'витрачено зайве',ad_budget:'витрачено зайве',earn_minus:'втрачаємо',delivery_anomaly:'переплата',delivery_eu:'переплата'};
+var ALKIND={stock_ends:'недоотримуємо',stock_surplus:'заморожено в запасі',sales_falling:'недоотримуємо',ad_no_sales:'витрачено зайве',ad_expensive:'витрачено зайве',ad_budget:'витрачено зайве',earn_minus:'втрачаємо',delivery_anomaly:'переплата',delivery_eu:'переплата',box_check:'доплата за коробку'};
 function alMoney(a){var f=a.facts||{},r=a.rule_code,m=null;
   if(f.money_pln!=null)return {v:+f.money_pln,k:(f.money_kind||ALKIND[r]||'')+(f.money_period?' · '+f.money_period:'')+(f.money_is_estimate?' · оцінка':'')};
   if(r==='stock_ends')m=+f.lost_margin_until_arrival_pln_estimate||null;
@@ -1795,6 +1798,7 @@ function alMoney(a){var f=a.facts||{},r=a.rule_code,m=null;
   else if(r==='ad_expensive'){var s=+f.spend_pln||0,sl=+f.sales_pln||0;m=f.platform==='allegro'||f.channel==='Allegro'?s-0.10*sl:s-sl/3;if(!(m>0))m=null}
   else if(r==='earn_minus')m=f.earn_full_pln<0?-f.earn_full_pln:null;
   else if(r==='delivery_anomaly')m=f.charge_net_pln!=null&&f.median_pln!=null?Math.max(0,f.charge_net_pln-f.median_pln):null;
+  else if(r==='box_check')m=+f.extra_paid_pln||null;
   else if(r==='delivery_eu')m=f.delivery_known_pln!=null?Math.max(0,f.delivery_known_pln-(+f.threshold_pct||30)/100*(+f.sales_net_known_pln||0)):null;
   return m==null?null:{v:m,k:ALKIND[r]||''}}
 function alThreat(a){var x=alMoney(a);return x&&a.rule_code!=='stock_surplus'?x.v:0}
@@ -1821,7 +1825,7 @@ function pageAlr4(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
   if(sel){var b='';sel.rs.filter(function(r){return r.active>0}).sort(function(a,b){return (b.fire-a.fire)}).forEach(function(r){
       var L=A.filter(function(a){return a.rule_code===r.rule_code}).sort(alSort),all=S.alx===r.rule_code,rm=0;L.forEach(function(a){var x=alMoney(a);if(x)rm+=x.v});
       var lk=AL3GO[r.link_section],st=r.rule_code==='abc_stones';
-      b+='<div class="alrh"><b>'+esc(r.title)+'</b> <span class="mut">· '+(st?nf((AL3.abc||{}).c_share_pct||0,0)+' % товарів у зоні C':plN(L.length,['тривога','тривоги','тривог'])+(rm>0?' · '+zl(rm)+' '+(ALKIND[r.rule_code]||'')+(((L[0]||{}).facts||{}).money_period?' '+L[0].facts.money_period:''):''))+'</span>'+(lk?'<a class="all3" data-go="'+lk+'">'+esc(r.link_section)+' →</a>':'')+'</div>';
+      b+='<div class="alrh"><b>'+esc(r.title)+'</b> <span class="mut">· '+(st?nf((AL3.abc||{}).c_share_pct||0,0)+' % товарів у зоні C':plN(L.length,['тривога','тривоги','тривог'])+(rm>0?' · '+zl(rm)+' '+(ALKIND[r.rule_code]||'')+(((L[0]||{}).facts||{}).money_period&&L[0].facts.money_period!=='ця посилка'?' '+L[0].facts.money_period:''):''))+'</span>'+(lk?'<a class="all3" data-go="'+lk+'">'+esc(r.link_section)+' →</a>':'')+'</div>';
       if(st){b+=al3Stones();return}
       b+='<div class="alst">'+(all?L:L.slice(0,5)).map(al4Row).join('')+'</div>';
       if(L.length>5)b+='<button type="button" class="almore" data-set="alx='+(all?'':r.rule_code)+'">'+(all?'Згорнути':'Ще '+(L.length-5))+'</button>'});
