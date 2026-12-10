@@ -155,3 +155,5 @@ body.dark .abar.abu{color:#8fd19e}body.dark .abar.abd{color:#f0a097}
 .row>.card{min-width:0}
 .alst{grid-template-columns:minmax(0,1fr)}
 .alst .igp{margin-bottom:10px}
+.dto{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line)}.dto:first-child{border-top:0;padding-top:2px}
+.dtoh b{display:block;font-size:15px}.dtoh span{font-size:13px}

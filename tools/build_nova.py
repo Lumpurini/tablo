@@ -79,6 +79,8 @@ assert s[b-1] == ';'
 R("g+='<g class=\"hit\"'+tipAttr(c+(o.fade", "g+='<g class=\"hit\"'+tipAttr((o.tips?o.tips[i]:c)+(o.fade")
 # назви в SOON
 R("price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'", "price0:''")
+R("deliv:'Тут будуть показники доставки замовлень.'", "deliv0:''")
+R("dlv:'Доставка і повернення.'", "dlv0:''")
 
 a = s.index("var SB={min:false,open:false};")
 s = s[:a] + JS + "\n" + s[a:]

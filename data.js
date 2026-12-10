@@ -133,6 +133,13 @@
       }).catch(function () {});
     } catch (e) {}
   };
+  window.__tabloDelivTariff = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_delivery_tariff', {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.check) return body; throw new Error('tariff'); });
+    });
+  };
   window.__tabloAlertsBot = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_alerts', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
