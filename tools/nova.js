@@ -502,16 +502,17 @@ var CAB_INTRO='Уявіть, що всі дані для роботи ви от�
 function cabRow(i,sc){var k=esc(i.item_key),a=CABans[i.item_key]||'';
   if(i.kind==='вільний рядок')return '<div class="cbr cbf"><div class="cbt"><b>'+esc(i.title)+'</b>'+(i.hint?'<span class="mut">'+esc(i.hint)+'</span>':'')+'</div><textarea data-cabt="'+k+'" maxlength="2000" rows="3" placeholder="Напишіть своїми словами">'+esc(a)+'</textarea></div>';
   return '<div class="cbr"><div class="cbt"><b>'+esc(i.title)+'</b>'+(i.hint?'<span class="mut">'+esc(i.hint)+'</span>':'')+'</div><div class="seg cbs">'+sc.map(function(v){var ht=CAB.scale_hints&&CAB.scale_hints[v];return '<button data-cab="'+k+'" data-v="'+esc(v)+'"'+(ht?' title="'+esc(ht)+'"':'')+' class="'+(a===v?'on':'')+'">'+esc(v)+'</button>'}).join('')+'</div></div>'}
-function cabLeg(){var H=CAB&&CAB.scale_hints;if(!H)return '';return '<div class="cbl">'+(CAB.scale||[]).filter(function(v){return H[v]}).map(function(v){return '<span><b>'+esc(v)+'</b> — '+esc(H[v])+'</span>'}).join('')+'</div>'}
+function cabSc(k){return (CAB.scales&&CAB.scales[k])||CAB.scale||[]}
+function cabLeg(k){var H=CAB&&CAB.scale_hints;if(!H)return '';return '<div class="cbl">'+cabSc(k).filter(function(v){return H[v]}).map(function(v){return '<span><b>'+esc(v)+'</b> — '+esc(H[v])+'</span>'}).join('')+'</div>'}
 function pageCab(){cabLoad();if(!CAB)return '<div class="card"><div class="mut">'+(CABerr?'Не вдалося відкрити кабінет. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div>';
   var sc=CAB.scale||['завжди','щотижня','щомісяця','не потрібно'],nm=(CAB.person&&CAB.person.full_name)||'';
   var h='<div class="card cbi"><h3>'+(nm?esc(nm.split(' ')[0])+', ':'')+'це ваш кабінет</h3><div class="cbx">'+((CAB.intro&&CAB.intro.length)?CAB.intro.map(function(t){return '<p>'+esc(t)+'</p>'}).join(''):esc(CAB_INTRO))+'</div></div>';
   var L=CAB.items||[];if(!L.length)return h+'<div class="card"><div class="mut">Анкета ще готується.</div></div>';
   var blk={'дані':'Дані','патерн':'Патерни'},cur=null,grp=null,body='';
-  L.forEach(function(i){var b=i.kind==='вільний рядок'?cur:i.kind;if(b!==cur&&blk[b]){if(cur)body+='</div>';body+='<div class="card cbk"><h3>'+blk[b]+'</h3>'+(b==='патерн'?'<div class="desc">Що платформа має помічати сама: хороше й погане</div>'+cabLeg():'<div class="desc">Наскільки вам потрібна кожна з цих речей</div>'+cabLeg());cur=b;grp=null}
+  L.forEach(function(i){var b=i.kind==='вільний рядок'?cur:i.kind;if(b!==cur&&blk[b]){if(cur)body+='</div>';body+='<div class="card cbk"><h3>'+blk[b]+'</h3>'+(b==='патерн'?'<div class="desc">Про що платформа має вам повідомляти: хороше й погане</div>'+cabLeg('патерн'):'<div class="desc">Що показувати вам на платформі</div>'+cabLeg('дані'));cur=b;grp=null}
     if(!cur){body+='<div class="card cbk">';cur='дані'}
     if(i.grp&&i.grp!==grp&&i.kind!=='вільний рядок'){body+='<div class="cbg">'+esc(i.grp)+'</div>';grp=i.grp}
-    body+=cabRow(i,sc)});
+    body+=cabRow(i,cabSc(i.kind))});
   if(cur)body+='</div>';
   var done=CAB.answered_at?'Ви вже відповідали '+String(CAB.answered_at).slice(8,10)+'.'+String(CAB.answered_at).slice(5,7)+'. Відповіді можна змінити.':'';
   return h+body+'<div class="cbsv"><button class="cbb" data-cabsave>Зберегти</button><span class="mut" id="cabst">'+(CABst||done)+'</span></div>'}
