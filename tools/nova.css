@@ -200,3 +200,5 @@ body.dark .abar.abu{color:#8fd19e}body.dark .abar.abd{color:#f0a097}
 .orh{border:1px dashed var(--line);background:transparent;border-radius:6px;padding:3px 8px;color:var(--fg);cursor:pointer;font:inherit}.orh:hover{border-color:#eb7542;color:#eb7542}
 .ors{font-size:11px}.ornote{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);padding:8px 10px;font:inherit}
 .orsv .cbtn{padding:10px 16px}.orgo{margin-bottom:12px}
+.orsw{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 12px}
+.ort tr.orgz td{background:var(--soft,rgba(235,117,66,.10));color:#eb7542;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em;padding-top:12px}
