@@ -140,6 +140,9 @@
   }
   window.__tabloMyActions = function () { return rpcJ('platform_my_actions', {}); };
   window.__tabloActionGrant = function (email, action, level) { return rpcJ('platform_action_grant', { p_email: email, p_action: action, p_level: level }); };
+  // Дія «Замовлення товару» (11.12): договір /mnt/project-files/arkhitektor/diia-zamovlennya-dohovir-2026-12-11.md
+  window.__tabloOrderLoad = function (id) { return rpcJ('action_order_load', id ? { p_order_id: id } : {}); };
+  window.__tabloOrderSave = function (p) { return rpcJ('action_order_save', { p: p }); };
   // «Мій кабінет»: анкета (договір /mnt/project-files/arkhitektor/kabinet-anketa-dohovir-2026-12-10.md)
   window.__tabloCabinetLoad = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_cabinet_load', {

@@ -184,3 +184,19 @@ body.dark .abar.abu{color:#8fd19e}body.dark .abar.abd{color:#f0a097}
 .actn{display:grid;gap:2px;flex:1 1 200px;min-width:0}.actn span{font-size:13px}
 .actl button{padding:6px 14px}.actl button.on{background:#eb7542;color:#fff}
 .myac .cbtn{align-self:flex-start}
+/* Замовлення товару */
+.orrow{align-items:stretch}.orc .orkh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.orbig{font-size:30px;font-weight:700;margin:4px 0 12px}
+.orbar{position:relative;display:flex;height:46px;border-radius:10px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.orbar i{display:block;height:100%}.orres{background:repeating-linear-gradient(45deg,#f59e0b,#f59e0b 6px,#fbbf24 6px,#fbbf24 12px)!important}
+.orcap{position:absolute;top:-4px;bottom:-4px;width:3px;background:#ef4444}
+.orks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.ork{display:grid;gap:2px}.ork span{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}.ork span i{display:inline-block;width:10px;height:10px;border-radius:3px}.ork b{font-size:18px}.ork small{color:var(--mute);font-size:12px}
+.orwarn{color:#ef4444;font-weight:600;font-size:14px}
+.orin{width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:inherit;text-align:right}.orin.orwide{width:180px;text-align:left}.orresin{width:96px}
+.ort td,.ort th{vertical-align:middle}.ort .orn{text-align:left;white-space:normal;min-width:180px}.ort .orn b{display:block}.ort .orn .mut{font-size:12px}
+.orgh td{background:var(--panel2);font-weight:700;text-align:left!important;padding-top:10px;padding-bottom:10px}
+.orw td{background:rgba(239,68,68,.06)}.orwt{display:block;color:#ef4444;font-size:12px;font-weight:600}.orwt:empty{display:none}
+.orh{border:1px dashed var(--line);background:transparent;border-radius:6px;padding:3px 8px;color:var(--fg);cursor:pointer;font:inherit}.orh:hover{border-color:#eb7542;color:#eb7542}
+.ors{font-size:11px}.ornote{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);padding:8px 10px;font:inherit}
+.orsv .cbtn{padding:10px 16px}.orgo{margin-bottom:12px}
