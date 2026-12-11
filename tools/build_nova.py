@@ -43,27 +43,31 @@ s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продаж
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
   ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0,1],['ret','Повернення','dlv',0],
   ['europe','Європа','eur',0],
-  ['acts','Права на дії','act',0],['calc','Калькулятор собівартості','act',0],['order','Замовлення товару','act',0],['cbat','Партії','act',0,1],['cwac','Середня собівартість','act',0,1],['csku','Товари','act',0,1],['cord','Замовлення й оплати','act',0,1],['csup','Постачальники','act',0,1],['people','Люди й доступи','adm',0],['cab','Мій кабінет','adm',0,1]];
+  ['calc','Калькулятор собівартості','act',0],['order','Замовлення товару','act',0],['cbat','Партії','act',0,1],['cwac','Середня собівартість','act',0,1],['csku','Товари','act',0,1],['cord','Замовлення й оплати','act',0,1],['csup','Постачальники','act',0,1],
+  ['admin','Огляд','adm',0],['people','Люди й доступи','adm',0],['acts','Права на дії','adm',0],['ajr','Журнал','adm',0],['aint','Інтеграції','adm',0],['abot','Боти','adm',0],['adoc','Скіли й документи','adm',0],
+  ['cab','Мої дії й патерни','cab',0,1],['cabd','Що показувати','cab',0,1],['cabp','Про що сповіщати','cab',0,1],['cabv','Вигляд','cab',0,1]];
 """ + s[b:]
 a = s.index("  var SECS=[["); b = s.index("\n", a)
-s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];IC.act=IC.act||IC.cost;myaLoad();if(MYA&&MYA.can_grant)SECS.push(['act','Дії','acts']);" + s[b:]
+s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];IC.act=IC.act||IC.cost;IC.adm=IC.adm||'<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg>';if(window.TABLO_USER&&TABLO_USER.admin)SECS.push(['adm','Адмін-панель','admin']);" + s[b:]
 R("'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+'</span></button>';",
   "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrN()?'<small class=\"abadge\">'+alrN()+'</small>':'')+'</span></button>';")
-R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]==='unit'&&!(MYA&&MYA.can_grant));")
+R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]===(S.tab==='order'?'tov':'unit'));")
 R("if(x[0]==='adv'&&(S.tab==='cre'", "if(x[0]==='acq'&&(S.tab==='cre'")
 R("return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}", "return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'act':'tov'}")
 R("return t?t[2]:'eco'}", "return t?t[2]:(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'unit':'sal')}")
-R("if(sec==='cost'||sec==='adm'", "if(S.tab==='cost'||sec==='act'||sec==='adm'")
+R("if(sec==='cost'||sec==='adm'", "if(S.tab==='cost'||sec==='act'||sec==='adm'||sec==='cab'")
 R("if(S.tab==='funnel')bc.push(chName(SHOP));", "")
 
 # сторінки
 R("function hNote(){", "function hNote(){return '';")
-R("sec==='adm'?'Люди й доступи':'Дії'", "sec==='adm'?(S.tab==='cab'?'Мій кабінет':'Люди й доступи'):'Дії'")
-R("cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct", "order:pageOrder,calc:pageCalc,acts:pageActs,cbat:pageCalc,cwac:pageCalc,csku:pageCalc,cord:pageCalc,csup:pageCalc")
+R("sec==='adm'?'Люди й доступи':'Дії'", "sec==='cab'?'Мій кабінет':sec==='adm'?'Адмін-панель':'Дії'")
+R("cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct", "order:pageOrder,calc:pageCalc,acts:pageActs,admin:pageAdmin,ajr:pageAjr,aint:pageAint,abot:pageAbot,adoc:pageAdoc,cabd:pageCab,cabp:pageCab,cabv:pageCab,cbat:pageCalc,cwac:pageCalc,csku:pageCalc,cord:pageCalc,csup:pageCalc")
 R("body=(ck==='b'||ck==='o')?pageCost():", "body=(ck==='b'||ck==='o')?pageCalc():")
 R("(canCalc()?'<div class=\"cbtns\"><button class=\"cbtn pri\" data-go=\"tab=actin\">+ Прихід</button><button class=\"cbtn\" data-go=\"tab=actfix\">Корекція</button></div>':'')", "(myaHas('calc')?'<div class=\"cbtns\"><button class=\"cbtn pri\" data-go=\"tab=calc\">Калькулятор собівартості →</button></div>':'')")
 R("AK=ADM.d.actions_known||[]", "AK=[]")
 R("'<button data-auth=\"out\">Вийти</button>", "'<button data-go=\"tab=cab\">Мій кабінет</button><button data-auth=\"out\">Вийти</button>")
+R("(u.admin?'<button data-go=\"tab=people\">Люди й доступи</button>':'')", "''")
+R("sd+='<div class=\"ft\"><span class=\"navl\">Валюта</span>", "if(0)sd+='<div class=\"ft\"><span class=\"navl\">Валюта</span>")
 R("else body={alr:pageAlerts,europe:pageEurope,", "else body={cab:pageCab,thr:pageThr,alr:pageAlr4,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,")
 R("goods:pageUnit,", "goods:pageUnit2,")
 R("return '<div class=\"kb\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+'</span><b>'+(o.sold?", "return '<div class=\"kb\" data-go=\"card=p:'+esc(o.k)+'\" style=\"cursor:pointer\"><div class=\"kbh\"><span class=\"kbl\">'+esc(o.nm)+abcArr(o)+'</span><b>'+(o.sold?")
@@ -126,7 +130,7 @@ PCSS = """
 .thp{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font-size:12px;color:var(--mute)}.thp span{margin-right:auto}
 .thp a{display:block;width:26px;height:26px;border-radius:50%;padding:2px;border:2px solid transparent}.thp a.on{border-color:var(--fg)}
 .thp i{display:block;width:100%;height:100%;border-radius:50%;border:4px solid}
-body.min .thp{display:none}
+body.min .thp{display:none}#side .thp,.thp{display:none!important}
 .br:has(.sclg){flex:1 1 auto;min-width:0}.sclg{display:flex;align-items:center;gap:6px;margin:-8px 0 -4px -6px}.scd{height:64px;width:auto;flex:0 0 auto}.sclg{width:100%}.scx{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;flex:1 1 auto}.scw1{display:block;height:30.8px;width:auto}.scw2{display:block;height:29.2px;width:auto;margin-top:-7.5px}body.min .scw{display:none}body.min .scd{height:40px}
 """
 for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'), (TEAL, 'teal.html', 'teal')):

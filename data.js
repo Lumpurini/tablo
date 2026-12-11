@@ -143,6 +143,10 @@
   // Дія «Замовлення товару» (11.12): договір /mnt/project-files/arkhitektor/diia-zamovlennya-dohovir-2026-12-11.md
   window.__tabloOrderLoad = function (id) { return rpcJ('action_order_load', id ? { p_order_id: id } : {}); };
   window.__tabloOrderSave = function (p) { return rpcJ('action_order_save', { p: p }); };
+  // Кабінет і адмін-панель (11.12): договір /mnt/project-files/arkhitektor/kabinet-i-admin-panel-dohovir-2026-12-11.md
+  window.__tabloMyPatterns = function () { return rpcJ('platform_my_patterns', {}); };
+  window.__tabloAdminJournal = function (days) { return rpcJ('platform_admin_journal', { p_days: days || 14 }); };
+  window.__tabloAdminIntegr = function () { return rpcJ('platform_admin_integrations', {}); };
   // «Мій кабінет»: анкета (договір /mnt/project-files/arkhitektor/kabinet-anketa-dohovir-2026-12-10.md)
   window.__tabloCabinetLoad = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_cabinet_load', {
