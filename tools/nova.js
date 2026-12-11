@@ -344,6 +344,8 @@ function al3Row(a){var f=a.facts||{},r=a.rule_code,x='',v='',vs='',go=null,g='';
   function w(o){return o&&o.from?gSpan(o):''}
   if(r==='stock_ends'){x='залишок '+num(f.stock)+' шт · за 30 днів продано '+num(f.sold30)+' шт · '+(f.next_arrival_date?'поставка '+dmy(f.next_arrival_date):'поставки немає');
     if(f.lost_margin_until_arrival_pln_estimate>0){v='≈ '+zl(f.lost_margin_until_arrival_pln_estimate);vs='втратимо до приходу (оцінка)'}else{v=dm(f.ends_on);vs='закінчиться'}go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
+  else if(r==='price_raise'){x='залишок '+num(f.stock)+' шт · вистачить на '+plN(+f.days_of_stock||0,['день','дні','днів'])+(f.ends_on?' (до '+dm(f.ends_on)+')':'')+' · '+(f.next_arrival_date&&!f.no_incoming?'поставка '+dmy(f.next_arrival_date):'поставки немає')+(f.margin_per_unit_pln!=null?' · маржа штуки '+nf(f.margin_per_unit_pln,0)+' zł':'');
+    v=plN(+f.days_at_zero_until_supply||0,['день','дні','днів']);vs='без товару до приходу';go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
   else if(r==='stock_surplus'){x='залишок '+num(f.stock)+' шт'+(f.incoming_units?' + '+num(f.incoming_units)+' в дорозі':'')+' · вистачить на '+(f.days_of_stock?num(f.days_of_stock)+' днів':'дуже довго')+' · за 90 днів продано '+num(f.sold90)+' шт';v=zl(f.surplus_value_pln);vs='зайвого в запасі';go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
   else if(r==='sales_falling'){x='за 30 днів '+num(f.units_window)+' шт, раніше в середньому '+nf(f.avg_month_base||0,1)+' шт на місяць';v='−'+nf((1-(+f.ratio||0))*100,0)+' %';vs='темп продажів';go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
   else if(r==='ad_no_sales'||r==='ad_expensive'){x=(f.channel||'')+(f.product?' · '+f.product:'')+(f.window?' · '+w(f.window):'')+(r==='ad_expensive'?(f.roas!=null?' · ROAS '+nf(f.roas,2):f.ad_share_pct!=null?' · реклама '+nf(f.ad_share_pct,0)+' % продажів':''):'');
@@ -722,3 +724,11 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(v==='new'){var b=Object.assign({},OR,{order:null,can_edit:OR.level==='працює'});orSet(b);render()}else{OR=null;orLoad(+v,true);render()}},true);
 /* кнопка «за місцем» на «Замовлення зараз» */
 var _pageStockO=pageStock;pageStock=function(){var h=_pageStockO.apply(this,arguments);if(S.tab==='stock'&&myaHas('order'))h='<div class="cbar orgo"><span></span><div class="cbtns"><button class="cbtn pri" data-go="tab=order">Замовлення товару →</button></div></div>'+h;return h};
+
+/* Патерн «Підняти ціну» на «Скоро закінчиться» (Ігор 11.12): товари з tablo_alerts rule_code = price_raise; на скільки піднімати, платформа не радить */
+function soonPat(){al3Load();if(!window.__tabloAlertsBot)return '';
+  if(!AL3)return '<div class="card"><h3>Підняти ціну</h3><div class="mut">'+(AL3err?'Не вдалося отримати патерн. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div><div style="height:16px"></div>';
+  var L=(AL3.active||[]).filter(function(a){return a.rule_code==='price_raise'}).sort(alSort),rl=(AL3.rules||[]).filter(function(r){return r.rule_code==='price_raise'})[0]||{},m=0;L.forEach(function(a){m+=alThreat(a)});
+  var fd=((rl.thresholds||{}).fire_days_left||{}).value;
+  return '<div class="card alin2"><h3>Підняти ціну'+(L.length?' <span class="mut altm">'+plN(L.length,['товар','товари','товарів'])+(m>0?' · '+zl(m)+' недоотримуємо до приходу, оцінка':'')+'</span>':'')+'</h3><div class="desc">Товар ще є, але за поточним темпом закінчиться раніше, ніж приїде поставка. Вища ціна сповільнить продаж і дасть більше з кожної штуки. На скільки підняти, вирішує людина.'+(fd?' «Горить» — товару лишилось не більше ніж на '+plN(fd,['день','дні','днів'])+'.':'')+'</div>'+
+    (L.length?'<div class="alst">'+L.map(al4Row).join('')+'</div>':'<div class="mut">Зараз таких товарів немає.</div>')+'</div><div style="height:16px"></div>'}

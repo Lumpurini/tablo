@@ -893,23 +893,22 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
   var arr0=O.arrivalIfOrderedToday||'';function urg(x){return x.noIncoming===true&&!!x.endsOn&&!!arr0&&x.endsOn<arr0}
   its.sort(function(a,b){var d=(urg(b)?1:0)-(urg(a)?1:0);if(!d&&!urg(a))d=dz(b)-dz(a);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
   function zl(v){return v==null?'—':num(v)+' zł'}
-  var ACT={raise_price:['Підняти ціну','up'],wait:['Вже немає, чекаємо приходу','wt'],clearance:['Розпродаж, не дозамовляємо','cl']};
   var mTip=tipAttr('Маржинальний збиток',[],'Маржа однієї штуки (продаж без ПДВ мінус собівартість за '+pmN+', без реклами й комісій) × поточний темп на день. За день — лише товари, яких уже немає на складі. До приходу — усі товари зі списку, помножено на дні на нулі.');
   h+='<div class="grid">'+kpi('Немає на складі',nn(T.outOfStockCount!=null?T.outOfStockCount:T.outOfStock),'','товарів на нулі зараз')+
     kpi('Закінчаться до приходу',T.endsSoonCount!=null?nn(T.endsSoonCount-(T.outOfStockCount||0)):'—','','товарів ще є, але закінчаться раніше, ніж приїде новий')+
     kpi('Маржинальний збиток за день','<span class="hq"'+mTip+'>'+zl(T.lostMarginPerDay)+'</span>','','через товари, яких уже немає; наведіть мишку')+
     kpi('Збиток до приходу','<span class="hq"'+mTip+'>'+zl(T.lostMarginUntilArrival)+'</span>','','маржа, яку втратимо, поки товар не приїде')+'</div>';
-  t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Найближчий<br>прихід</th><th>Днів на нулі<br>до приходу</th><th>Що робити</th></tr>';
-  its.forEach(function(x){var out=+x.stock===0,dw=dz(x),ac=ACT[x.action];
+  t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Найближчий<br>прихід</th><th>Днів на нулі<br>до приходу</th></tr>';
+  its.forEach(function(x){var out=+x.stock===0,dw=dz(x);
     t+='<tr class="fr">'+nm(x)+'<td>'+num(x.stock)+' шт</td><td>'+nn(x.sold30)+'</td><td>'+pace(x)+'</td>'+
       '<td>'+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+'</td>'+
       '<td>'+(out?'<span class="mut">—</span>':x.endsOn?dsh(x.endsOn):'<span class="mut">—</span>')+'</td>'+
       '<td>'+(x.nextArrivalDate?dsh(x.nextArrivalDate)+'<div class="sm">'+nn(x.nextArrivalUnits)+' шт</div>':x.noIncoming===true?'<span class="st bad" style="margin-left:0">приходу немає</span>':'<span class="mut">—</span>')+'</td>'+
-      '<td class="ord"'+(x.lostMarginUntilArrival!=null?tipAttr('Збиток до приходу',[['Маржа однієї штуки',zl(x.marginPerUnit),'#7f8aa3'],['Збиток за день',zl(x.lostMarginPerDay),'#f87171'],['Збиток до приходу',zl(x.lostMarginUntilArrival),'#f87171']]):'')+'>'+(+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td>'+
-      '<td class="act">'+(ac?'<span class="'+ac[1]+'">'+ac[0]+'</span>'+(x.action==='clearance'&&x.clearanceUnconfirmed?qCl:''):'<span class="mut">—</span>')+'</td></tr>'});
+      '<td class="ord"'+(x.lostMarginUntilArrival!=null?tipAttr('Збиток до приходу',[['Маржа однієї штуки',zl(x.marginPerUnit),'#7f8aa3'],['Збиток за день',zl(x.lostMarginPerDay),'#f87171'],['Збиток до приходу',zl(x.lostMarginUntilArrival),'#f87171']]):'')+'>'+(+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td></tr>'});
   t+='</table></div>';
+  if(typeof soonPat==='function')h+=soonPat();
   h+=card('Що закінчиться раніше, ніж приїде','У списку лише товари, які будуть на нулі раніше, ніж може приїхати новий: до свого найближчого приходу, а якщо поставки з товаром немає — до '+(arr0?dsh(arr0):'дати можливого замовлення')+'.',t,
-    'Спершу йдуть товари без приходу, далі за кількістю днів на нулі. «Днів на нулі до приходу» — скільки днів товару не буде в продажу; наведіть мишку на цифру, щоб побачити збиток. «Що робити»: на скільки підняти ціну, табло не каже. Дати наступних 12 місяців показано без року.');
+    'Спершу йдуть товари без приходу, далі за кількістю днів на нулі. «Днів на нулі до приходу» — скільки днів товару не буде в продажу; наведіть мишку на цифру, щоб побачити збиток. Дати наступних 12 місяців показано без року.');
   return h}
 
 var FN=null,FNbusy=0,FNerr=0;

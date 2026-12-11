@@ -1141,23 +1141,22 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
   var arr0=O.arrivalIfOrderedToday||'';function urg(x){return x.noIncoming===true&&!!x.endsOn&&!!arr0&&x.endsOn<arr0}
   its.sort(function(a,b){var d=(urg(b)?1:0)-(urg(a)?1:0);if(!d&&!urg(a))d=dz(b)-dz(a);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
   function zl(v){return v==null?'—':num(v)+' zł'}
-  var ACT={raise_price:['Підняти ціну','up'],wait:['Вже немає, чекаємо приходу','wt'],clearance:['Розпродаж, не дозамовляємо','cl']};
   var mTip=tipAttr('Маржинальний збиток',[],'Маржа однієї штуки (продаж без ПДВ мінус собівартість за '+pmN+', без реклами й комісій) × поточний темп на день. За день — лише товари, яких уже немає на складі. До приходу — усі товари зі списку, помножено на дні на нулі.');
   h+='<div class="grid">'+kpi('Немає на складі',nn(T.outOfStockCount!=null?T.outOfStockCount:T.outOfStock),'','товарів на нулі зараз')+
     kpi('Закінчаться до приходу',T.endsSoonCount!=null?nn(T.endsSoonCount-(T.outOfStockCount||0)):'—','','товарів ще є, але закінчаться раніше, ніж приїде новий')+
     kpi('Маржинальний збиток за день','<span class="hq"'+mTip+'>'+zl(T.lostMarginPerDay)+'</span>','','через товари, яких уже немає; наведіть мишку')+
     kpi('Збиток до приходу','<span class="hq"'+mTip+'>'+zl(T.lostMarginUntilArrival)+'</span>','','маржа, яку втратимо, поки товар не приїде')+'</div>';
-  t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Найближчий<br>прихід</th><th>Днів на нулі<br>до приходу</th><th>Що робити</th></tr>';
-  its.forEach(function(x){var out=+x.stock===0,dw=dz(x),ac=ACT[x.action];
+  t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Найближчий<br>прихід</th><th>Днів на нулі<br>до приходу</th></tr>';
+  its.forEach(function(x){var out=+x.stock===0,dw=dz(x);
     t+='<tr class="fr">'+nm(x)+'<td>'+num(x.stock)+' шт</td><td>'+nn(x.sold30)+'</td><td>'+pace(x)+'</td>'+
       '<td>'+(out?'0':x.daysOfStock==null?'<span class="mut">—</span>':num(x.daysOfStock))+'</td>'+
       '<td>'+(out?'<span class="mut">—</span>':x.endsOn?dsh(x.endsOn):'<span class="mut">—</span>')+'</td>'+
       '<td>'+(x.nextArrivalDate?dsh(x.nextArrivalDate)+'<div class="sm">'+nn(x.nextArrivalUnits)+' шт</div>':x.noIncoming===true?'<span class="st bad" style="margin-left:0">приходу немає</span>':'<span class="mut">—</span>')+'</td>'+
-      '<td class="ord"'+(x.lostMarginUntilArrival!=null?tipAttr('Збиток до приходу',[['Маржа однієї штуки',zl(x.marginPerUnit),'#7d9b99'],['Збиток за день',zl(x.lostMarginPerDay),'#ee7d72'],['Збиток до приходу',zl(x.lostMarginUntilArrival),'#ee7d72']]):'')+'>'+(+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td>'+
-      '<td class="act">'+(ac?'<span class="'+ac[1]+'">'+ac[0]+'</span>'+(x.action==='clearance'&&x.clearanceUnconfirmed?qCl:''):'<span class="mut">—</span>')+'</td></tr>'});
+      '<td class="ord"'+(x.lostMarginUntilArrival!=null?tipAttr('Збиток до приходу',[['Маржа однієї штуки',zl(x.marginPerUnit),'#7d9b99'],['Збиток за день',zl(x.lostMarginPerDay),'#ee7d72'],['Збиток до приходу',zl(x.lostMarginUntilArrival),'#ee7d72']]):'')+'>'+(+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td></tr>'});
   t+='</table></div>';
+  if(typeof soonPat==='function')h+=soonPat();
   h+=card('Що закінчиться раніше, ніж приїде','У списку лише товари, які будуть на нулі раніше, ніж може приїхати новий: до свого найближчого приходу, а якщо поставки з товаром немає — до '+(arr0?dsh(arr0):'дати можливого замовлення')+'.',t,
-    'Спершу йдуть товари без приходу, далі за кількістю днів на нулі. «Днів на нулі до приходу» — скільки днів товару не буде в продажу; наведіть мишку на цифру, щоб побачити збиток. «Що робити»: на скільки підняти ціну, табло не каже. Дати наступних 12 місяців показано без року.');
+    'Спершу йдуть товари без приходу, далі за кількістю днів на нулі. «Днів на нулі до приходу» — скільки днів товару не буде в продажу; наведіть мишку на цифру, щоб побачити збиток. Дати наступних 12 місяців показано без року.');
   return h}
 
 var FN=null,FNbusy=0,FNerr=0;
@@ -1797,6 +1796,8 @@ function al3Row(a){var f=a.facts||{},r=a.rule_code,x='',v='',vs='',go=null,g='';
   function w(o){return o&&o.from?gSpan(o):''}
   if(r==='stock_ends'){x='залишок '+num(f.stock)+' шт · за 30 днів продано '+num(f.sold30)+' шт · '+(f.next_arrival_date?'поставка '+dmy(f.next_arrival_date):'поставки немає');
     if(f.lost_margin_until_arrival_pln_estimate>0){v='≈ '+zl(f.lost_margin_until_arrival_pln_estimate);vs='втратимо до приходу (оцінка)'}else{v=dm(f.ends_on);vs='закінчиться'}go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
+  else if(r==='price_raise'){x='залишок '+num(f.stock)+' шт · вистачить на '+plN(+f.days_of_stock||0,['день','дні','днів'])+(f.ends_on?' (до '+dm(f.ends_on)+')':'')+' · '+(f.next_arrival_date&&!f.no_incoming?'поставка '+dmy(f.next_arrival_date):'поставки немає')+(f.margin_per_unit_pln!=null?' · маржа штуки '+nf(f.margin_per_unit_pln,0)+' zł':'');
+    v=plN(+f.days_at_zero_until_supply||0,['день','дні','днів']);vs='без товару до приходу';go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
   else if(r==='stock_surplus'){x='залишок '+num(f.stock)+' шт'+(f.incoming_units?' + '+num(f.incoming_units)+' в дорозі':'')+' · вистачить на '+(f.days_of_stock?num(f.days_of_stock)+' днів':'дуже довго')+' · за 90 днів продано '+num(f.sold90)+' шт';v=zl(f.surplus_value_pln);vs='зайвого в запасі';go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
   else if(r==='sales_falling'){x='за 30 днів '+num(f.units_window)+' шт, раніше в середньому '+nf(f.avg_month_base||0,1)+' шт на місяць';v='−'+nf((1-(+f.ratio||0))*100,0)+' %';vs='темп продажів';go='card=p:'+(f.sku||a.object_key);g='Картка товару'}
   else if(r==='ad_no_sales'||r==='ad_expensive'){x=(f.channel||'')+(f.product?' · '+f.product:'')+(f.window?' · '+w(f.window):'')+(r==='ad_expensive'?(f.roas!=null?' · ROAS '+nf(f.roas,2):f.ad_share_pct!=null?' · реклама '+nf(f.ad_share_pct,0)+' % продажів':''):'');
@@ -2175,6 +2176,14 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   if(v==='new'){var b=Object.assign({},OR,{order:null,can_edit:OR.level==='працює'});orSet(b);render()}else{OR=null;orLoad(+v,true);render()}},true);
 /* кнопка «за місцем» на «Замовлення зараз» */
 var _pageStockO=pageStock;pageStock=function(){var h=_pageStockO.apply(this,arguments);if(S.tab==='stock'&&myaHas('order'))h='<div class="cbar orgo"><span></span><div class="cbtns"><button class="cbtn pri" data-go="tab=order">Замовлення товару →</button></div></div>'+h;return h};
+
+/* Патерн «Підняти ціну» на «Скоро закінчиться» (Ігор 11.12): товари з tablo_alerts rule_code = price_raise; на скільки піднімати, платформа не радить */
+function soonPat(){al3Load();if(!window.__tabloAlertsBot)return '';
+  if(!AL3)return '<div class="card"><h3>Підняти ціну</h3><div class="mut">'+(AL3err?'Не вдалося отримати патерн. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div><div style="height:16px"></div>';
+  var L=(AL3.active||[]).filter(function(a){return a.rule_code==='price_raise'}).sort(alSort),rl=(AL3.rules||[]).filter(function(r){return r.rule_code==='price_raise'})[0]||{},m=0;L.forEach(function(a){m+=alThreat(a)});
+  var fd=((rl.thresholds||{}).fire_days_left||{}).value;
+  return '<div class="card alin2"><h3>Підняти ціну'+(L.length?' <span class="mut altm">'+plN(L.length,['товар','товари','товарів'])+(m>0?' · '+zl(m)+' недоотримуємо до приходу, оцінка':'')+'</span>':'')+'</h3><div class="desc">Товар ще є, але за поточним темпом закінчиться раніше, ніж приїде поставка. Вища ціна сповільнить продаж і дасть більше з кожної штуки. На скільки підняти, вирішує людина.'+(fd?' «Горить» — товару лишилось не більше ніж на '+plN(fd,['день','дні','днів'])+'.':'')+'</div>'+
+    (L.length?'<div class="alst">'+L.map(al4Row).join('')+'</div>':'<div class="mut">Зараз таких товарів немає.</div>')+'</div><div style="height:16px"></div>'}
 
 var SB={min:false,open:false};try{SB.min=localStorage.getItem('tabloSideMin')==='1'}catch(e){}
 function sideAct(a){var mob=window.matchMedia('(max-width:820px)').matches;if(a==='open')SB.open=true;else if(a==='close')SB.open=false;else if(mob)SB.open=!SB.open;else{SB.min=!SB.min;try{localStorage.setItem('tabloSideMin',SB.min?'1':'0')}catch(e){}}
