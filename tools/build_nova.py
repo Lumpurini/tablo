@@ -43,22 +43,26 @@ s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продаж
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
   ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0,1],['ret','Повернення','dlv',0],
   ['europe','Європа','eur',0],
-  ['actin','Прихід','act',0],['actfix','Корекція','act',0],['people','Люди й доступи','adm',0],['cab','Мій кабінет','adm',0,1]];
+  ['acts','Права на дії','act',0],['calc','Калькулятор собівартості','act',0],['cbat','Партії','act',0,1],['cwac','Середня собівартість','act',0,1],['csku','Товари','act',0,1],['cord','Замовлення й оплати','act',0,1],['csup','Постачальники','act',0,1],['people','Люди й доступи','adm',0],['cab','Мій кабінет','adm',0,1]];
 """ + s[b:]
 a = s.index("  var SECS=[["); b = s.index("\n", a)
-s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];" + s[b:]
+s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];IC.act=IC.act||IC.cost;myaLoad();if(MYA&&MYA.can_grant)SECS.push(['act','Дії','acts']);" + s[b:]
 R("'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+'</span></button>';",
   "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrN()?'<small class=\"abadge\">'+alrN()+'</small>':'')+'</span></button>';")
-R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]==='unit');")
+R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]==='unit'&&!(MYA&&MYA.can_grant));")
 R("if(x[0]==='adv'&&(S.tab==='cre'", "if(x[0]==='acq'&&(S.tab==='cre'")
-R("return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}", "return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'unit':'tov'}")
+R("return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}", "return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'act':'tov'}")
 R("return t?t[2]:'eco'}", "return t?t[2]:(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'unit':'sal')}")
-R("if(sec==='cost'||sec==='adm'", "if(S.tab==='cost'||/^c(bat|wac|sku|ord|sup)$/.test(S.tab)||sec==='adm'")
+R("if(sec==='cost'||sec==='adm'", "if(S.tab==='cost'||sec==='act'||sec==='adm'")
 R("if(S.tab==='funnel')bc.push(chName(SHOP));", "")
 
 # сторінки
 R("function hNote(){", "function hNote(){return '';")
 R("sec==='adm'?'Люди й доступи':'Дії'", "sec==='adm'?(S.tab==='cab'?'Мій кабінет':'Люди й доступи'):'Дії'")
+R("cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct", "calc:pageCalc,acts:pageActs,cbat:pageCalc,cwac:pageCalc,csku:pageCalc,cord:pageCalc,csup:pageCalc")
+R("body=(ck==='b'||ck==='o')?pageCost():", "body=(ck==='b'||ck==='o')?pageCalc():")
+R("(canCalc()?'<div class=\"cbtns\"><button class=\"cbtn pri\" data-go=\"tab=actin\">+ Прихід</button><button class=\"cbtn\" data-go=\"tab=actfix\">Корекція</button></div>':'')", "(myaHas('calc')?'<div class=\"cbtns\"><button class=\"cbtn pri\" data-go=\"tab=calc\">Калькулятор собівартості →</button></div>':'')")
+R("AK=ADM.d.actions_known||[]", "AK=[]")
 R("'<button data-auth=\"out\">Вийти</button>", "'<button data-go=\"tab=cab\">Мій кабінет</button><button data-auth=\"out\">Вийти</button>")
 R("else body={alr:pageAlerts,europe:pageEurope,", "else body={cab:pageCab,thr:pageThr,alr:pageAlr4,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,")
 R("goods:pageUnit,", "goods:pageUnit2,")

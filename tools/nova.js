@@ -381,13 +381,13 @@ function pageAlr3(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
   h+='<div class="mut al3f">'+(off.length?'Без тривог: '+off.map(function(r){return esc(r.title)}).join(', ')+'. ':'')+(lc?'Перевірка '+dmy(lc.day)+': нових '+num(lc['new'])+', знято '+num(lc.closed)+'. Бот перевіряє щодня близько 07:00.':'')+'</div>';
   return h}
 /* ---------- Статистика використання: один запис на відкриття розділу (без фільтрів і періодів) ---------- */
-var USEC={alr:'тривоги',sales:'продажі',cre:'креативи',funnel:'воронка',soc:'соцмережі',adal:'реклама-де-горить',abc:'abc',stock:'замовлення-зараз',soon:'скоро-закінчиться',surplus:'надлишок',goods:'юніт-економіка',price:'ціни',whatif:'симулятор-ціни',cost:'собівартість',deliv:'доставка',thr:'тест-порогу',ret:'повернення',europe:'європа',people:'люди-і-доступи',actin:'прихід',actfix:'корекція'};
+var USEC={alr:'тривоги',sales:'продажі',cre:'креативи',funnel:'воронка',soc:'соцмережі',adal:'реклама-де-горить',abc:'abc',stock:'замовлення-зараз',soon:'скоро-закінчиться',surplus:'надлишок',goods:'юніт-економіка',price:'ціни',whatif:'симулятор-ціни',cost:'собівартість',deliv:'доставка',thr:'тест-порогу',ret:'повернення',europe:'європа',people:'люди-і-доступи',calc:'калькулятор',acts:'права-на-дії',cab:'кабінет'};
 var USE_LAST=null;
 function useTrack(){if(!window.__tabloUsage)return;
   if(USE_LAST===null){window.__tabloUsage('вхід',null);USE_LAST=''}
   var c=S.card||'',sec,det={tab:S.tab};
   if(c){sec=c.indexOf('c:')===0?'картка-креативу':c.indexOf('p:')===0?'картка-товару':'картка';det.card=c}
-  else sec=USEC[S.tab]||(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'собівартість':S.tab);
+  else sec=USEC[S.tab]||(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'калькулятор':S.tab);
   var k=sec+'|'+(c||S.tab);if(k===USE_LAST)return;USE_LAST=k;window.__tabloUsage(sec,det)}
 var _novaPre=novaPre;novaPre=function(){_novaPre();try{useTrack()}catch(e){}};
 /* ---------- Тривоги кучками: «Головне сьогодні», 5 груп, гроші під загрозою (Ігор 09.12 21:26) ---------- */
@@ -540,3 +540,33 @@ document.addEventListener('click',function(e){var s=e.target.closest&&e.target.c
   var st=document.getElementById('cabst');s.disabled=true;if(st)st.textContent='Зберігаю…';
   window.__tabloCabinetSave(out).then(function(){CABans=Object.assign(CABans,out);CABst=(CAB&&CAB.thanks)||'Дякуємо за відповіді!';CAB.answered_at=new Date().toISOString();s.disabled=false;if(st)st.textContent=CABst})
     .catch(function(){s.disabled=false;if(st)st.textContent='Не вдалося зберегти. Спробуйте ще раз за хвилину.'})});
+/* Шар дій (11.12): мої дії, калькулятор як сторінка дії, права (лише Ігор). Договір /mnt/project-files/arkhitektor/dii-kalkulyator-dohovir-2026-12-11.md */
+var MYA=null,MYAbusy=0,MYAerr=0,MYAmsg='';
+function myaLoad(force){if(MYAbusy||(MYA&&!force)||!window.__tabloMyActions||!window.TABLO_USER)return;MYAbusy=1;window.__tabloMyActions().then(function(b){MYA=b||{mine:[]};MYAbusy=0;render()}).catch(function(){MYAbusy=0;MYAerr=1;MYA={mine:[],err:1};render()})}
+function myaHas(k){myaLoad();var m=MYA&&(MYA.mine||[]).filter(function(a){return a.action_key===k})[0];return m?m.level:''}
+var CALC_TABS=[['calc','Партії'],['cwac','Середня собівартість'],['csku','Товари'],['cord','Замовлення й оплати'],['csup','Постачальники']];
+function pageCalc(){myaLoad();if(!MYA)return '<div class="card"><div class="mut">Завантаження…</div></div>';
+  var lv=myaHas('calc');if(!lv)return '<div class="card"><h3>Немає доступу до калькулятора</h3><div class="mut">Доступ до дій дає Ігор.</div></div>';
+  if(S.card&&(S.card.charAt(0)==='b'||S.card.charAt(0)==='o'))return Calc.card(S.card.charAt(0),S.card.slice(2));
+  var t=S.tab==='cbat'?'calc':S.tab;
+  return '<div class="mtop"><div class="seg segm">'+CALC_TABS.map(function(x){return '<button data-go="tab='+x[0]+'" class="'+(t===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div><span class="pill na">'+((Calc.level()?Calc.canEdit():lv==='працює')?'ви працюєте':'лише перегляд')+'</span></div>'+Calc.page(t==='calc'?'cbat':t)}
+var LVLS=['немає','дивиться','працює'];
+function pageActs(){myaLoad();if(!MYA)return '<div class="card"><div class="mut">Завантаження…</div></div>';
+  if(!MYA.can_grant)return '<div class="card"><div class="mut">Права на дії ставить лише Ігор.</div></div>';
+  var h='<div class="sub" style="margin:0 0 14px">Хто має доступ до кожної дії. «Працює» — вносить і змінює дані, відповідає за зону. «Дивиться» — бачить усе, нічого не змінює. Зміна діє одразу.</div>';
+  if(MYAmsg)h+='<div class="admmsg">'+esc(MYAmsg)+'</div>';
+  (MYA.all||[]).forEach(function(a){h+=card(esc(a.title),esc(a.description||''),'<div class="actp">'+(a.people||[]).map(function(p){
+      return '<div class="actr"><span class="av">'+avatarSvg(p.email||p.full_name,'')+'</span><div class="actn"><b>'+esc(p.full_name||p.email)+'</b><span class="mut">'+esc(p.email)+'</span></div><div class="seg actl">'+LVLS.map(function(l){return '<button data-agr="'+esc(a.action_key)+'" data-mail="'+esc(p.email)+'" data-lv="'+l+'" class="'+(p.level===l?'on':'')+'">'+l+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
+      (a.page?'<div style="margin-top:12px"><button class="cbtn" data-go="tab='+esc(a.page)+'">Відкрити →</button></div>':''))+'<div style="height:16px"></div>'});
+  return h}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-agr]');if(!b||!window.__tabloActionGrant)return;if(b.classList.contains('on'))return;
+  b.parentNode.querySelectorAll('button').forEach(function(x){x.disabled=true});MYAmsg='';
+  window.__tabloActionGrant(b.dataset.mail,b.dataset.agr,b.dataset.lv).then(function(){MYAmsg='Збережено.';MYA=null;myaLoad(true)}).catch(function(x){MYAmsg='Не вдалося зберегти: '+((x&&x.message)||'помилка');render()})});
+/* кабінет: два розділи */
+var CABS='set';
+function cabMine(){myaLoad();if(!MYA)return '<div class="card"><div class="mut">Завантаження…</div></div>';var L=MYA.mine||[];
+  if(!L.length)return '<div class="card"><div class="mut">У вас поки немає дій. Доступ до дій дає Ігор.</div></div>';
+  return '<div class="grid g3">'+L.map(function(a){return '<div class="card myac"><div class="kl">'+esc(a.title)+' <span class="pill '+(a.level==='працює'?'up':'na')+'">'+esc(a.level)+'</span></div><div class="mut" style="margin:6px 0 14px">'+esc(a.description||'')+'</div><button class="cbtn pri" data-go="tab='+esc(a.page)+'">Відкрити →</button></div>'}).join('')+'</div>'}
+var _pageCab=pageCab;pageCab=function(){var nav='<div class="mtop"><div class="seg segm"><button data-cabsec="set" class="'+(CABS==='set'?'on':'')+'">Налаштування</button><button data-cabsec="mine" class="'+(CABS==='mine'?'on':'')+'">Мої дії</button></div></div>';
+  return nav+(CABS==='mine'?cabMine():_pageCab())};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cabsec]');if(!b)return;CABS=b.dataset.cabsec;render()});

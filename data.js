@@ -133,6 +133,13 @@
       }).catch(function () {});
     } catch (e) {}
   };
+  // Шар дій (11.12): мої дії й права (договір /mnt/project-files/arkhitektor/dii-kalkulyator-dohovir-2026-12-11.md)
+  function rpcJ(fn, body) {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + fn, { method: 'POST', headers: hdr(), body: JSON.stringify(body || {}) })
+      .then(function (res) { return res.json().catch(function () { return null; }).then(function (b) { if (res.ok) return b; throw new Error((b && b.message) || ('база відповіла ' + res.status)); }); });
+  }
+  window.__tabloMyActions = function () { return rpcJ('platform_my_actions', {}); };
+  window.__tabloActionGrant = function (email, action, level) { return rpcJ('platform_action_grant', { p_email: email, p_action: action, p_level: level }); };
   // «Мій кабінет»: анкета (договір /mnt/project-files/arkhitektor/kabinet-anketa-dohovir-2026-12-10.md)
   window.__tabloCabinetLoad = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_cabinet_load', {

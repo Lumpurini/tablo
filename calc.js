@@ -1,7 +1,7 @@
-/* Калькулятор собівартості (ДЕМО) — екрани в стилі табло.
+/* Калькулятор собівартості — робоча зона дії calc (з 11.12.2026; раніше демо). Екрани в стилі табло.
    Розрахунок і перевірки — у calc-core.js (перенесено дослівно з калькулятора Антона).
    Дані: функції бази calc_demo_load і calc_demo_save (схема calc, копія бази Антона на 07.12.2026).
-   Чинна собівартість платформи й далі береться з калькулятора Антона: це демо на неї не впливає. */
+   Доступ: platform_my_actions / calc_demo_load (level, can_edit). */
 (function () {
   /* Помічники сторінки табло передає через Calc.init (код табло живе у власній області видимості). */
   var G = { esc: function (x) { return String(x == null ? '' : x); }, kpi: function () { return ''; }, card: function () { return ''; }, render: function () {}, S: function () { return {}; }, go: function () {} };
@@ -20,14 +20,17 @@
 
   var K = { st: null, loading: false, err: '', saving: 0, saveMsg: '', saveErr: '', timers: {},
     ui: { step: {}, skuQ: '', skuSup: '', skuStat: '', skuAdd: null, cbmEdit: null, csv: null, supEdit: null, ordNew: null, payNew: null, expFrom: '', expTo: '', wacDate: '', newBatch: null } };
-  function who() { try { return localStorage.getItem('calcWho') || ''; } catch (x) { return ''; } }
+  function who() { var u = window.TABLO_USER; if (u && (u.name || u.email)) return u.name || u.email; try { return localStorage.getItem('calcWho') || ''; } catch (x) { return ''; } }
+  /* Право (11.12): «працює» вносить зміни, «дивиться» лише бачить. Без can_edit усі поля вимкнені, кнопки змін сховані. */
+  var VIEW_ACTS = { reload: 1, step: 1, csv: 1, xlsx: 1, payee: 1, wacAll: 1, wacCsv: 1, wacX: 1, expCsv: 1, expJson: 1 };
+  function ro() { return !K.canEdit; }
 
   /* ---------- база ---------- */
   function load(force) {
     if (K.loading || (K.st && !force)) return;
     K.loading = true; K.err = '';
     window.__calcRpc('calc_demo_load', {}).then(function (d) {
-      K.st = C.fromLoad(d); K.loadedAt = d.loaded_at; K.loading = false; refresh();
+      K.st = C.fromLoad(d); K.loadedAt = d.loaded_at; K.level = d.level || ''; K.canEdit = !!d.can_edit; K.loading = false; refresh();
     }).catch(function (x) { K.loading = false; K.err = (x && x.message) || 'помилка'; refresh(); });
   }
   function setSaveStatus() {
@@ -40,7 +43,7 @@
     K.saving++; K.saveErr = ''; setSaveStatus();
     return window.__calcRpc('calc_demo_save', { p: payload }).then(function (r) {
       K.saving--; if (!r || r.ok === false) throw new Error((r && r.error) || 'база не прийняла');
-      var t = new Date(); K.saveMsg = 'Збережено в демо-базі о ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2); setSaveStatus(); return r;
+      var t = new Date(); K.saveMsg = 'Збережено о ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2); setSaveStatus(); return r;
     }).catch(function (x) { K.saving = Math.max(0, K.saving - 1); K.saveErr = (x && x.message) || 'помилка'; setSaveStatus(); });
   }
   function skuIdByArticle(a) { var s = K.st.skus.find(function (x) { return x.article === a; }); return s ? s.id : null; }
@@ -74,19 +77,20 @@
     o = o || {};
     var v = val == null ? '' : val;
     return '<input class="cin' + (o.cls ? ' ' + o.cls : '') + '" data-cf="' + e(key) + '"' + (o.type ? ' type="' + o.type + '"' : '') + (o.step ? ' step="' + o.step + '"' : '') +
-      (o.ph ? ' placeholder="' + e(o.ph) + '"' : '') + (o.w ? ' style="width:' + o.w + 'px"' : '') + (o.dis ? ' disabled' : '') + ' value="' + e(v) + '">';
+      (o.ph ? ' placeholder="' + e(o.ph) + '"' : '') + (o.w ? ' style="width:' + o.w + 'px"' : '') + (o.dis || ro() ? ' disabled' : '') + ' value="' + e(v) + '">';
   }
   function sel(key, val, opts, o) {
     o = o || {};
-    return '<select class="cin' + (o.cls ? ' ' + o.cls : '') + '" data-cf="' + e(key) + '"' + (o.w ? ' style="min-width:' + o.w + 'px"' : '') + (o.dis ? ' disabled' : '') + '>' +
+    return '<select class="cin' + (o.cls ? ' ' + o.cls : '') + '" data-cf="' + e(key) + '"' + (o.w ? ' style="min-width:' + o.w + 'px"' : '') + (o.dis || ro() ? ' disabled' : '') + '>' +
       opts.map(function (x) { var v = Array.isArray(x) ? x[0] : x, t = Array.isArray(x) ? x[1] : x; return '<option value="' + e(v) + '"' + (String(v) === String(val == null ? '' : val) ? ' selected' : '') + '>' + e(t) + '</option>'; }).join('') + '</select>';
   }
-  function chk(key, on, dis) { return '<input type="checkbox" class="cchk" data-cf="' + e(key) + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '>'; }
-  function btn(act, label, o) { o = o || {}; return '<button class="cbtn' + (o.pri ? ' pri' : '') + (o.sm ? ' sm' : '') + '" data-ca="' + e(act) + '"' + (o.dis ? ' disabled' : '') + (o.title ? ' title="' + e(o.title) + '"' : '') + '>' + label + '</button>'; }
+  function chk(key, on, dis) { return '<input type="checkbox" class="cchk" data-cf="' + e(key) + '"' + (on ? ' checked' : '') + (dis || ro() ? ' disabled' : '') + '>'; }
+  function btn(act, label, o) { o = o || {}; if (ro() && !VIEW_ACTS[String(act).split('|')[0]]) return ''; return '<button class="cbtn' + (o.pri ? ' pri' : '') + (o.sm ? ' sm' : '') + '" data-ca="' + e(act) + '"' + (o.dis ? ' disabled' : '') + (o.title ? ' title="' + e(o.title) + '"' : '') + '>' + label + '</button>'; }
   function statusPill(s) { return '<span class="cst ' + (s === 'закрито' ? 'cl' : s === 'розраховано' ? 'ca' : 'dr') + '">' + e(s || 'чернетка') + '</span>'; }
   function head() {
-    return '<div class="cbn"><span class="cdemo">демо</span><div class="cbt"><b>Копія калькулятора Антона.</b> Можна вносити будь-які дані: робоча собівартість від цього не змінюється.</div>' +
-      '<div class="cwho">' + inp('who', who(), { ph: 'Хто вносить зміни' }) + '<span id="csave" class="csave' + (K.saveErr ? ' bad' : '') + '">' + e(K.saving ? 'Зберігаю…' : K.saveErr ? 'Не збережено: ' + K.saveErr : K.saveMsg) + '</span></div></div>';
+    if (!K.st) return '';
+    if (ro()) return '<div class="cbn"><div class="cbt"><b>Лише перегляд.</b> Вносити зміни може відповідальний за калькулятор.</div></div>';
+    return '<div class="cbn"><div class="cbt">Зміни зберігаються одразу, від імені <b>' + e(who()) + '</b>.</div><div class="cwho"><span id="csave" class="csave' + (K.saveErr ? ' bad' : '') + '">' + e(K.saving ? 'Зберігаю…' : K.saveErr ? 'Не збережено: ' + K.saveErr : K.saveMsg) + '</span></div></div>';
   }
   /* смуга показників: [підпис, значення, примітка] */
   function strip(items) {
@@ -268,7 +272,7 @@
       btn('csv|' + id, '⬇ Файл для Base (CSV)', { dis: !canFinalize && !ro }) + btn('xlsx|' + id, '⬇ Файл для Base (XLSX)', { dis: !canFinalize && !ro }) + btn('payee|' + id, '⬇ Витрати за контрагентами (CSV)', { dis: !canFinalize && !ro }) + btn('payee|' + id + '|x', '⬇ Витрати за контрагентами (XLSX)', { dis: !canFinalize && !ro }) + '</div>';
     if (problems.length && !ro) h += '<div class="card cbad"><h3>Виправте перед збереженням</h3><ol class="cal">' + problems.map(function (p) { return '<li>' + e(p) + '</li>'; }).join('') + '</ol></div>';
     var big = '<div class="cbig ' + (calc.checksumOk ? 'ok' : 'bad') + '">' + (calc.checksumOk ? 'Звірка збігається: розподілено ' + zl(calc.sumAllocated) + ', тобто всі витрати до копійки' : 'Розбіжність: розподілено ' + zl(calc.sumAllocated) + ', а витрат до розподілу ' + zl(calc.sumIncludedCosts)) + '</div>';
-    if (!b.invoiceLines.length && hasStored) big = '<div class="cbn">Службовий запис: у партії немає інвойсів, а збережені рядки собівартості внесено в базу напряму (' + b.results.length + ' рядків). Калькулятор Антона цей запис не рахує; у демо він враховується в середній собівартості саме так, як збережений.</div>';
+    if (!b.invoiceLines.length && hasStored) big = '<div class="cbn">Службовий запис: у партії немає інвойсів, а збережені рядки собівартості внесено в базу напряму (' + b.results.length + ' рядків). Калькулятор Антона цей запис не рахує; тут він враховується в середній собівартості саме так, як збережений.</div>';
     var cmp = '';
     if (hasStored && calc.results.length) {
       var mx = 0, nw = 0; calc.results.forEach(function (r) { var s0 = stored[r.article]; if (!s0) nw++; else mx = Math.max(mx, Math.abs(r.unitCost - num(s0.unitCost))); });
@@ -519,6 +523,7 @@
   /* ---------- дії ---------- */
   function act(a) {
     var p = a.split('|'), st = K.st, u = K.ui, b;
+    if (ro() && !VIEW_ACTS[p[0]]) return;
     switch (p[0]) {
       case 'reload': K.err = ''; load(true); refresh(); return;
       case 'step': u.step[p[1]] = +p[2]; G.render(); window.scrollTo(0, 0); return;
@@ -615,6 +620,7 @@
     page: function (tab) { return ({ cbat: pageBatches, cwac: pageWac, csku: pageSkus, cord: pageOrders, csup: pageSuppliers }[tab] || pageBatches)(); },
     card: function (k, id) { return k === 'b' ? cardBatch(id) : cardOrder(id); },
     orderLabel: function (id) { var o = K.st && K.st.orders.find(function (x) { return x.id === id; }); return o ? o.order_number : 'Замовлення'; },
-    _k: K
+    _k: K,
+    level: function () { return K.level || ''; }, canEdit: function () { return !!K.canEdit; }
   };
 })();
