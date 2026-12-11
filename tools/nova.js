@@ -495,31 +495,48 @@ function pageDeliv2(){var thr='<button class="card thrl" data-go="tab=thr"><span
   h+='<div style="height:16px"></div>'+thr;
   h+='<div class="mut al3f">'+(meta.notes||[]).map(function(t){return esc(dtNote(t))}).join(' ')+'</div>';
   return h}
-/* «Мій кабінет»: перший крок — анкета (рішення Ігоря 10.12). Відповіді бачить лише Ігор. */
+/* «Мій кабінет»: перший крок — анкета-налаштування (Ігор 10–11.12). Движки, усе вимкнено; групою вмикається вся група.
+   Значення в базі: дані «показувати»/«не показувати»; патерн «не показувати»/«показувати»/«показувати й надсилати в Slack». */
 var CAB=null,CABbusy=0,CABerr=0,CABans={},CABst='';
+var CV_ON='показувати',CV_OFF='не показувати',CV_SL='показувати й надсилати в Slack';
 function cabLoad(){if(CAB||CABbusy||!window.__tabloCabinetLoad)return;CABbusy=1;window.__tabloCabinetLoad().then(function(b){CAB=b;CABans=Object.assign({},b.answers||{});CABbusy=0;render()}).catch(function(){CABbusy=0;CABerr=1;render()})}
-var CAB_INTRO='Уявіть, що всі дані для роботи ви отримуєте лише тут і вам не треба ходити в окремі інструменти. Порівняйте зі своїм контуром і напрямом: що саме вам потрібно? Зайва інформація заважає, тому позначайте лише потрібне.';
-function cabRow(i,sc){var k=esc(i.item_key),a=CABans[i.item_key]||'';
+var CAB_INTRO='Уявіть, що всі дані для роботи ви отримуєте лише тут. Увімкніть те, що вам справді потрібно.';
+function cabGet(k,f){var a=CABans[k]||'';return f==='slack'?a===CV_SL:(a===CV_ON||a===CV_SL)}
+function cabSet(i,f,on){var k=i.item_key,sl=cabGet(k,'slack'),sh=cabGet(k,'show');
+  if(f==='slack'){sl=on;if(on)sh=true}else{sh=on;if(!on)sl=false}
+  CABans[k]=i.kind==='патерн'?(sl?CV_SL:sh?CV_ON:CV_OFF):(sh?CV_ON:CV_OFF)}
+function cabTg(attr,on,lab,tip){return '<label class="tg"'+(tip?' title="'+esc(tip)+'"':'')+'><input type="checkbox" '+attr+(on?' checked':'')+'><i></i><span>'+lab+'</span></label>'}
+function cabHint(v){return CAB&&CAB.scale_hints&&CAB.scale_hints[v]||''}
+function cabCtl(i){var k=esc(i.item_key);
+  if(i.kind==='патерн')return cabTg('data-cbk="'+k+'" data-cbf="show"',cabGet(i.item_key,'show'),'На платформі',cabHint(CV_ON))+cabTg('data-cbk="'+k+'" data-cbf="slack"',cabGet(i.item_key,'slack'),'У Slack',cabHint(CV_SL));
+  return cabTg('data-cbk="'+k+'" data-cbf="show"',cabGet(i.item_key,'show'),'Показувати',cabHint(CV_ON))}
+function cabRow(i){var k=esc(i.item_key),a=CABans[i.item_key]||'';
   if(i.kind==='вільний рядок')return '<div class="cbr cbf"><div class="cbt"><b>'+esc(i.title)+'</b>'+(i.hint?'<span class="mut">'+esc(i.hint)+'</span>':'')+'</div><textarea data-cabt="'+k+'" maxlength="2000" rows="3" placeholder="Напишіть своїми словами">'+esc(a)+'</textarea></div>';
-  return '<div class="cbr"><div class="cbt"><b>'+esc(i.title)+'</b>'+(i.hint?'<span class="mut">'+esc(i.hint)+'</span>':'')+'</div><div class="seg cbs">'+sc.map(function(v){var ht=CAB.scale_hints&&CAB.scale_hints[v];return '<button data-cab="'+k+'" data-v="'+esc(v)+'"'+(ht?' title="'+esc(ht)+'"':'')+' class="'+(a===v?'on':'')+'">'+esc(v)+'</button>'}).join('')+'</div></div>'}
-function cabSc(k){return (CAB.scales&&CAB.scales[k])||CAB.scale||[]}
-function cabLeg(k){var H=CAB&&CAB.scale_hints;if(!H)return '';return '<div class="cbl">'+cabSc(k).filter(function(v){return H[v]}).map(function(v){return '<span><b>'+esc(v)+'</b> — '+esc(H[v])+'</span>'}).join('')+'</div>'}
+  return '<div class="cbr"><div class="cbt"><span class="cbtt">'+esc(i.title)+'</span>'+(i.hint?'<span class="mut">'+esc(i.hint)+'</span>':'')+'</div><div class="cbc">'+cabCtl(i)+'</div></div>'}
+function cabGrpItems(g,kind){return (CAB.items||[]).filter(function(i){return i.grp===g&&i.kind===kind})}
+function cabGrpOn(g,kind,f){var L=cabGrpItems(g,kind);return L.length>0&&L.every(function(i){return cabGet(i.item_key,f)})}
+function cabGrpHead(g,kind){var a='data-cbg="'+esc(g)+'" data-cbkind="'+esc(kind)+'"';
+  return '<div class="cbg"><span>'+esc(g)+'</span><div class="cbc">'+(kind==='патерн'?cabTg(a+' data-cbf="show"',cabGrpOn(g,kind,'show'),'Уся група')+cabTg(a+' data-cbf="slack"',cabGrpOn(g,kind,'slack'),'Уся група в Slack'):cabTg(a+' data-cbf="show"',cabGrpOn(g,kind,'show'),'Уся група'))+'</div></div>'}
+function cabSync(){document.querySelectorAll('input[data-cbk]').forEach(function(x){x.checked=cabGet(x.getAttribute('data-cbk'),x.getAttribute('data-cbf'))});
+  document.querySelectorAll('input[data-cbg]').forEach(function(x){x.checked=cabGrpOn(x.getAttribute('data-cbg'),x.getAttribute('data-cbkind'),x.getAttribute('data-cbf'))})}
 function pageCab(){cabLoad();if(!CAB)return '<div class="card"><div class="mut">'+(CABerr?'Не вдалося відкрити кабінет. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div>';
-  var sc=CAB.scale||['завжди','щотижня','щомісяця','не потрібно'],nm=(CAB.person&&CAB.person.full_name)||'';
-  var h='<div class="card cbi"><h3>'+(nm?esc(nm.split(' ')[0])+', ':'')+'це ваш кабінет</h3><div class="cbx">'+((CAB.intro&&CAB.intro.length)?CAB.intro.map(function(t){return '<p>'+esc(t)+'</p>'}).join(''):esc(CAB_INTRO))+'</div></div>';
+  var nm=(CAB.person&&CAB.person.full_name)||'';
+  var h='<div class="card cbi"><h3>'+(nm?esc(nm.split(' ')[0])+', ':'')+'це ваш кабінет</h3><div class="cbx">'+((CAB.intro&&CAB.intro.length)?CAB.intro.map(function(t){return '<p>'+esc(t)+'</p>'}).join(''):'<p>'+esc(CAB_INTRO)+'</p>')+'</div><div class="cbnote">Поки це лише збір налаштувань: на вигляд платформи й на Slack вони ще не впливають.</div></div>';
   var L=CAB.items||[];if(!L.length)return h+'<div class="card"><div class="mut">Анкета ще готується.</div></div>';
-  var blk={'дані':'Дані','патерн':'Патерни'},cur=null,grp=null,body='';
-  L.forEach(function(i){var b=i.kind==='вільний рядок'?cur:i.kind;if(b!==cur&&blk[b]){if(cur)body+='</div>';body+='<div class="card cbk"><h3>'+blk[b]+'</h3>'+(b==='патерн'?'<div class="desc">Про що платформа має вам повідомляти: хороше й погане</div>'+cabLeg('патерн'):'<div class="desc">Що показувати вам на платформі</div>'+cabLeg('дані'));cur=b;grp=null}
+  var blk={'дані':['Дані','Що показувати вам на платформі'],'патерн':['Патерни','Що показувати на платформі, а про що ще й писати в Slack']},cur=null,grp=null,body='';
+  L.forEach(function(i){var b=i.kind==='вільний рядок'?cur:i.kind;if(b!==cur&&blk[b]){if(cur)body+='</div>';body+='<div class="card cbk"><h3>'+blk[b][0]+'</h3><div class="desc">'+blk[b][1]+'</div>';cur=b;grp=null}
     if(!cur){body+='<div class="card cbk">';cur='дані'}
-    if(i.grp&&i.grp!==grp&&i.kind!=='вільний рядок'){body+='<div class="cbg">'+esc(i.grp)+'</div>';grp=i.grp}
-    body+=cabRow(i,cabSc(i.kind))});
+    if(i.grp&&i.grp!==grp&&i.kind!=='вільний рядок'){body+=cabGrpHead(i.grp,i.kind);grp=i.grp}
+    body+=cabRow(i)});
   if(cur)body+='</div>';
-  var done=CAB.answered_at?'Ви вже відповідали '+String(CAB.answered_at).slice(8,10)+'.'+String(CAB.answered_at).slice(5,7)+'. Відповіді можна змінити.':'';
+  var done=CAB.answered_at?'Ви вже зберігали '+String(CAB.answered_at).slice(8,10)+'.'+String(CAB.answered_at).slice(5,7)+'. Налаштування можна змінити.':'';
   return h+body+'<div class="cbsv"><button class="cbb" data-cabsave>Зберегти</button><span class="mut" id="cabst">'+(CABst||done)+'</span></div>'}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cab]');if(b){var k=b.getAttribute('data-cab'),v=b.getAttribute('data-v');CABans[k]=CABans[k]===v?'':v;
-    b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',CABans[k]===x.getAttribute('data-v'))});return}
-  var s=e.target.closest&&e.target.closest('[data-cabsave]');if(!s||!window.__tabloCabinetSave)return;
-  document.querySelectorAll('textarea[data-cabt]').forEach(function(t){CABans[t.getAttribute('data-cabt')]=t.value.trim()});
+document.addEventListener('change',function(e){var x=e.target;if(!x||!x.matches||!CAB)return;
+  if(x.matches('input[data-cbk]')){var k=x.getAttribute('data-cbk'),it=(CAB.items||[]).filter(function(i){return i.item_key===k})[0];if(it)cabSet(it,x.getAttribute('data-cbf'),x.checked);cabSync();return}
+  if(x.matches('input[data-cbg]')){cabGrpItems(x.getAttribute('data-cbg'),x.getAttribute('data-cbkind')).forEach(function(i){cabSet(i,x.getAttribute('data-cbf'),x.checked)});cabSync()}});
+document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('[data-cabsave]');if(!s||!window.__tabloCabinetSave||!CAB)return;
+  var out={};(CAB.items||[]).forEach(function(i){if(i.kind==='вільний рядок')return;var a=CABans[i.item_key];out[i.item_key]=(a===CV_ON||a===CV_SL)?a:CV_OFF});
+  document.querySelectorAll('textarea[data-cabt]').forEach(function(t){out[t.getAttribute('data-cabt')]=t.value.trim()});
   var st=document.getElementById('cabst');s.disabled=true;if(st)st.textContent='Зберігаю…';
-  window.__tabloCabinetSave(CABans).then(function(){CABst=(CAB&&CAB.thanks)||'Дякуємо за відповіді! Їх можна змінити будь-коли.';if(CAB)CAB.answered_at=new Date().toISOString();s.disabled=false;if(st)st.textContent=CABst})
+  window.__tabloCabinetSave(out).then(function(){CABans=Object.assign(CABans,out);CABst=(CAB&&CAB.thanks)||'Дякуємо за відповіді!';CAB.answered_at=new Date().toISOString();s.disabled=false;if(st)st.textContent=CABst})
     .catch(function(){s.disabled=false;if(st)st.textContent='Не вдалося зберегти. Спробуйте ще раз за хвилину.'})});
