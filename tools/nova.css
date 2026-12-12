@@ -231,3 +231,7 @@ details.fold[open]>summary{margin-bottom:12px}
 .tw.ovf td:first-child,.tw.ovf th:first-child{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:1px 0 0 var(--line)}
 .tw.ovf tr.ch td:first-child,.tw.ovf tr.zn td:first-child{background:var(--panel2)}
 .ddi[disabled]{cursor:default;opacity:.55}
+
+.simz{background:none;border:0;padding:0;color:var(--c-allegro);font:inherit;cursor:pointer;text-decoration:underline dotted}
+.simc{user-select:none}
+.cbh{font-size:12px;color:var(--mute);margin-top:4px}.cbh:before{content:'⚠ ';color:#d9a441}

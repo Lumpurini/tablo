@@ -10,7 +10,7 @@ SRC = {'classic.html': io.open('classic.html', encoding='utf-8').read()}
 DAY = dict(
  file='stara.html', name='day', logo='lumpurini-logo.svg', other=('stara-night.html', 'Нічна версія', 'night'),
  root=(":root{--bg:#fdfaf7;--panel:#ffffff;--panel2:#f8f0e9;--line:#ebe0d6;--grid:#e9ded4;--fg:#3f342e;--mute:#7b6c62;--dim:#a59689;\n"
-  "--c-allegro:#eb7542;--c-site:#4f8f8f;--c-amazon:#d9a441;--c-ttshop:#d9709b;--c-igd:#9a6f9e;--c-ttd:#6fb0c4;\n"
+  "--c-allegro:#eb7542;--c-site:#3f6fb0;--c-amazon:#4a4f57;--c-ttshop:#c2417a;--c-igd:#7b4fa8;--c-ttd:#2a9bb5;\n"
   "--c-free:#4f8f8f;--c-paid:#d9a441;--c-sales:#4f8f8f;--c-profit:#7fa650;--c-spend:#d9534a;--c-units:#9a6f9e;--c-prev:#b9aca1;\n"
   "--ok:#4d8a2e;--okbg:rgba(127,166,80,.18);--bad:#c8423a;--badbg:rgba(217,83,74,.13)}"),
  map={
@@ -42,7 +42,7 @@ DAY = dict(
 NIGHT = dict(
  file='stara-night.html', name='night', logo='lumpurini-logo-light.svg', other=('stara.html', 'Денна версія', 'day'),
  root=(":root{--bg:#2b231f;--panel:#352c27;--panel2:#41362f;--line:#4f423a;--grid:#55473e;--fg:#f6ede5;--mute:#c4b4a7;--dim:#958478;\n"
-  "--c-allegro:#f08a5c;--c-site:#7fbcbc;--c-amazon:#e3b85c;--c-ttshop:#e58fb2;--c-igd:#b993bd;--c-ttd:#8cc6d8;\n"
+  "--c-allegro:#f08a5c;--c-site:#7fa3d8;--c-amazon:#a9b0ba;--c-ttshop:#e07aa6;--c-igd:#a986d0;--c-ttd:#5cc0d8;\n"
   "--c-free:#7fbcbc;--c-paid:#e3b85c;--c-sales:#7fbcbc;--c-profit:#a3c773;--c-spend:#ee7d72;--c-units:#b993bd;--c-prev:#857469;\n"
   "--ok:#b4d889;--okbg:rgba(163,199,115,.18);--bad:#f39489;--badbg:rgba(238,125,114,.18)}"),
  map={
