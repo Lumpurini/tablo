@@ -517,6 +517,7 @@ details.fold[open]>summary{margin-bottom:12px}
 .simc{user-select:none}
 .cbh{font-size:12px;color:var(--mute);margin-top:4px}.cbh:before{content:'⚠ ';color:#d9a441}
 .crpl{display:inline-block;font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;vertical-align:2px;margin-left:4px}
+.fsrcl{font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px}
 
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
@@ -1198,13 +1199,13 @@ var SRC_UA={meta:'Meta',tiktok:'TikTok',other:'Решта'};
 function p1(x){return x==null?'—':nf(x,1)+' %'}
 var FCOL=['#4f8f8f','#6fb0c4','#9a6f9e','#d9709b','#d9a441','#d9a441','#7fa650'];
 /* крок воронки має один колір у всіх воронках (критик 12.12) */
-var FSTEP=[[/зайшл|візит|сеанс/i,'#4f8f8f'],[/перегля|товар/i,'#6fb0c4'],[/кошик/i,'#9a6f9e'],[/оформл/i,'#d9709b'],[/доставк/i,'#d9a441'],[/оплат/i,'#d9a441'],[/купил|покуп/i,'#7fa650']];
+var FSTEP=[[/зайшл|візит|сеанс/i,'#4f8f8f'],[/перегля|товар/i,'#6fb0c4'],[/кошик/i,'#9a6f9e'],[/оформл/i,'#d9709b'],[/доставк/i,'#d9a441'],[/оплат/i,'#9aa86b'],[/купил|покуп/i,'#7fa650']];
 function fnCol(n,i){n=String(n||'');for(var k=0;k<FSTEP.length;k++)if(FSTEP[k][0].test(n))return FSTEP[k][1];return FCOL[i%FCOL.length]}
 function fnDiagram(steps,small){var u0=+steps[0].users||0;if(!u0)return '<div class="mut">Заходів за період не було.</div>';
   var w=steps.map(function(st){return Math.max(14,Math.sqrt((+st.users||0)/u0)*100)}),h='<div class="fd'+(small?' cmp':'')+'">';
-  steps.forEach(function(st,i){var a=w[i],b=i<steps.length-1?w[i+1]:w[i],c=fnCol(st.step_name,i);
+  steps.forEach(function(st,i){var a=w[i],b=i<steps.length-1?w[i+1]:w[i],c=fnCol(st.step_name,i),db=st.source==='замовлення в базі';
     h+='<div class="frw"><div class="fs"><div class="ftz" style="background:'+c+';clip-path:polygon('+(50-a/2).toFixed(1)+'% 0,'+(50+a/2).toFixed(1)+'% 0,'+(50+b/2).toFixed(1)+'% 100%,'+(50-b/2).toFixed(1)+'% 100%)"></div><b>'+num(st.users)+'</b></div>'+
-      '<div class="fx"><div class="fnm"><i style="background:'+c+'"></i>'+esc(st.step_name)+'</div><div class="fp">'+(i?'<span style="color:'+c+'">'+p1(st.pct_of_prev_step)+'</span> від попереднього кроку'+(small?'':' · '+p1(st.pct_of_first_step)+' від усіх, хто зайшов'):(small?'початок шляху':'усі, хто зайшов на сайт'))+'</div></div></div>'});
+      '<div class="fx"><div class="fnm"><i style="background:'+c+'"></i>'+esc(st.step_name)+(db?' <span class="fsrcl">замовлення в базі</span>':'')+'</div><div class="fp">'+(db?'<span style="color:'+c+'">'+p1(st.pct_of_first_step)+'</span> від усіх, хто зайшов'+(st.ga4_users!=null&&!small?' · Google бачив '+num(st.ga4_users):''):i?'<span style="color:'+c+'">'+p1(st.pct_of_prev_step)+'</span> від попереднього кроку'+(small?'':' · '+p1(st.pct_of_first_step)+' від усіх, хто зайшов'):(small?'початок шляху':'усі, хто зайшов на сайт'))+'</div></div></div>'});
   return h+'</div>'}
 var EU_UA={'Poland':'Польща','Czechia':'Чехія','Germany':'Німеччина','United Kingdom':'Велика Британія','Ireland':'Ірландія','Sweden':'Швеція','Spain':'Іспанія','France':'Франція','Cyprus':'Кіпр','Slovakia':'Словаччина','Hungary':'Угорщина','Austria':'Австрія','Netherlands':'Нідерланди','Norway':'Норвегія','Italy':'Італія','Romania':'Румунія','Lithuania':'Литва','Belgium':'Бельгія','Switzerland':'Швейцарія','Denmark':'Данія','Finland':'Фінляндія','Latvia':'Латвія','Estonia':'Естонія','Bulgaria':'Болгарія','Portugal':'Португалія','Greece':'Греція','Croatia':'Хорватія','Serbia':'Сербія','Slovenia':'Словенія','Belarus':'Білорусь','Albania':'Албанія','Moldova':'Молдова','Luxembourg':'Люксембург','Iceland':'Ісландія','Malta':'Мальта','Bosnia & Herzegovina':'Боснія і Герцеговина','North Macedonia':'Північна Македонія','Montenegro':'Чорногорія','Türkiye':'Туреччина','Turkey':'Туреччина','Russia':'Росія','Kosovo':'Косово','Georgia':'Грузія'};
 var MKT='<div class="mkt"><b>Ринок: Європа.</b> Усі показники — лише по Європі (без України, Росії, Білорусі).</div>';
@@ -1316,7 +1317,8 @@ function pageFunnel(){fnLoad();
   h+=fnTiles(P,all,ga,ab);
   var f;if(ga)f=fnDiagram(all.steps,false);
   else f='<div class="mut">'+noGa+'</div>';
-  h+=card('Шлях покупця','Скільки людей дійшло до кожного кроку і який відсоток перейшов із попереднього',f,ga?'Число всередині — люди, що дійшли до кроку. Людина рахується один раз за період. Ширина смуг умовна: звуження показане наочно, не в точному масштабі.'+(all.steps.some(function(x){return x.pct_of_prev_step>100})?' Крок може бути більшим за попередній: Google Analytics фіксує подію «вказали оплату» не в усіх покупців.':''):'');
+  var gdb=ga&&all.steps.some(function(x){return x.source==='замовлення в базі'});
+  h+=card('Шлях покупця','Скільки людей дійшло до кожного кроку і який відсоток перейшов із попереднього'+(gdb?'. Кроки до оплати за даними Google, «Купили» — реальні замовлення в базі':''),f,ga?'Число всередині — люди, що дійшли до кроку. Людина рахується один раз за період. Ширина смуг умовна: звуження показане наочно, не в точному масштабі.'+(all.steps.some(function(x){return x.pct_of_prev_step>100&&x.source!=='замовлення в базі'})?' Крок може бути більшим за попередній: Google Analytics фіксує подію «вказали оплату» не в усіх покупців.':'')+(gdb?' Замовлень у базі буває більше, ніж людей на кроці «Вказали оплату»: Google бачить не всіх покупців, тому для «Купили» показано частку від усіх, хто зайшов.':''):'');
   var sg=gs.filter(function(g){return g.source_group!=='all'}),t;
   if(ga&&sg.length)t='<div class="row" style="margin-bottom:0">'+sg.map(function(g){return '<div class="fsrc"><h4>'+(SRC_UA[g.source_group]||esc(g.source_group))+'<small>'+({meta:'Facebook та Instagram',tiktok:'реклама TikTok',other:'прямі заходи, пошук Google, інші сайти'}[g.source_group]||'&nbsp;')+'</small></h4>'+fnDiagram(g.steps||[],true)+'</div>'}).join('')+'</div>';
   else t='<div class="mut">'+noGa+'</div>';
