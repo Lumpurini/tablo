@@ -849,6 +849,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
       '<div class="card bgc"><div class="kl">Гроші на складі</div><div class="bgr">'+donut(suV,allV,'#f87171',pc+' %','зайве')+'<div class="bgt"><div><span class="lg" style="background:#f87171"></span>Надлишок<b class="rd">'+num(suV)+' zł</b></div><div><span class="lg" style="background:#2a3040"></span>Увесь склад<b>'+num(allV)+' zł</b></div><p>Більше половини грошей складу лежить у товарі, якого вистачить довше ніж на 5 місяців.</p></div></div></div>'+
       '<div class="card bgc"><div class="kl">Товари</div><div class="bgr">'+donut(nS,nAll,'#fbbf24',num(nS),'із '+num(nAll))+'<div class="bgt"><div><span class="lg" style="background:#fbbf24"></span>Товарів із надлишком<b>'+num(nS)+' із '+num(nAll)+'</b></div>'+(+T.surplusIncomingUnits>0?'<div class="inc">і ще їде<b class="grow">'+num(T.surplusIncomingUnits)+' шт</b></div><p>До '+num(nG)+' товарів, які вже в надлишку, їде поставка: надлишок зросте.</p>':'<p>До товарів у надлишку зараз нічого не їде.</p>')+'</div></div></div>'+
       '<div class="card bgc stg'+(noT?' wait':'')+'"><div class="kl">Зберігання надлишку за місяць</div>'+(noT?'<div class="bgw">чекаємо тариф складу від Антона</div><p>Щойно буде тариф за кубічний метр, тут з’явиться сума, яку ми щомісяця платимо за зберігання зайвого товару.</p>':'<div class="bgn">'+num(T.storageCostPerMonth)+' zł</div><div class="prl">оцінка</div><p>Об’єм надлишку × тариф складу '+f2(T.storageTariffPlnPerM3,2)+' zł за м³ на місяць: оцінка за рахунками складу, точність ±15 %.</p>')+'</div></div>';
+    if(typeof surBars==='function')h+=surBars(its);
     t='<div class="tsw"><button class="chip'+(S.so!=='val'?' on':'')+'" data-set="so=end">Найповільніші</button><button class="chip'+(S.so==='val'?' on':'')+'" data-set="so=val">Найбільша сума</button></div><div class="tw"><table><tr><th>Товар</th><th>Залишок, шт</th><th>Ще їде, шт</th><th>Надлишок, zł</th><th>Продано<br>за 30 днів</th><th>Вистачить,<br>місяців</th><th>Зберігання,<br>zł/міс'+(noT?'':'<br><span class="prl2">оцінка</span>')+'</th><th>Акція</th></tr>';
     its.forEach(function(x){var pr=x.activePromo;
       t+='<tr class="fr">'+nm(x)+'<td>'+num(x.stock)+'</td>'+
@@ -858,7 +859,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
         '<td>'+(x.storageCostPerMonth!=null?num(x.storageCostPerMonth):'<span class="mut">—</span>')+'</td>'+
         '<td class="act pr">'+(pr?'<span class="pn1">'+esc(pr.name)+'</span>'+(pr.until?'<div class="sm" style="max-width:none">до '+dsh(pr.until)+'</div>':''):'<span class="cl">Акції немає</span><span class="qm"'+tipAttr('Акції немає',[],'Чому немає акції?')+'>?</span>')+'</td></tr>'});
     t+='</table></div>';
-    h+=card('Довідка по товарах: що залишиться після 5 місяців продажів','Сума — за собівартістю.',t,
+    h+=(typeof fold==='function'?fold.bind(null,'sur_tbl'):card)('Довідка по товарах: що залишиться після 5 місяців продажів','Сума — за собівартістю.',t,
       'Жовте число в колонці «Ще їде» означає, що товар уже в надлишку, а поставка з ним ще в дорозі: надлишок зросте. '+(noT?'Вартість зберігання з’явиться, щойно буде внесено тариф складу за кубічний метр. ':'')+'Порядок рядків перемикається кнопками над таблицею.');
     return h}
   if(!soon){
@@ -894,10 +895,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
   its.sort(function(a,b){var d=(urg(b)?1:0)-(urg(a)?1:0);if(!d&&!urg(a))d=dz(b)-dz(a);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
   function zl(v){return v==null?'—':num(v)+' zł'}
   var mTip=tipAttr('Маржинальний збиток',[],'Маржа однієї штуки (продаж без ПДВ мінус собівартість за '+pmN+', без реклами й комісій) × поточний темп на день. За день — лише товари, яких уже немає на складі. До приходу — усі товари зі списку, помножено на дні на нулі.');
-  h+='<div class="grid">'+kpi('Немає на складі',nn(T.outOfStockCount!=null?T.outOfStockCount:T.outOfStock),'','товарів на нулі зараз')+
-    kpi('Закінчаться до приходу',T.endsSoonCount!=null?nn(T.endsSoonCount-(T.outOfStockCount||0)):'—','','товарів ще є, але закінчаться раніше, ніж приїде новий')+
-    kpi('Маржинальний збиток за день','<span class="hq"'+mTip+'>'+zl(T.lostMarginPerDay)+'</span>','','через товари, яких уже немає; наведіть мишку')+
-    kpi('Збиток до приходу','<span class="hq"'+mTip+'>'+zl(T.lostMarginUntilArrival)+'</span>','','маржа, яку втратимо, поки товар не приїде')+'</div>';
+  if(typeof soonLine==='function')h+=soonLine(its,M.stockDay,arr0,T);
   t='<div class="tw"><table><tr><th>Товар</th><th>Залишок</th><th>Продано<br>за 30 днів</th><th><span class="hq"'+paceTip+'>Поточний темп<br>на день</span></th><th>Вистачить<br>на днів</th><th>Закінчиться</th><th>Найближчий<br>прихід</th><th>Днів на нулі<br>до приходу</th></tr>';
   its.forEach(function(x){var out=+x.stock===0,dw=dz(x);
     t+='<tr class="fr">'+nm(x)+'<td>'+num(x.stock)+' шт</td><td>'+nn(x.sold30)+'</td><td>'+pace(x)+'</td>'+
@@ -907,7 +905,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
       '<td class="ord"'+(x.lostMarginUntilArrival!=null?tipAttr('Збиток до приходу',[['Маржа однієї штуки',zl(x.marginPerUnit),'#7f8aa3'],['Збиток за день',zl(x.lostMarginPerDay),'#f87171'],['Збиток до приходу',zl(x.lostMarginUntilArrival),'#f87171']]):'')+'>'+(+dw>0?'<b class="badn">'+num(dw)+'</b>':'<span class="mut">0</span>')+'</td></tr>'});
   t+='</table></div>';
   if(typeof soonPat==='function')h+=soonPat();
-  h+=card('Що закінчиться раніше, ніж приїде','У списку лише товари, які будуть на нулі раніше, ніж може приїхати новий: до свого найближчого приходу, а якщо поставки з товаром немає — до '+(arr0?dsh(arr0):'дати можливого замовлення')+'.',t,
+  h+=(typeof fold==='function'?fold.bind(null,'soon_tbl'):card)('Таблиця: що закінчиться раніше, ніж приїде','У списку лише товари, які будуть на нулі раніше, ніж може приїхати новий: до свого найближчого приходу, а якщо поставки з товаром немає — до '+(arr0?dsh(arr0):'дати можливого замовлення')+'.',t,
     'Спершу йдуть товари без приходу, далі за кількістю днів на нулі. «Днів на нулі до приходу» — скільки днів товару не буде в продажу; наведіть мишку на цифру, щоб побачити збиток. Дати наступних 12 місяців показано без року.');
   return h}
 
@@ -969,12 +967,12 @@ function pageEurope(){var p=euPer(),g=euGet(p),B=g.B,h=periodSeg('ep',p);
   h+='<div class="row r21">'+card('Карта Європи','Країна доставки замовлення, усі канали продажу. Наведіть на країну.',map,'<span class="mlg"><i style="background:#f97316"></i>були замовлення (чим темніше, тим більші продажі)</span><span class="mlg"><i style="background:var(--grid)"></i>не було</span>').replace('<div class="card">','<div class="card w2">')+
     card('Країни','Замовлення й продажі без ПДВ '+VAT,list).replace('<div class="card">','<div class="card w1">')+'</div>';
   var rest=C.filter(noPL),it=function(A){return A.map(function(c){return {name:c._n,value:+c.sales_net_pln||0,color:c._col,tv:zl(c.sales_net_pln)}})};
-  h+='<div style="height:16px"></div><div class="row">'+card('Уся Європа','Частка країн у продажах без ПДВ',ring(it(C),short(tot),'zł'))+
-    card('Європа без Польщі','Ті самі країни, якщо Польщу прибрати',out>0?ring(it(rest),short(out),'zł'):'<div class="mut">Замовлень з інших країн Європи за період не було.</div>')+'</div>';
+  h+='<div style="height:16px"></div>'+(
+    card('Європа без Польщі','Ті самі країни, якщо Польщу прибрати',out>0?ring(it(rest),short(out),'zł'):'<div class="mut">Замовлень з інших країн Європи за період не було.</div>'));
   var chs=[];(B.channels||[]).forEach(function(x){if(chs.indexOf(x.channel)<0)chs.push(x.channel)});
   if(chs.length){var tb=chs.map(function(ch){var rows=(B.channels||[]).filter(function(x){return x.channel===ch&&x.cc!=='RU'&&x.cc!=='BY'&&+x.orders>0}).sort(function(a,b){return (+b.sales_net_pln||0)-(+a.sales_net_pln||0)});
       return '<div><div style="font-weight:600;margin:0 0 8px">'+esc((rows[0]||{}).channel_name||ch)+'</div>'+euTable(rows,euSum(rows,'sales_net_pln'))+'</div>'}).join('');
-    h+='<div style="height:16px"></div>'+card('Довідка: країни по каналах','Замовлення й продажі без ПДВ '+VAT,'<div class="socf">'+tb+'</div>')}
+    h+='<div style="height:16px"></div>'+(typeof fold==='function'?fold.bind(null,'eu_ch'):card)('Довідка: країни по каналах','Замовлення й продажі без ПДВ '+VAT,'<div class="socf">'+tb+'</div>')}
   return h}
 function euCol(sh,thr){return sh==null?'var(--c-prev)':sh*100>thr?'#ef4444':sh*100>10?'#f59e0b':'#22c55e'}
 function euBar(lab,val,sh,mx,thr){return '<div class="kb"><div class="kbh"><span class="kbl">'+lab+'</span><b>'+val+'</b></div><span class="kbt eut">'+(sh==null?'':'<i style="width:'+Math.max(1.5,sh*100/mx*100).toFixed(1)+'%;background:'+euCol(sh,thr)+'"></i>')+'<em style="left:'+(thr/mx*100).toFixed(1)+'%"></em></span></div>'}
@@ -1111,8 +1109,7 @@ function pageCost(){costLoad();var r=pRange('q3'),wac={},sk=[];(D.stock&&D.stock
   function mg(c){var a=agg(r,isCh(c));return a.net?a.gp/a.net:null}
   var h='<div class="cbar"><div class="mut">Ціни й маржа — за '+pName('q3')+', без ПДВ. Собівартість — середня по залишку на '+dmy(D.stock&&D.stock.date||'')+'.</div>'+(canCalc()?'<div class="cbtns"><button class="cbtn pri" data-go="tab=actin">+ Прихід</button><button class="cbtn" data-go="tab=actfix">Корекція</button></div>':'')+'</div>';
   h+='<div class="grid">'+kpi('Маржа Shopify',pct(mg(SHOP)),'','валовий прибуток від продажів без ПДВ')+kpi('Маржа Allegro',pct(mg('Allegro')),'','так само, як у розділі «Продажі»')+
-    kpi('Собівартість до закупівлі',sp?'×'+nf((sp+sl)/sp,2):'—','',sp?'у скільки разів собівартість більша за ціну закупівлі':'чекаємо дані з калькулятора')+
-    kpi('Доставка й розмитнення',sp?pct(sl/(sp+sl)):'—','',sp?'частка в собівартості':'чекаємо дані з калькулятора')+'</div>';
+    kpi('Собівартість до закупівлі',sp?'×'+nf((sp+sl)/sp,2):'—','',sp?'доставка й мито — '+pct(sl/(sp+sl))+' собівартості':'чекаємо дані з калькулятора')+'</div>';
   var mx=Math.max.apply(null,rows.map(function(x){return x.cost}))||1;
   function mc(o){if(!o.u)return '<span class="mut">—</span>';var m=o.gp/o.net;return '<div class="cpm"><b>'+zl(o.net/o.u)+'</b><span class="pill '+(m>=0.5?'up':m>=0.35?'na':'down')+'">'+nf(m*100,0)+' %</span></div>'}
   var t='<div class="tw"><table class="costt"><tr><th>Товар</th><th>Закупівля</th><th>Доставка й мито</th><th>Собівартість</th><th>Коефіцієнт</th><th>Shopify: ціна · маржа</th><th>Allegro: ціна · маржа</th></tr>';
@@ -1120,7 +1117,10 @@ function pageCost(){costLoad();var r=pRange('q3'),wac={},sk=[];(D.stock&&D.stock
     t+='<tr><td>'+pcell(x.sku)+'</td><td>'+(x.pu?zl(x.pu):'<span class="mut">—</span>')+'</td><td>'+(x.lg?zl(x.lg)+' <span class="mut">'+nf(x.lg/(x.pu+x.lg)*100,0)+' %</span>':'<span class="mut">—</span>')+'</td>'+
       '<td><b>'+zl(x.cost)+'</b><span class="cmb"><i style="width:'+wp.toFixed(1)+'%;background:var(--c-paid)"></i><i style="width:'+(w-wp).toFixed(1)+'%;background:var(--c-spend)"></i></span></td><td>'+(k?'×'+nf(k,2):'<span class="mut">—</span>')+'</td><td>'+mc(x.ch[0])+'</td><td>'+mc(x.ch[1])+'</td></tr>'});
   t+='</table></div>';
-  h+=card('Собівартість і маржа по товарах','Смужка під собівартістю: жовта частина — закупівля, червона — доставка й мито. Маржа зелена від 50 %, сіра 35–50 %, червона нижче 35 %',t,
+  var K=rows.filter(function(x){return x.pu&&x.lg}).sort(function(a,b){return b.cost/b.pu-a.cost/a.pu}),km=Math.max.apply(null,K.map(function(x){return x.cost}).concat([1]));
+  if(K.length)h+='<div style="height:16px"></div>'+card('Де товар дорожчає найбільше','Собівартість штуки: жовте — закупівля, червоне — доставка й мито. Зверху товари, у яких доставка й мито найбільше збільшують ціну закупівлі. Клік відкриває картку товару.',
+    '<div class="hb">'+K.map(function(x){return '<div class="hbr" data-go="card=p:'+esc(x.sku)+'" style="cursor:pointer"><span><b>'+esc(pname(x.sku))+'</b></span><span class="hbt"><i style="width:'+(x.pu/km*100).toFixed(1)+'%;background:var(--c-paid)"></i><i style="left:'+(x.pu/km*100).toFixed(1)+'%;width:'+(x.lg/km*100).toFixed(1)+'%;background:var(--c-spend);border-radius:0 5px 5px 0"></i></span><span class="hbv"><b>×'+nf(x.cost/x.pu,2)+'</b> <span class="mut">· '+zl(x.cost)+'</span></span></div>'}).join('')+'</div>')+'<div style="height:16px"></div>';
+  h+=(typeof fold==='function'?fold.bind(null,'cost_tbl'):card)('Собівартість і маржа по товарах','Смужка під собівартістю: жовта частина — закупівля, червона — доставка й мито. Маржа зелена від 50 %, сіра 35–50 %, червона нижче 35 %',t,
     (B?'Закупівля й доставка — частки середньої собівартості в тій пропорції, як у партіях калькулятора. ':'Закупівлю й доставку покаже калькулятор, коли для табло з\'явиться доступ лише на читання. ')+'Коефіцієнт — собівартість ÷ ціна закупівлі. Маржа — валовий прибуток (ціна без ПДВ мінус собівартість) від ціни без ПДВ, як у розділі «Продажі». Комісій, доставки до покупця й реклами тут немає.');
   return h}
 function canCalc(){var u=window.TABLO_USER;return !!(u&&(u.actions||[]).indexOf('calc')>=0)}

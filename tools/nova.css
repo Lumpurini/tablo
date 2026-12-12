@@ -211,3 +211,14 @@ body.dark .abar.abu{color:#8fd19e}body.dark .abar.abd{color:#f0a097}
 .aigh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.aigf{margin-left:auto;font-size:12px;color:var(--ok)}.aigf.bad{color:var(--bad)}
 .aigd{font-size:13px;margin-top:4px}.aigp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:12px}
 .adweak{border-color:rgba(239,68,68,.45)}.adl{display:grid;gap:8px}.adl a{color:#eb7542}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}details.fold>summary::-webkit-details-marker{display:none}
+.fdt{display:flex;flex-direction:column;gap:2px;min-width:0}.fdt b{font-size:16px}.fdt .desc{margin:0}
+.fdm{margin-left:auto;flex:0 0 auto;font-size:13px;color:#eb7542;font-weight:600;white-space:nowrap}.fdm:after{content:" ▾"}details.fold[open] .fdm:after{content:" ▴"}
+details.fold[open]>summary{margin-bottom:12px}
+.tl{display:grid;gap:10px}.tlr{display:grid;grid-template-columns:minmax(140px,220px) 1fr 90px;gap:12px;align-items:center}.tln b{display:block;font-size:14px}.tln span{font-size:12px;color:var(--mute)}
+.tlb{position:relative;height:22px;background:var(--grid,#efe7e0);border-radius:6px;overflow:hidden}.tlb i{position:absolute;top:0;bottom:0}.tlb .s{background:#5a9a94}.tlb .z{background:#e04f4f}.tlb .w{background:repeating-linear-gradient(45deg,#e04f4f,#e04f4f 4px,#f2a3a3 4px,#f2a3a3 8px)}
+.tlb .a{width:3px;background:var(--fg);opacity:.75}.tlv{text-align:right;font-size:13px}.tlv b{display:block;color:#e04f4f;font-size:15px}
+.tlax{display:grid;grid-template-columns:minmax(140px,220px) 1fr 90px;gap:12px;font-size:11px;color:var(--mute)}.tlax div{position:relative;height:14px}.tlax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.hb{display:grid;gap:8px}.hbr{display:grid;grid-template-columns:minmax(120px,200px) 1fr 120px;gap:12px;align-items:center;font-size:13px}.hbt{height:16px;background:var(--grid,#efe7e0);border-radius:5px;position:relative;overflow:hidden}.hbt i{position:absolute;top:0;bottom:0;left:0;border-radius:5px}.hbt u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg);opacity:.5}.hbv{text-align:right}
+@media(max-width:820px){.tlr,.tlax{grid-template-columns:100px 1fr 64px;gap:8px}.hbr{grid-template-columns:90px 1fr 80px;gap:8px}}
+.fold .fdb>.card,.fold .fdb .card{box-shadow:none}
