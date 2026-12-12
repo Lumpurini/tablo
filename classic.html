@@ -369,7 +369,8 @@ function types(r,q){
   ]}
 function pinfo(sku){if(!sku)return {big:'Без коду товару',small:'знижки та інші рядки замовлень без товару'};var c=(D.catalog||[]).filter(function(x){return x.sku===sku})[0]||{};return {big:c.own||c.name||sku,small:c.own?(c.title&&c.title!==c.own?c.title:(c.name||'')):''}}
 function pname(sku){return pinfo(sku).big}
-function pcell(sku){var p=pinfo(sku);return '<div class="pn"><b class="lnk">'+esc(p.big)+'</b><div>'+esc([p.small,sku].filter(Boolean).join(' · '))+'</div></div>'}
+function nbh(s){return String(s==null?'':s).replace(/-/g,'\u2011')}
+function pcell(sku){var p=pinfo(sku);return '<div class="pn"><b class="lnk">'+esc(p.big)+'</b><div>'+esc([p.small,nbh(sku)].filter(Boolean).join(' · '))+'</div></div>'}
 function stockRow(sku){if(!D.stock||!D.stock.items)return null;return D.stock.items.filter(function(i){return i.sku===sku})[0]||null}
 function stockOf(sku){var x=stockRow(sku);return x&&x.qty!=null?+x.qty:null}
 function zl(x){return (x==null||isNaN(x))?'—':nf(Math.round(x))+' zł'}
@@ -493,7 +494,7 @@ function periodSeg(key,cur,ok,withCur){var it=shownM().slice().reverse().map(fun
 /* Плитка з кільцем: позначка внизу = рівень порівняння (половина кільця), повне кільце = удвічі більше */
 function ringKpi(o){var hasB=o.b!=null&&o.b>0,d=hasB?delta(o.a,o.b):'';if(o.neutral)d=d.replace(/pill (up|down)/,'pill na');
   var mx=Math.max(o.a||0,hasB?o.b:0,0)||1;function bar(lab,val,col,cls){return '<div class="kb'+(cls||'')+'"><div class="kbh"><span class="kbl">'+lab+'</span><b>'+o.fmt(val)+'</b></div><span class="kbt"><i style="width:'+Math.max(1.5,Math.max(0,val)/mx*100).toFixed(1)+'%;background:'+col+'"></i></span></div>'}
-  return '<div class="card rk"><div class="kl">'+o.l+'</div><div class="kv">'+o.fmt(o.a)+(hasB?d:'')+'</div>'+
+  return '<div class="card rk"><div class="kl">'+o.l+'</div><div class="kv">'+(o.a<0?'<span class="negv">'+o.fmt(o.a)+'</span>':o.fmt(o.a))+(hasB?d:'')+'</div>'+
     (hasB?'<div class="kbs">'+bar(o.an,o.a,o.col)+bar(o.bn,o.b,'var(--c-prev)',' prev')+'</div>':'<div class="ks">без порівняння</div>')+(o.sub?'<div class="ks">'+o.sub+'</div>':'')+'</div>'}
 function ringNote(to){return ''}
 
@@ -747,7 +748,7 @@ function cardProduct(sku){var f=function(x){return x.sku===sku},chs=channels().f
   var ms=monthSeries(function(rr){return agg(rr,f)}),x=ms.vals;
   var c1=card('Штуки по місяцях','Стовпчик складається з каналів',bars({cats:ms.cats,fade:ms.fade,fmt:function(n){return num(n)+' шт'},series:chs.map(function(c){return {name:c,color:CH_COLOR[c]||'#94a3b8',values:ms.ms.map(function(mm,i){var rr=mm===curM()?D.meta.current:mRange(mm);return agg(rr,function(y){return y.sku===sku&&y.channel===c}).units})}})}));
   var c2=card('Продажі і прибуток по місяцях','Продажі без ПДВ і валовий прибуток',bars({cats:ms.cats,fade:ms.fade,stacked:false,series:[{name:'Продажі без ПДВ',color:'var(--c-sales)',values:x.map(function(o){return o.net})},{name:'Валовий прибуток',color:'var(--c-profit)',values:x.map(function(o){return o.gp})}]}));
-  var t='<div class="tw"><table><tr><th>Місяць</th><th>Штук</th><th>Продажі</th><th>Валовий прибуток</th><th>Маржа</th>'+chs.map(function(c){return '<th>Ціна з ПДВ, '+esc(c)+'</th>'}).join('')+'</tr>';
+  var t='<div class="tw"><table><tr><th>Місяць</th><th>Штук</th><th>Продажі</th><th>Валовий прибуток</th><th>Маржа</th>'+chs.map(function(c){return '<th>Ціна з ПДВ, '+esc(chName(c))+'</th>'}).join('')+'</tr>';
   ms.ms.slice().reverse().forEach(function(mm){var o=x[ms.ms.indexOf(mm)],cu=mm===curM(),rr=cu?D.meta.current:mRange(mm);
     t+='<tr><td>'+cap(mName(mm))+' '+mm.slice(0,4)+(cu?' <span class="mut">(неповний)</span>':'')+'</td><td>'+num(o.units)+'</td><td>'+money(o.net)+'</td><td>'+money(o.gp)+'</td><td>'+pct(o.net?o.gp/o.net:null)+'</td>'+chs.map(function(c){var a=agg(rr,function(y){return y.sku===sku&&y.channel===c});return '<td>'+(a.units?money(a.gross/a.units):'<span class="mut">—</span>')+'</td>'}).join('')+'</tr>'});
   t+='</table></div>';
@@ -871,7 +872,7 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
     var nOrd=its.filter(function(x){return zo(x)==='order'}).length,tD=+O.targetDays||152;
     h+='<div class="grid">'+kpi('Товарів замовити',num(nOrd),'','із '+num(its.length)+'; темп за останні 30 днів у наявності')+
       kpi('Замовити',tq!=null?num(tq)+' шт':'—','','усі товари разом, з урахуванням MOQ, без поправок людини')+
-      kpi('Об’єм замовлення',tv!=null?'<span class="hq"'+volTip+'>'+f2(tv,1)+' м³</span>':'—','',tc!=null?'≈ '+f2(tc,2)+' контейнера; наведіть мишку':'')+'</div>';
+      kpi('Об’єм замовлення',tv!=null?'<span class="hq"'+volTip+'>'+f2(tv,1)+' м³</span>':'—','',tc!=null?'≈ '+f2(tc,2)+' контейнера':'')+'</div>';
     var ZO={order:0,enough:1,surplus:2,clearance:3},ZN={order:'Замовити',enough:'Запасу вистачає',surplus:'Запас понад 10 місяців',clearance:'Розпродаж'};
     its.sort(function(a,b){var d=ZO[zo(a)]-ZO[zo(b)];if(d)return d;d=oq(b)-oq(a);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
     var ordTip=tipAttr('Замовити за формулою',[],'Поточний темп на день × '+tD+' днів, мінус залишок, мінус товар у дорозі. Без поправок людини: остаточне замовлення складають у дії «Замовлення товару».');
@@ -1108,7 +1109,7 @@ function pageCost(){costLoad();var r=pRange('q3'),wac={},sk=[];(D.stock&&D.stock
   var sp=0,sl=0;rows.forEach(function(x){if(x.pu&&x.lg){sp+=x.pu;sl+=x.lg}});
   function mg(c){var a=agg(r,isCh(c));return a.net?a.gp/a.net:null}
   var h='<div class="cbar"><div class="mut">Ціни й маржа — за '+pName('q3')+', без ПДВ. Собівартість — середня по залишку на '+dmy(D.stock&&D.stock.date||'')+'.</div>'+(canCalc()?'<div class="cbtns"><button class="cbtn pri" data-go="tab=actin">+ Прихід</button><button class="cbtn" data-go="tab=actfix">Корекція</button></div>':'')+'</div>';
-  h+='<div class="grid">'+kpi('Маржа Shopify',pct(mg(SHOP)),'','валовий прибуток від продажів без ПДВ')+kpi('Маржа Allegro',pct(mg('Allegro')),'','так само, як у розділі «Продажі»')+
+  h+='<div class="grid">'+kpi('Маржа Shopify',pct(mg(SHOP)),'','валовий прибуток від продажів без ПДВ')+kpi('Маржа Allegro',pct(mg('Allegro')),'','без комісії, доставки й реклами')+
     kpi('Собівартість до закупівлі',sp?'×'+nf((sp+sl)/sp,2):'—','',sp?'доставка й мито — '+pct(sl/(sp+sl))+' собівартості':'чекаємо дані з калькулятора')+'</div>';
   var mx=Math.max.apply(null,rows.map(function(x){return x.cost}))||1;
   function mc(o){if(!o.u)return '<span class="mut">—</span>';var m=o.gp/o.net;return '<div class="cpm"><b>'+zl(o.net/o.u)+'</b><span class="pill '+(m>=0.5?'up':m>=0.35?'na':'down')+'">'+nf(m*100,0)+' %</span></div>'}
@@ -1121,7 +1122,7 @@ function pageCost(){costLoad();var r=pRange('q3'),wac={},sk=[];(D.stock&&D.stock
   if(K.length)h+='<div style="height:16px"></div>'+card('Де товар дорожчає найбільше','Собівартість штуки: жовте — закупівля, червоне — доставка й мито. Зверху товари, у яких доставка й мито найбільше збільшують ціну закупівлі. Клік відкриває картку товару.',
     '<div class="hb">'+K.map(function(x){return '<div class="hbr" data-go="card=p:'+esc(x.sku)+'" style="cursor:pointer"><span><b>'+esc(pname(x.sku))+'</b></span><span class="hbt"><i style="width:'+(x.pu/km*100).toFixed(1)+'%;background:var(--c-paid)"></i><i style="left:'+(x.pu/km*100).toFixed(1)+'%;width:'+(x.lg/km*100).toFixed(1)+'%;background:var(--c-spend);border-radius:0 5px 5px 0"></i></span><span class="hbv"><b>×'+nf(x.cost/x.pu,2)+'</b> <span class="mut">· '+zl(x.cost)+'</span></span></div>'}).join('')+'</div>')+'<div style="height:16px"></div>';
   h+=(typeof fold==='function'?fold.bind(null,'cost_tbl'):card)('Собівартість і маржа по товарах','Смужка під собівартістю: жовта частина — закупівля, червона — доставка й мито. Маржа зелена від 50 %, сіра 35–50 %, червона нижче 35 %',t,
-    (B?'Закупівля й доставка — частки середньої собівартості в тій пропорції, як у партіях калькулятора. ':'Закупівлю й доставку покаже калькулятор, коли для табло з\'явиться доступ лише на читання. ')+'Коефіцієнт — собівартість ÷ ціна закупівлі. Маржа — валовий прибуток (ціна без ПДВ мінус собівартість) від ціни без ПДВ, як у розділі «Продажі». Комісій, доставки до покупця й реклами тут немає.');
+    (B?'Закупівля й доставка — частки середньої собівартості в тій пропорції, як у партіях калькулятора. ':'Закупівлю й доставку покаже калькулятор, коли для табло з\'явиться доступ лише на читання. ')+'Коефіцієнт — собівартість ÷ ціна закупівлі. Маржа — валовий прибуток (ціна без ПДВ мінус собівартість) від ціни без ПДВ. Комісій, доставки до покупця й реклами тут немає.');
   return h}
 function canCalc(){var u=window.TABLO_USER;return !!(u&&(u.actions||[]).indexOf('calc')>=0)}
 /* Люди й доступи: бачать лише адміністратори (access_me().admin); сервер перевіряє сам */
@@ -1141,7 +1142,7 @@ function pagePeople(){var u=window.TABLO_USER;if(!u||!u.admin)return '<div class
       '<div class="adma">'+AK.map(function(a){var has=acts.indexOf(a.code)>=0;return '<label class="admc"><input type="checkbox" data-admact="'+esc(a.code)+'" data-mail="'+esc(x.email)+'"'+(has?' checked':'')+'> '+esc(a.code==='calc'?'Калькулятор: внесення даних':a.name)+'</label>'}).join('')+
       (x.admin?'<span class="admsw on dis" title="Адміністратора тут вимкнути не можна">Доступ відкрито</span>':'<button class="admsw'+(x.enabled?' on':'')+'" data-admon="'+(x.enabled?0:1)+'" data-mail="'+esc(x.email)+'">'+(x.enabled?'Доступ відкрито':'Доступ закрито')+'</button>')+'</div></div>'}).join('')+'</div></div>';
   h+='<div style="height:16px"></div><div class="card"><h3>Додати людину</h3><div class="desc">Людина з’явиться з відкритим доступом</div><form class="admf" id="admadd"><label>Ім’я та прізвище<input name="n" required maxlength="60"></label><label>Робоча пошта<input name="e" type="email" required></label><label>Аватар<select name="s"><option value="f">дівчинка</option><option value="m">хлопчик</option></select></label><button type="submit" class="cbtn pri">Додати</button></form></div>';
-  var L=ADM.d.log||[];if(L.length)h+='<div style="height:16px"></div><details class="card admlog"><summary><h3 style="display:inline">Журнал</h3> <span class="mut">останні '+num(L.length)+' подій</span></summary><div class="tw"><table><tr><th>Коли</th><th>Пошта</th><th>Подія</th><th>Деталі</th></tr>'+L.map(function(e){var dt=new Date(e.at);return '<tr><td>'+dmy(String(e.at).slice(0,10))+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')+'</td><td>'+esc(e.email)+'</td><td>'+esc(ADM_EV[e.event]||e.event)+'</td><td style="white-space:normal;text-align:left">'+esc(typeof e.detail==='string'?e.detail:JSON.stringify(e.detail||''))+'</td></tr>'}).join('')+'</table></div></details>';
+  var L=ADM.d.log||[];if(L.length)h+='<div style="height:16px"></div><details class="card admlog"><summary><h3 style="display:inline">Журнал</h3> <span class="mut">останні '+num(L.length)+' подій</span></summary><div class="tw"><table><tr><th>Коли</th><th>Хто</th><th>Подія</th><th>Деталі</th></tr>'+L.map(function(e){var dt=new Date(e.at);return '<tr><td>'+dmy(String(e.at).slice(0,10))+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')+'</td><td>'+esc(pplName(e.email))+'</td><td>'+esc(ADM_EV[e.event]||e.event)+'</td><td style="white-space:normal;text-align:left">'+esc(typeof e.detail==='string'?e.detail:JSON.stringify(e.detail||''))+'</td></tr>'}).join('')+'</table></div></details>';
   return h}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-admon]');if(b){b.disabled=true;admSet({p_email:b.dataset.mail,p_enabled:b.dataset.admon==='1'},b.dataset.admon==='1'?'Доступ відкрито.':'Доступ закрито.')}});
 document.addEventListener('change',function(e){var c=e.target.closest('[data-admact]');if(!c||!ADM.d)return;var x=(ADM.d.people||[]).filter(function(p){return p.email===c.dataset.mail})[0];if(!x)return;var a=(x.actions||[]).filter(function(k){return k!==c.dataset.admact});if(c.checked)a.push(c.dataset.admact);admSet({p_email:x.email,p_actions:a},'Права змінено.')});
