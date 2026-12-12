@@ -555,7 +555,7 @@ function ueAgg(arr,ms,key){var by={};arr.filter(ueIn(ms)).forEach(function(x){va
 function ue100(o){return o&&o.sale_net_full_pln>0?100*o.earn_full_pln/o.sale_net_full_pln:null}
 function zl100(v){return v==null?'—':nf(v,1)+' zł'}
 function ueCh(c){return CH_COLOR[c]||'#94a3b8'}
-function ueLines(cats,ser,o){o=o||{};var W=o.w||640,H=o.h||260,L=60,R=14,T=16,B=34,n=cats.length;
+function ueLines(cats,ser,o){o=o||{};var W=o.w||640,H=o.h||260,L=60,R=40,T=16,B=34,n=cats.length;
   var vals=[];ser.forEach(function(s){s.values.forEach(function(v){if(v!=null)vals.push(v)})});var mx=Math.max.apply(null,vals.concat([1])),mn=Math.min.apply(null,vals.concat([0]));
   var ticks=axis(mx*1.08,mn),top=Math.max(mx*1.08,ticks[ticks.length-1]),bot=Math.min(mn,ticks[0]);
   var x=function(i){return n>1?L+(W-L-R)*(i/(n-1)):L+(W-L-R)/2},y=function(v){return T+(H-T-B)*(1-(v-bot)/(top-bot))},g='';
