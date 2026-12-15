@@ -154,3 +154,13 @@ for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'),
 # старі адреси пробної версії ведуть на основні
 for f, to in (('nova.html', './'), ('nova-night.html', 'night.html'), ('nova-teal.html', 'teal.html')):
     io.open(f, 'w', encoding='utf-8').write(B.STUB % (to, to))
+
+# ПРОБА анімації появи (Ігор 15.12): anim.html = світла версія + tools/anim.js; основні файли не змінюються
+if os.path.exists('tools/anim.js'):
+    h = io.open('index.html', encoding='utf-8').read()
+    a = io.open('tools/anim.js', encoding='utf-8').read()
+    k = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
+    assert h.count(k) == 1  # усередину головного скрипта, де видно render
+    h = h.replace(k, k[:-6] + a + '\n})();')
+    io.open('anim.html', 'w', encoding='utf-8').write(h)
+    print('ok anim.html')
