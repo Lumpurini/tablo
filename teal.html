@@ -1402,9 +1402,9 @@ function pageSocial(){var okP=shownM().concat(['q3','y']);if(okP.indexOf(S.sp)<0
 
   return h}
 var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
-  ['acq','Огляд','acq',0],['cre','Meta','acq',0,0,'Креативи'],['crt','TikTok','acq',0,0,'Креативи'],
-  ['adsm','Зведення','acq',0,0,'Реклама'],['gads','Google','acq',0,0,'Реклама'],['aalg','Allegro','acq',0,0,'Реклама'],['aamz','Amazon','acq',0,0,'Реклама'],['agpt','ChatGPT','acq',0,0,'Реклама'],
-  ['free','Джерела','acq',0,0,'Безкоштовне залучення'],['soc','Соцмережі','acq',0,0,'Безкоштовне залучення'],
+  ['acq','Залучення покупців','acq',0,1],['cre','Meta','acq',0,0,'Креативи'],['crt','TikTok','acq',0,0,'Креативи'],
+  ['adsm','Реклама','acq',0],['gads','Google','acq',0,0,'Реклама:'],['aalg','Allegro','acq',0,0,'Реклама:'],['aamz','Amazon','acq',0,0,'Реклама:'],['agpt','ChatGPT','acq',0,0,'Реклама:'],
+  ['free','Інші джерела','acq',0],['soc','Соцмережі','acq',0,1],
   ['funnel','Воронка сайту','acq',0],['adal','Реклама: де горить','acq',0,1],
   ['abc','ABC-аналіз','tov',0],['stock','Замовлення зараз','tov',0],['soon','Скоро закінчиться','tov',0],['surplus','Надлишок','tov',0],
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
@@ -1505,7 +1505,7 @@ function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab
   SECS.forEach(function(x){var on=sec===x[0]||(sec==='act'&&x[0]===(S.tab==='order'?'tov':'unit'));sd+='<button class="sb'+(on?' on':'')+'" data-go="tab='+x[2]+'" data-sec="'+x[0]+'" title="'+x[1]+'">'+IC[x[0]]+'<span>'+x[1]+(SOON[x[0]]?'<small class="soon">у розробці</small>':'')+(x[0]==='alr'&&alrN()?'<small class="abadge">'+alrN()+'</small>':'')+'</span></button>';
     if(!on)return;var tb=TABS.filter(function(t){return t[2]===x[0]&&!t[4]}),cur=S.tab==='mgoods'?'goods':S.tab;
     if(tb.length>1||x[0]==='chan'){var g0=null;sd+='<div class="subs">'+tb.map(function(t){var b='';
-      if(t[5]&&t[5]!==g0){g0=t[5];b+='<button class="tab now grp" data-go="tab='+t[0]+'" data-sub="1">'+t[5]+'</button>'}else if(!t[5])g0=null;
+      if(t[5]&&t[5]!==g0){g0=t[5];if(!/:$/.test(t[5]))b+='<button class="tab now grp" data-go="tab='+t[0]+'" data-sub="1">'+t[5]+'</button>'}else if(!t[5])g0=null;
       b+='<button class="tab '+(t[3]?'mon':'now')+(t[5]?' chs sub2':'')+(!S.card&&cur===t[0]?' on':'')+'" data-go="tab='+t[0]+'" data-sub="1">'+t[1]+(SOON[t[0]]?'<small class="soon">у розробці</small>':'')+'</button>';
       if(t[0]==='msources')b+=channels().map(function(c){var r='<button class="tab chs'+(S.card==='s:'+c?' on':'')+'" data-go="card=s:'+esc(c)+'" data-sub="1"><i style="background:'+(CH_COLOR[c]||'#93aeac')+'"></i>'+esc(chName(c))+'</button>';
         if(c===SHOP)r+='<button class="tab mon chs sub2'+(!S.card&&S.tab==='funnel'?' on':'')+'" data-go="tab=funnel" data-sub="1">Воронка</button>';return r}).join('');return b}).join('')+'</div>'}
@@ -1517,7 +1517,7 @@ function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab
   document.getElementById('mbar').innerHTML='<button data-side="open" title="Меню"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>'+secName+'</b>'+(tn&&tn!==secName?'<span>'+tn+'</span>':'');
   document.body.classList.toggle('min',SB.min);document.body.classList.toggle('sopen',SB.open);
   document.body.classList.toggle('agshow',AGENT_ON&&!!window.__tabloAgent&&sec==='tov'&&['stock','soon','surplus'].indexOf(S.tab)>=0&&!S.card);
-  var bc=[secName],h2='';if(S.card&&S.card.charAt(0)==='s')bc.push(tn);if(S.card&&S.card.charAt(0)==='b')bc.push('Партії',esc(tn));if(S.card&&S.card.charAt(0)==='o')bc.push('Замовлення й оплати',esc(tn));if(!S.card){var nsub=TABS.filter(function(t){return t[2]===sec&&!t[4]}).length,tt=TABS.filter(function(t){return t[0]===S.tab})[0]||[];if(tt[5])bc.push(tt[5]);if((nsub>1||sec==='chan'||sec==='econ')&&tn&&tn!==secName)bc.push(tn);
+  var bc=[secName],h2='';if(S.card&&S.card.charAt(0)==='s')bc.push(tn);if(S.card&&S.card.charAt(0)==='b')bc.push('Партії',esc(tn));if(S.card&&S.card.charAt(0)==='o')bc.push('Замовлення й оплати',esc(tn));if(!S.card){var nsub=TABS.filter(function(t){return t[2]===sec&&!t[4]}).length,tt=TABS.filter(function(t){return t[0]===S.tab})[0]||[];if(tt[5])bc.push(tt[5].replace(/:$/,''));if((nsub>1||sec==='chan'||sec==='econ')&&tn&&tn!==secName)bc.push(tn);
     if(S.tab==='stock'&&ST&&ST.meta&&ST.meta.order&&ST.meta.order.arrivalIfOrderedToday){bc.push(dmy(ST.meta.order.arrivalIfOrderedToday));if(ST.meta.order.coverUntil)h2='<div class="h2">Запас розраховано до '+dmy(ST.meta.order.coverUntil)+'</div>'}}
   var h1=bc.map(function(x,i){return i<bc.length-1?'<span class="bcp">'+x+'</span><span class="bcs">/</span>':x}).join('');
   document.getElementById('app').innerHTML='<div class="top"><div><h1>'+h1+'</h1>'+h2+head+'</div></div>'+(GBAR[S.tab]&&!S.card?gBar():'')+body}
@@ -1809,7 +1809,7 @@ function pageCre2(){if(!CRUNTIL)cr2Load(null);
     tile('Продано з креативів','sales','#6fbdb6','реальних замовлень: '+nn(a.orders)+' · продажів на 1 '+unit()+' витрат '+rz(a.roas))+
     tile('Валовий після реклами','profit','#a3c773','продажі мінус собівартість і реклама')+'</div>';
   else{var oa=+a.orders||0,best=ALL.filter(function(c){return +c.period.orders>0}).sort(function(x,y){return (+y.period.orders)-(+x.period.orders)})[0],burn=ALL.filter(function(c){return !(+c.period.orders>0)}).sort(function(x,y){return (+(y.period.spend||{}).pln||0)-(+(x.period.spend||{}).pln||0)})[0];
-    h+='<div class="card crtop"><div class="crtb"><b>'+num(oa)+'</b><span>'+plu(oa,'замовлення','замовлення','замовлень')+' із креативів '+esc(S.cpl)+' за '+aqPer(r)+(b?' '+delta(oa,+b.orders||0)+' <small class="mut">було '+num(+b.orders||0)+' за '+bn+'</small>':'')+'</span></div>'+
+    h+='<div class="card crtop"><div class="crtb"><b>'+num(oa)+'</b><span>'+plu(oa,'замовлення','замовлення','замовлень')+' із креативів '+esc(S.cpl)+(b?' '+delta(oa,+b.orders||0)+' <small class="mut">було '+num(+b.orders||0)+'</small>':'')+'</span></div>'+
       '<div class="crtt"><b>'+num(won(ALL))+'</b> із '+num(ALL.length)+' '+plu(ALL.length,'креативу','креативів','креативів')+' дали замовлення</div><div class="crth">'+
       (best?'<button class="crchip" data-go="card=c:'+esc(best.key)+'@'+esc(best.platform)+'"><small>Найкращий</small><b>'+esc(crName(best))+'</b> '+num(best.period.orders)+' '+plu(+best.period.orders,'замовлення','замовлення','замовлень')+'</button>':'')+
       (burn&&+(burn.period.spend||{}).pln>0?'<button class="crchip" data-go="card=c:'+esc(burn.key)+'@'+esc(burn.platform)+'"><small>Найбільше витрат без замовлень</small><b>'+esc(crName(burn))+'</b> '+mv(burn.period.spend)+'</button>':'')+'</div></div><div style="height:16px"></div>'}
@@ -2424,18 +2424,18 @@ function aqRow(name,sub,go,col,g,gb,tot,parts){var w=tot>0?Math.max(0,g.net)/tot
     '<div class="aqb"><i style="width:'+w.toFixed(1)+'%;background:'+col+'"></i></div></div>'}
 function aqPer(r){var t=S[PK()]==='c'?gSpan(r):gLab();return t.charAt(0).toLowerCase()+t.slice(1)}
 function pageAcq(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):null,an=aqPer(r),paid=G.cre.net+G.adv.net,n=alrN();
-  var h='<div class="card crtop"><div class="crtb"><b>'+money(G.tot)+'</b><span>продажі без ПДВ за '+an+(B?' '+delta(G.tot,B.tot):'')+'</span></div><div class="crtt">Платне залучення дало <b>'+(G.tot>0?nf(paid/G.tot*100,0):'0')+' %</b> продажів, витрачено <b>'+money(G.sp)+'</b>'+(G.sp>0?' (продажі ÷ витрати '+coef(paid,G.sp)+')':'')+'</div>'+
+  var h='<div class="card crtop"><div class="crtb"><b>'+money(G.tot)+'</b><span>продажі без ПДВ'+(B?' '+delta(G.tot,B.tot):'')+'</span></div><div class="crtt">Платне залучення дало <b>'+(G.tot>0?nf(paid/G.tot*100,0):'0')+' %</b> продажів, витрачено <b>'+money(G.sp)+'</b>'+(G.sp>0?' (продажі ÷ витрати '+coef(paid,G.sp)+')':'')+'</div>'+
     (n?'<div class="crth"><button class="crchip" data-go="tab=alr"><small>Потребує уваги</small><b>Тривоги: '+num(n)+'</b> →</button></div>':'')+'</div>';
   h+='<div style="height:16px"></div>'+card('Звідки прийшли покупці','Продажі без ПДВ за джерелом покупця. Натисніть рядок, щоб відкрити розділ','<div class="aql">'+AQG.map(function(g){var x=G[g[0]];return aqRow(g[1],g[2],g[3],g[4],x,B&&B[g[0]],G.tot,aqParts(x.parts,g[0]==='cre'||g[0]==='adv'))}).join('')+'</div>','Замовлення за джерелами база поки не віддає, тому тут продажі. Для Allegro й Amazon продажі з реклами — за даними рекламних кабінетів.');
   return h}
 function pageAdsm(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r).adv,B=q?aqCalc(q).adv:null,P=G.parts,K=Object.keys(P).sort(function(a,b){return P[b].spend-P[a].spend||P[b].net-P[a].net}),n=alrN();
-  var h='<div class="card crtop"><div class="crtb"><b>'+money(G.spend)+'</b><span>витрачено на рекламу за '+aqPer(r)+(B?' '+delta(G.spend,B.spend).replace(/pill (up|down)/,'pill na'):'')+'</span></div><div class="crtt">Продано з реклами на <b>'+money(G.net)+'</b>'+(G.spend>0?', продажі ÷ витрати '+coef(G.net,G.spend):'')+'. Креативи Meta й TikTok тут не рахуються, вони в окремому розділі.</div>'+
+  var h='<div class="card crtop"><div class="crtb"><b>'+money(G.spend)+'</b><span>витрачено на рекламу'+(B?' '+delta(G.spend,B.spend).replace(/pill (up|down)/,'pill na'):'')+'</span></div><div class="crtt">Продано з реклами на <b>'+money(G.net)+'</b>'+(G.spend>0?', продажі ÷ витрати '+coef(G.net,G.spend):'')+'. Креативи Meta й TikTok тут не рахуються, вони в окремому розділі.</div>'+
     (n?'<div class="crth"><button class="crchip" data-go="tab=alr"><small>Де горить</small><b>Тривоги: '+num(n)+'</b> →</button></div>':'')+'</div>';
   h+='<div style="height:16px"></div>'+card('Реклама за каналами','Від найбільших витрат',K.length?'<div class="aql">'+K.map(function(k){return aqRow(esc(k),'','', 'var(--c-spend)',P[k],B&&B.parts[k],G.net,'окрема сторінка каналу в розробці')}).join('')+'</div>':'<div class="mut">За цей період такої реклами не було.</div>');
   return h}
 function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):null,F=G.free,P=F.parts,K=Object.keys(P).sort(function(a,b){return P[b].net-P[a].net});
-  var h='<div class="card crtop"><div class="crtb"><b>'+money(F.net)+'</b><span>продажі сайту без реклами за '+aqPer(r)+(B?' '+delta(F.net,B.free.net):'')+'</span></div><div class="crtt">Це <b>'+(G.tot>0?nf(F.net/G.tot*100,0):'0')+' %</b> усіх продажів. За цих покупців ми не платили рекламі.</div></div>';
-  h+='<div style="height:16px"></div>'+card('Звідки прийшли без реклами','Продажі інтернет-магазину без ПДВ',K.length?'<div class="aql">'+K.map(function(k){var soc=k==='Соцмережі';return aqRow(esc(k),'',soc?'tab=soc':'','var(--c-free)',P[k],B&&B.free.parts[k],F.net,soc?'Instagram, Facebook, TikTok без реклами: пости, профіль, посилання':k==='Пошук Google'?'люди самі знайшли нас у пошуку':'')}).join('')+'</div>':'<div class="mut">За цей період таких продажів не було.</div>');
+  var h='<div class="card crtop"><div class="crtb"><b>'+money(F.net)+'</b><span>продажі сайту без реклами'+(B?' '+delta(F.net,B.free.net):'')+'</span></div><div class="crtt">Це <b>'+(G.tot>0?nf(F.net/G.tot*100,0):'0')+' %</b> усіх продажів. За цих покупців ми не платили рекламі.</div></div>';
+  h+='<div style="height:16px"></div>'+card('Інші джерела: звідки прийшли без реклами','Продажі інтернет-магазину без ПДВ',K.length?'<div class="aql">'+K.map(function(k){var soc=k==='Соцмережі';return aqRow(esc(k),'',soc?'tab=soc':'','var(--c-free)',P[k],B&&B.free.parts[k],F.net,soc?'Instagram, Facebook, TikTok без реклами: пости, профіль, посилання':k==='Пошук Google'?'люди самі знайшли нас у пошуку':'')}).join('')+'</div>':'<div class="mut">За цей період таких продажів не було.</div>');
   return h}
 
 var SB={min:false,open:false};try{SB.min=localStorage.getItem('tabloSideMin')==='1'}catch(e){}

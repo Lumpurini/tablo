@@ -38,9 +38,9 @@ R("'card='+encodeURIComponent(S.card||'')].join('&')}",
 # меню
 a = s.index("var TABS=[['home'"); b = s.index("var SOON={")
 s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
-  ['acq','Огляд','acq',0],['cre','Meta','acq',0,0,'Креативи'],['crt','TikTok','acq',0,0,'Креативи'],
-  ['adsm','Зведення','acq',0,0,'Реклама'],['gads','Google','acq',0,0,'Реклама'],['aalg','Allegro','acq',0,0,'Реклама'],['aamz','Amazon','acq',0,0,'Реклама'],['agpt','ChatGPT','acq',0,0,'Реклама'],
-  ['free','Джерела','acq',0,0,'Безкоштовне залучення'],['soc','Соцмережі','acq',0,0,'Безкоштовне залучення'],
+  ['acq','Залучення покупців','acq',0,1],['cre','Meta','acq',0,0,'Креативи'],['crt','TikTok','acq',0,0,'Креативи'],
+  ['adsm','Реклама','acq',0],['gads','Google','acq',0,0,'Реклама:'],['aalg','Allegro','acq',0,0,'Реклама:'],['aamz','Amazon','acq',0,0,'Реклама:'],['agpt','ChatGPT','acq',0,0,'Реклама:'],
+  ['free','Інші джерела','acq',0],['soc','Соцмережі','acq',0,1],
   ['funnel','Воронка сайту','acq',0],['adal','Реклама: де горить','acq',0,1],
   ['abc','ABC-аналіз','tov',0],['stock','Замовлення зараз','tov',0],['soon','Скоро закінчиться','tov',0],['surplus','Надлишок','tov',0],
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
@@ -55,6 +55,8 @@ s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Пр
 R("'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+'</span></button>';",
   "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrN()?'<small class=\"abadge\">'+alrN()+'</small>':'')+'</span></button>';")
 R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]===(S.tab==='order'?'tov':'unit'));")
+R("if(t[5]&&t[5]!==g0){g0=t[5];b+=", "if(t[5]&&t[5]!==g0){g0=t[5];if(!/:$/.test(t[5]))b+=")
+R("if(tt[5])bc.push(tt[5]);", "if(tt[5])bc.push(tt[5].replace(/:$/,''));")
 R("if(x[0]==='adv'&&(S.tab==='cre'", "if(x[0]==='acq'&&(crTab()")
 R("return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}", "return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'act':'tov'}")
 R("return t?t[2]:'eco'}", "return t?t[2]:(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'unit':'sal')}")
