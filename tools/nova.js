@@ -732,13 +732,13 @@ function orMonths(i,q){var p=+i.pace_per_day||0,have=(+i.stock_units||0)+(+i.inc
 function orCalc(){var st=OR.settings||{},cap=+st.container_m3||0,g=0,n=0,units=0,by={};
   orItems().forEach(function(i){var q=+ORq[i.sku]||0;if(q<=0)return;var v=q*(+i.unit_volume_m3||0);g+=v;units+=q;var s=by[i.supplier]||(by[i.supplier]={p:0,u:0,v:0});s.p++;s.u+=q;s.v+=v});
   ORnv.forEach(function(x){var q=+x.qty||0;if(q<=0)return;var v=q*(+x.vol||0);n+=v;units+=q;var k=x.supplier||'Постачальник не вказаний',s=by[k]||(by[k]={p:0,u:0,v:0});s.p++;s.u+=q;s.v+=v});
-  var res=Math.max(0,+ORres||0);return {cap:cap,g:g,n:n,res:res,free:cap-g-n-res,units:units,by:by}}
-function orCont(){var c=orCalc(),tot=c.g+c.n+c.res,sc=Math.max(c.cap,tot)||1,pc=function(v){return (v/sc*100).toFixed(2)+'%'},over=tot-c.cap;
-  var bar='<div class="orbar">'+(c.g>0?'<i style="width:'+pc(c.g)+';background:#3b82f6"></i>':'')+(c.n>0?'<i style="width:'+pc(c.n)+';background:#8b5cf6"></i>':'')+(c.res>0?'<i class="orres" style="width:'+pc(c.res)+'"></i>':'')+(over>0?'<b class="orcap" style="left:'+pc(c.cap)+'"></b>':'')+'</div>';
+  var res=Math.max(0,+ORres||0);return {cap:cap,g:g,n:n,res:res,free:cap-g-n,units:units,by:by}}
+function orCont(){var c=orCalc(),st=OR.settings||{},tot=c.g+c.n,sc=Math.max(c.cap,tot)||1,pc=function(v){return (v/sc*100).toFixed(2)+'%'},over=tot-c.cap,free=c.cap-tot,sh=+st.new_items_share_pct||0;
+  var bar='<div class="orbar">'+(c.g>0?'<i style="width:'+pc(c.g)+';background:#3b82f6"></i>':'')+(c.n>0?'<i style="width:'+pc(c.n)+';background:#8b5cf6"></i>':'')+(over>0?'<b class="orcap" style="left:'+pc(c.cap)+'"></b>':'')+'</div>';
   function k(l,v,col,sub){return '<div class="ork"><span><i style="background:'+col+'"></i>'+l+'</span><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
-  var resF=orEd()?'<input class="orin orresin" type="number" min="0" step="0.5" data-ores value="'+(Math.round(c.res*100)/100)+'"> м³':m3(c.res);
-  return '<div class="orkh"><div><div class="kl">Контейнер '+m3(c.cap)+'</div><div class="orbig">'+nf((c.g+c.n+c.res)/(c.cap||1)*100,0)+' % заповнено</div></div>'+(over>0?'<div class="orwarn">Переповнення на '+m3(over)+'. Зменште кількість або резерв.</div>':'')+'</div>'+bar+
-    '<div class="orks">'+k('Регулярні товари',m3(c.g),'#3b82f6',num(c.units)+' шт')+(c.n>0||ORnv.length?k('Новинки',m3(c.n),'#8b5cf6'):'')+'<div class="ork"><span><i class="orres"></i>Резерв під новинки</span><b>'+resF+'</b></div>'+k('Вільно',over>0?'0 м³':m3(c.free),'var(--panel2)')+'</div>'}
+  var hint=sh>0&&c.cap>0?'орієнтир новинок ~'+nf(sh,0)+' % ('+m3(c.cap*sh/100)+'), не обмеження':'';
+  return '<div class="orkh"><div><div class="kl">Контейнер '+m3(c.cap)+'</div><div class="orbig">'+nf(tot/(c.cap||1)*100,0)+' % заповнено</div></div>'+(over>0?'<div class="orwarn">Переповнення на '+m3(over)+'. Зменште кількість.</div>':'')+'</div>'+bar+
+    '<div class="orks">'+k('Регулярні товари',m3(c.g),'#3b82f6',num(c.units)+' шт')+(c.n>0||ORnv.length?k('Новинки',m3(c.n),'#8b5cf6',c.cap>0?nf(c.n/c.cap*100,0)+' % контейнера':''):'')+k(c.n>0?'Вільно':'Під новинки лишається',over>0?'0 м³':m3(free),'var(--panel2)',hint)+'</div>'}
 function orSup(){var c=orCalc(),L=Object.keys(c.by).map(function(k){return [k,c.by[k]]}).sort(function(a,b){return b[1].v-a[1].v}),mx=Math.max.apply(null,L.map(function(x){return x[1].v}).concat([0.001]));
   if(!L.length)return '<div class="mut">Ще нічого не замовлено.</div>';
   return '<div class="socp">'+L.map(function(x){var s=x[1];return '<div class="kb"><div class="kbh"><span class="kbl">'+esc(orSn(x[0]))+'</span><b>'+m3(s.v)+' <span class="mut" style="font-weight:400">· '+num(s.p)+' поз. · '+num(s.u)+' шт</span></b></div><span class="kbt"><i style="width:'+Math.max(1.5,s.v/mx*100).toFixed(1)+'%;background:#3b82f6"></i></span></div>'}).join('')+'</div>'}
