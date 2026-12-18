@@ -544,6 +544,7 @@ details.fold[open]>summary{margin-bottom:12px}
 @media(max-width:820px){.crs{justify-content:flex-start;flex-wrap:wrap;gap:6px 12px}}
 .crcb{display:flex;align-items:flex-end;gap:3px;height:136px;border-bottom:1px solid var(--line)}.crcb span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.crcb b{font-size:12px;font-weight:800;margin-bottom:3px}.crcb i{display:block;width:100%;max-width:38px;background:var(--c-units);border-radius:4px 4px 0 0}.crcb i.z{background:var(--line)}.crcb span.inc i{opacity:.45}
 @media(max-width:820px){.crcb{gap:1px}.crcb b{font-size:10px}}
+.st.wa{color:#d97706;background:rgba(245,158,11,.16);border-color:transparent}.crbn{color:#d97706}
 
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
@@ -1752,7 +1753,13 @@ function crType(c){var m=/^([A-Z]{2})-/.exec(c.code||'');return m?m[1]:''}
 function crTypeUa(c){var t=crType(c);return t==='VD'?'відео':t==='ST'?'статика':t==='KR'?'карусель':''}
 function crFew(c){var t=c.total||{},a=c.analysis||{};return (+t.orders||0)<3&&((+t.impressions||0)<2000||(+a.daysLive||0)<3)}
 function crStop(c){return c.status&&c.status!=='ACTIVE'}
-function crTags(c){var a=c.analysis||{},h='';
+/* Вигорання (дослідження 18.12, орієнтир, не правило): частота > 3 за 7 днів; CTR за останні 7 повних днів упав на 20 %+ проти попередніх 7. Один сигнал — увага, два — «вигорів». */
+function crBurn(c){var f=c.frequency&&c.frequency.value!=null?+c.frequency.value:null,D0=(c.days||[]).filter(function(d){return !d.incomplete}),a=D0.slice(-7),b=D0.slice(-14,-7);
+  var ctr=function(A){var i=0,k=0;A.forEach(function(d){i+=+d.impressions||0;k+=+d.clicks||0});return i>=1000?k/i:null},ca=ctr(a),cb=b.length===7?ctr(b):null,drop=ca!=null&&cb>0?1-ca/cb:null;
+  var n=(f!=null&&f>3?1:0)+(drop!=null&&drop>=0.2?1:0);return {n:n,f:f,drop:drop,est:!!(c.frequency&&c.frequency.estimate)}}
+function crBurnTxt(B){var t=[];if(B.f!=null)t.push('одна людина бачила рекламу в середньому '+nf(B.f,1)+' раза за 7 днів'+(B.est?' (оцінка знизу)':''));if(B.drop!=null&&B.drop>=0.2)t.push('кліків на показ стало менше на '+nf(B.drop*100,0)+' % за тиждень');return t.join('; ')}
+function crTags(c){var a=c.analysis||{},h='',B=crStop(c)?{n:0}:crBurn(c);
+  if(B.n)h+='<span class="st '+(B.n>1?'bad':'wa')+'"'+tipAttr(B.n>1?'Ролик вигорів':'Можливе вигорання',[],crBurnTxt(B))+'>'+(B.n>1?'вигорів':'вигорає?')+'</span>';
   if(crStop(c))h+='<span class="st bad">'+esc(ST_UA[c.status]||'зупинено')+'</span>';
   if(crFew(c))h+='<span class="st">мало даних</span>';else if(a.stateUa)h+='<span class="st'+(/winner/.test(a.state||'')?' on':'')+'">'+esc(a.stateUa)+'</span>';
   return h}
@@ -1821,7 +1828,7 @@ function cardCreative(key){var r=gRangeFor('cg');cr2Load(r);var X=CR2[cr2Key(r)]
   if(!X)return back+'<div class="card"><div class="mut">Завантаження даних про креативи…</div></div>';if(X.err)return back+'<div class="card"><div class="mut">Не вдалося отримати дані. Оновіть сторінку за хвилину.</div></div>';
   var c=X.creatives.filter(function(z){return z.key===key})[0];if(!c)return back+'<div class="card"><div class="mut">Креатив не знайдено за цей період.</div></div>';
   var M=X.meta,A=c.analysis||{},x=c.period||{},t=c.total||{},per=dm(M.from)+'–'+dm(M.to),sc=S.cfs==='period'?'period':'total',AS=A[sc]||{};
-  var h=back+'<div style="margin-bottom:14px"><h1 style="font-size:24px">'+esc(crName(c))+(crTypeUa(c)?' <span class="crpl">'+crTypeUa(c)+'</span>':'')+crTags(c)+'</h1><div class="sub">'+(c.sku?'<a class="lnk" data-go="card=p:'+esc(c.sku)+'">'+esc(c.product||c.sku)+'</a>':esc(c.product||'товар не визначено'))+' · реклама в '+esc(c.platform)+' · у рекламі з '+dm(c.firstDay)+(A.daysLive!=null?' ('+num(A.daysLive)+' дн.)':'')+(crStop(c)?' · останній показ '+dm(c.lastDay):'')+'</div></div>'+crCardBar();
+  var h=back+'<div style="margin-bottom:14px"><h1 style="font-size:24px">'+esc(crName(c))+(crTypeUa(c)?' <span class="crpl">'+crTypeUa(c)+'</span>':'')+crTags(c)+'</h1><div class="sub">'+(c.sku?'<a class="lnk" data-go="card=p:'+esc(c.sku)+'">'+esc(c.product||c.sku)+'</a>':esc(c.product||'товар не визначено'))+' · реклама в '+esc(c.platform)+' · у рекламі з '+dm(c.firstDay)+(A.daysLive!=null?' ('+num(A.daysLive)+' дн.)':'')+(crStop(c)?' · останній показ '+dm(c.lastDay):'')+'</div>'+(function(){var B=crBurn(c);return B.f==null&&!B.n?'':'<div class="sub'+(B.n&&!crStop(c)?' crbn':'')+'">'+(B.n&&!crStop(c)?(B.n>1?'Ролик вигорів: ':'Можливе вигорання: '):'Частота: ')+crBurnTxt(B)+'.</div>'})()+'</div>'+crCardBar();
   h+='<div class="grid g3">'+kpi('Замовлень за період '+per,'<span class="crbig">'+nn(x.orders)+'</span>','','із запуску: '+nn(t.orders)+(x.cabinetPurchases!=null?' · кабінет '+esc(c.platform)+' показує '+nn(x.cabinetPurchases):''))+
     kpi('Ціна одного замовлення',+x.orders>0?mv(x.orderCost):'—','',x.orderCostShare!=null&&+x.orders>0?'це '+pct(x.orderCostShare)+' від ціни товару':'витрачено '+mv(x.spend)+' за період')+
     kpi('Де ролик втрачає людей',crFew(c)?'<span class="mut" style="font-size:20px">мало даних</span>':esc(AS.weakStepUa||'—'),'',crFew(c)?'висновок буде після 3 днів і 2 000 показів':AS.leakSide==='after_click'?'після кліку: сторінка, ціна, кошик':AS.leakSide==='before_click'?'до кліку: сам ролик':'порівняно з середнім по '+esc(c.platform))+'</div>';
