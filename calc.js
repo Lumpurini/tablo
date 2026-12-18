@@ -155,7 +155,7 @@
     if (!b) return head() + '<div class="card"><div class="mut">Партію ' + e(id) + ' не знайдено.</div></div>';
     var ro = b.status === 'закрито', step = K.ui.step[id] || (b.results ? 4 : 1), T = batchTotals(b);
     var calc = C.runCalc(b, st.skus), alerts = C.computeAlerts(b, calc, st), errs = alerts.filter(function (a) { return a.level === 'error'; }), warns = alerts.filter(function (a) { return a.level !== 'error'; });
-    var problems = C.validateBatch(b).concat(errs.map(function (a) { return 'Запобіжник: ' + a.text; }));
+    var problems = C.validateBatch(b, st.skus).concat(errs.map(function (a) { return 'Запобіжник: ' + a.text; }));
     var canFinalize = calc.checksumOk && !problems.length;
     var h = head() + '<div class="chd"><button class="back" data-go="tab=cbat">← До партій</button>' + statusPill(b.status) + (b.isCorrection ? '<span class="cst dr">коригування</span>' : '') + (ro ? '<span class="mut">Партія закрита, змінювати її не можна.</span>' : '') + '</div>';
     var fv = num(b.forwarderVolume);
@@ -163,7 +163,7 @@
       ['Імпортні витрати', zl(T.costs), T.outside ? 'ще ' + zl(T.outside) + ' поза собівартістю' : 'усе в собівартості'],
       ['Повна вартість', zl(T.total), T.qty ? 'у середньому ' + zl(T.total / T.qty) + ' за шт' : ''],
       ['Об\'єм', C.fmt(T.vol, 2) + ' м³', fv ? 'експедитор: ' + f2(fv) + ' м³' : 'об\'єм експедитора не внесено']]);
-    h += '<div class="cstp">' + STEPS.map(function (s, i) { return '<button class="' + (step === i + 1 ? 'on' : '') + '" data-ca="step|' + e(id) + '|' + (i + 1) + '"><i>' + (i + 1) + '</i>' + s + (i === 3 && problems.length ? ' <span class="pill down">' + problems.length + '</span>' : '') + '</button>'; }).join('') + '</div>';
+    h += '<div class="cstp">' + STEPS.map(function (s, i) { return '<button class="' + (step === i + 1 ? 'on' : '') + '" data-ca="step|' + e(id) + '|' + (i + 1) + '"><i>' + (i + 1) + '</i>' + s + (i === 3 && problems.length && !ro ? ' <span class="pill down">' + problems.length + '</span>' : '') + '</button>'; }).join('') + '</div>';
     if (step === 1) h += stepBatch(b, ro);
     if (step === 2) h += stepInvoices(b, ro);
     if (step === 3) h += stepCosts(b, ro);
@@ -294,7 +294,7 @@
       else al += warns.map(function (a) { return '<li class="cw">' + e(a.text) + '</li>'; }).join('');
       h += '<div style="height:16px"></div>' + card('Запобіжники', 'Автоматичні перевірки партії за нормами попередніх поставок', '<ol class="cal">' + al + '</ol>');
     }
-    if (calc.warnings.length) h += '<div style="height:16px"></div>' + card('Об\'єм не заповнено', '', '<ol class="cal">' + calc.warnings.map(function (w) { return '<li class="cw">«' + e(w.costType) + '» (' + e(w.document) + '): немає об\'єму для ' + e(w.skusList) + ', тому цю витрату розподілено за вартістю.</li>'; }).join('') + '</ol>');
+    if (calc.warnings.length) h += '<div style="height:16px"></div>' + card('Об\'єм не заповнено', ro ? '' : 'Поки об\'єм не внесено, розрахунок зберегти не можна', '<ol class="cal">' + calc.warnings.map(function (w) { return '<li class="' + (ro ? 'cw' : 'ce') + '">«' + e(w.costType) + '» (' + e(w.document) + '): немає об\'єму для ' + e(w.skusList) + (ro ? ', тому цю витрату розподілено за вартістю.' : '. Цифри нижче попередні: цю витрату тимчасово поділено за вартістю.') + '</li>'; }).join('') + '</ol>');
     return h;
   }
 

@@ -8,7 +8,8 @@
   function fmt(n, d) { d = d === undefined ? 2 : d; if (n === null || n === undefined || isNaN(n)) return "—"; return Number(n).toLocaleString("uk-UA", { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
   const COST_TYPES = ["Фрахт", "Остання миля", "Палетування/маркування", "Зберігання при затримці", "Мито (CŁO)", "Брокер/SAD/оформлення", "Імпортний ПДВ", "Інше"];
-  const CBM_DRIVER_TYPES = ["Фрахт", "Остання миля", "Палетування/маркування", "Зберігання при затримці"];
+  /* Антон 14.12, регламент §5: брокер і митне оформлення за замовчуванням теж за об'ємом. */
+  const CBM_DRIVER_TYPES = ["Фрахт", "Остання миля", "Палетування/маркування", "Зберігання при затримці", "Брокер/SAD/оформлення"];
   const PCS_UNCONFIRMED_NOTE = "кількість у коробці не підтверджена, перевірити";
   function newUuid() {
     if (G.crypto && G.crypto.randomUUID) return G.crypto.randomUUID();
@@ -51,8 +52,8 @@
   function toDbCostLine(batchId, c) {
     return Object.assign({}, c._raw || {}, { id: (c._raw && c._raw.id) || newUuid(), batch_id: batchId, document_number: c.document || null, date: c.date || null, supplier_scope: c.scope, cost_type: c.costType,
       currency: c.currency, amount_currency: num(c.amount), exchange_rate: num(c.exchangeRate),
-      /* Відхилення від коду Антона: якщо дату витрати не міняли, лишаємо дату оплати з бази (у Антона вона перезаписується датою витрати). */
-      payment_date: (c._raw && c._raw.payment_date && (c._raw.date || "") === (c.date || "")) ? c._raw.payment_date : (c.date || null),
+      /* Антон 14.12: у рядку витрати одна дата = дата оплати, від неї курс; пишемо її в обидва стовпці (як у його калькуляторі). */
+      payment_date: c.date || null,
       amount_pln: c.currency === "PLN" ? num(c.amount) : num(c.amount) * num(c.exchangeRate), include_in_cost: !!c.includeInCost,
       driver: c.driver, driver_effective: c.driver, comment: c.comment || null, payee: c.payee || null });
   }
@@ -238,7 +239,16 @@
     const rateCheck = (items, label) => {
       const byCur = {};
       items.forEach(x => { if (x.currency && x.currency !== "PLN" && (num(x.price) > 0 || num(x.amount) > 0)) { const r = num(x.exchangeRate); (byCur[x.currency] = byCur[x.currency] || []).push(r); if (!(r > 0)) add("error", label + ": немає курсу для " + x.currency + " (" + (x.skuArticle || x.document || "рядок") + ")."); } });
-      Object.keys(byCur).forEach(c => { const arr = byCur[c].filter(r => r > 0).sort((p, q) => p - q); if (arr.length < 2) return; const med = arr[Math.floor(arr.length / 2)]; arr.forEach(r => { if (Math.abs(r / med - 1) > 0.05) add("warn", label + ": курс " + c + " " + fmt(r, 4) + " відрізняється від інших у партії (" + fmt(med, 4) + ") більш ніж на 5%."); }); });
+      /* Антон 14.12: товар оплачено у вересні, доставку в грудні — це норма. Порівнюємо курс лише з рядками тієї ж валюти, оплаченими в межах 14 днів. */
+      const dated = items.filter(x => x.currency && x.currency !== "PLN" && num(x.exchangeRate) > 0 && (x.paymentDate || x.date)).map(x => ({ c: x.currency, r: num(x.exchangeRate), t: Date.parse((x.paymentDate || x.date) + "T00:00:00Z") })).filter(x => !isNaN(x.t));
+      const said = {};
+      dated.forEach(x => {
+        const near = dated.filter(y => y.c === x.c && Math.abs(y.t - x.t) <= 14 * 864e5).map(y => y.r).sort((p, q) => p - q);
+        if (near.length < 2) return;
+        const med = near[Math.floor((near.length - 1) / 2)];
+        const key = x.c + "|" + x.r;
+        if (Math.abs(x.r / med - 1) > 0.05 && !said[key]) { said[key] = 1; add("warn", label + ": курс " + x.c + " " + fmt(x.r, 4) + " відрізняється від інших рядків із близькою датою оплати (" + fmt(med, 4) + ") більш ніж на 5%."); }
+      });
     };
     rateCheck(lines, "Інвойси");
     rateCheck(costs, "Витрати");
@@ -280,17 +290,31 @@
     return A;
   }
 
-  function validateBatch(batch) {
+  function validateBatch(batch, skus) {
     const problems = [];
+    /* Антон 14.12: рядок не в PLN без дати оплати, без курсу або з курсом 1 блокує збереження розрахунку. */
+    const fx = (x, date, label) => {
+      if (!x.currency || x.currency === "PLN") return;
+      const r = num(x.exchangeRate);
+      if (!date) problems.push(label + ": валюта " + x.currency + ", але немає дати оплати — курс не визначено");
+      else if (!(r > 0) || Math.abs(r - 1) < 1e-9) problems.push(label + ": валюта " + x.currency + ", курс " + (r > 0 ? "1" : "не вказано") + " — вкажіть курс NBP");
+    };
     (batch.invoiceLines || []).forEach((l, i) => {
       if (!l.skuArticle) problems.push("Рядок інвойсу " + (i + 1) + ": не обрано SKU");
       if (!(num(l.qty) > 0)) problems.push("Рядок інвойсу " + (i + 1) + ": кількість має бути більше 0");
       if (!(num(l.price) > 0)) problems.push("Рядок інвойсу " + (i + 1) + ": ціна має бути більше 0");
+      fx(l, l.paymentDate, "Рядок інвойсу " + (i + 1));
     });
     (batch.costLines || []).forEach((c, i) => {
       if (!c.costType) problems.push("Рядок витрати " + (i + 1) + ": не обрано тип витрати");
       if (!(num(c.amount) > 0)) problems.push("Рядок витрати " + (i + 1) + ": сума має бути більше 0");
+      fx(c, c.date, "Рядок витрати " + (i + 1));
     });
+    /* Антон 14.12: товар без об'єму блокує збереження, якщо є витрата «за об'ємом» (інакше вона мовчки ділиться за вартістю). */
+    if (skus) {
+      let w = []; try { w = runCalc(batch, skus).warnings; } catch (e) { w = []; }
+      w.forEach(x => problems.push("«" + x.costType + "» (" + (x.document || "без №") + ") ділиться за об'ємом, але немає об'єму для " + x.skusList + " — внесіть об'єм із пак-листа або в довідник товарів"));
+    }
     return problems;
   }
 
