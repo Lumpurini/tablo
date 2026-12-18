@@ -165,5 +165,8 @@ if os.path.exists('tools/anim.js'):
     k = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
     assert h.count(k) == 1  # усередину головного скрипта, де видно render
     h = h.replace(k, k[:-6] + a + '\n})();')
+    c0 = "function check(){var w=want();if(w!==ME)location.replace(FILE[w]+location.hash)}"
+    assert h.count(c0) == 1  # проба не перемикається на нічну тему, інакше анімації не видно
+    h = h.replace(c0, "function check(){/* проба анімації: тему не перемикаємо */}")
     io.open('anim.html', 'w', encoding='utf-8').write(h)
     print('ok anim.html')
