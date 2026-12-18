@@ -546,6 +546,12 @@ details.fold[open]>summary{margin-bottom:12px}
 @media(max-width:820px){.crcb{gap:1px}.crcb b{font-size:10px}}
 .st.wa{color:#d97706;background:rgba(245,158,11,.16);border-color:transparent}.crbn{color:#d97706}
 .orbt{margin-left:auto;display:inline-flex;gap:8px;flex-wrap:wrap}
+.crtop{display:grid;gap:10px}.crtb{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.crtb>b{font-size:44px;line-height:1;font-weight:700}.crtb>span{font-size:16px}.crtt{font-size:15px;color:var(--mute)}.crtt b{color:var(--fg)}
+.crth{display:flex;gap:10px;flex-wrap:wrap}.crchip{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--fg);font:inherit;font-size:14px;cursor:pointer;text-align:left}.crchip small{color:var(--mute);font-size:12px;width:100%}.crchip:hover{border-color:var(--mute)}
+.crhi{color:#ee7d72;font-weight:600}
+.aql{display:grid;gap:0}.aqr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:6px 18px;padding:14px 4px;border-top:1px solid var(--line);align-items:start}.aqr:first-child{border-top:0}.aqr.go{cursor:pointer}.aqr.go:hover{background:var(--panel2)}
+.aqr b{font-size:17px}.aqr small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.aqv b{font-size:22px;margin-right:8px}.aqb{grid-column:1/-1;height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}.aqb i{display:block;height:100%;border-radius:4px}
+@media(max-width:820px){.aqr{grid-template-columns:minmax(0,1fr)}.crtb>b{font-size:36px}}
 
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
@@ -1396,7 +1402,10 @@ function pageSocial(){var okP=shownM().concat(['q3','y']);if(okP.indexOf(S.sp)<0
 
   return h}
 var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
-  ['cre','Креативи','acq',0],['funnel','Воронка сайту','acq',0],['soc','Соцмережі','acq',0],['adal','Реклама: де горить','acq',0],
+  ['acq','Огляд','acq',0],['cre','Meta','acq',0,0,'Креативи'],['crt','TikTok','acq',0,0,'Креативи'],
+  ['adsm','Зведення','acq',0,0,'Реклама'],['gads','Google','acq',0,0,'Реклама'],['aalg','Allegro','acq',0,0,'Реклама'],['aamz','Amazon','acq',0,0,'Реклама'],['agpt','ChatGPT','acq',0,0,'Реклама'],
+  ['free','Джерела','acq',0,0,'Безкоштовне залучення'],['soc','Соцмережі','acq',0,0,'Безкоштовне залучення'],
+  ['funnel','Воронка сайту','acq',0],['adal','Реклама: де горить','acq',0,1],
   ['abc','ABC-аналіз','tov',0],['stock','Замовлення зараз','tov',0],['soon','Скоро закінчиться','tov',0],['surplus','Надлишок','tov',0],
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
   ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0,1],['ret','Повернення','dlv',0],
@@ -1404,7 +1413,7 @@ var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
   ['calc','Калькулятор собівартості','act',0],['order','Замовлення товару','act',0],['cbat','Партії','act',0,1],['cwac','Середня собівартість','act',0,1],['csku','Товари','act',0,1],['cord','Замовлення й оплати','act',0,1],['csup','Постачальники','act',0,1],
   ['admin','Огляд','adm',0],['people','Люди й доступи','adm',0],['acts','Права на дії','adm',0],['ajr','Журнал','adm',0],['aint','Інтеграції','adm',0],['abot','Боти','adm',0],['adoc','Скіли й документи','adm',0],
   ['cab','Мої дії й патерни','cab',0,1],['cabd','Що показувати','cab',0,1],['cabp','Про що сповіщати','cab',0,1],['cabv','Вигляд','cab',0,1]];
-var SOON={econ:'Тут буде економіка компанії: прибуток, витрати, зарплати.',dlv0:'',deliv0:'',ret:'Тут будуть повернення товарів і їхні причини.',price0:''};
+var SOON={econ:'Тут буде економіка компанії: прибуток, витрати, зарплати.',dlv0:'',deliv0:'',ret:'Тут будуть повернення товарів і їхні причини.',price0:'',gads:'Тут буде реклама Google: пошук і товарні оголошення.',aalg:'Тут буде реклама всередині Allegro.',aamz:'Тут буде реклама всередині Amazon.',agpt:'Тут буде реклама в ChatGPT.'};
 var COST=null,COSTbusy=false;function costLoad(){if(COST||COSTbusy)return;if(!window.__tabloCost){COST={err:1};return}COSTbusy=true;window.__tabloCost().then(function(b){COST=b;COSTbusy=false;render()}).catch(function(){COST={err:1};COSTbusy=false;render()})}
 function pageCost(){costLoad();var r=pRange('q3'),wac={},sk=[];(D.stock&&D.stock.items||[]).forEach(function(i){if(+i.qty>0){wac[i.sku]=i.value/i.qty;sk.push(i.sku)}});
   var B=COST&&!COST.err?COST:null,bi={};(B&&B.items||[]).forEach(function(x){bi[x.sku]=x;if(sk.indexOf(x.sku)<0)sk.push(x.sku)});
@@ -1472,7 +1481,7 @@ function hNote(){return '';var Y='Продажі показано по вчор�
   return ''}
 function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab==='mgoods')S.tab='goods';var M=D.meta,cm=curM();var okM=shownM().concat(['q3','y']);if(S.tab==='ads'&&!S.card)okM.push(cm);if(!S.m||okM.indexOf(S.m)<0)S.m=closed().slice(-1)[0]||cm;
   var body;if(S.card){var ck=S.card.charAt(0),cid=S.card.slice(2);body=(ck==='b'||ck==='o')?pageCalc():ck==='s'?cardSource(cid):ck==='c'?cardCreative(cid):ck==='q'?cardProductNow(cid):cardProduct(cid)}
-  else body={cab:pageCab,thr:pageThr,alr:pageAlr4,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,soon:pageStock,surplus:pageStock,home:pageHome,goods:pageUnit2,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCre2,stock:pageStock,deliv:pageDeliv2,people:pagePeople,deu:pageDelEu,ret:pageSoon,price:pagePrice,econ:pageSoon,soc:pageSocial,funnel:pageFunnel,cost:pageCost,order:pageOrder,calc:pageCalc,acts:pageActs,admin:pageAdmin,ajr:pageAjr,aint:pageAint,abot:pageAbot,adoc:pageAdoc,cabd:pageCab,cabp:pageCab,cabv:pageCab,cbat:pageCalc,cwac:pageCalc,csku:pageCalc,cord:pageCalc,csup:pageCalc}[S.tab]();
+  else body={cab:pageCab,thr:pageThr,alr:pageAlr4,adal:pageAlerts,sales:pageSales,abc:pageUnit2,europe:pageEu2,whatif:pageWhatIf,soon:pageStock,surplus:pageStock,home:pageHome,goods:pageUnit2,months:pageMonths,msources:pageMSources,mgoods:pageMGoods,ads:pageAds,cre:pageCre2,crt:pageCre2,acq:pageAcq,adsm:pageAdsm,free:pageFree,gads:pageSoon,aalg:pageSoon,aamz:pageSoon,agpt:pageSoon,stock:pageStock,deliv:pageDeliv2,people:pagePeople,deu:pageDelEu,ret:pageSoon,price:pagePrice,econ:pageSoon,soc:pageSocial,funnel:pageFunnel,cost:pageCost,order:pageOrder,calc:pageCalc,acts:pageActs,admin:pageAdmin,ajr:pageAjr,aint:pageAint,abot:pageAbot,adoc:pageAdoc,cabd:pageCab,cabp:pageCab,cabv:pageCab,cbat:pageCalc,cwac:pageCalc,csku:pageCalc,cord:pageCalc,csup:pageCalc}[S.tab]();
   var upd=M.updatedAt?M.updatedAt.slice(8,10)+'.'+M.updatedAt.slice(5,7)+' о '+M.updatedAt.slice(11):'—';
   var stale=false;try{var nowW=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Warsaw'})),u=M.updatedAt?new Date(M.updatedAt.replace('T',' ')+':00'):null;stale=!u||(nowW-u)/36e5>30}catch(e){}
   var head=stale?'<div class="warn" style="margin:10px 0 0">Дані не оновлювалися з '+upd+'. Цифри можуть бути неповні. Повідомте, будь ласка, Ігоря.</div>':
@@ -1490,7 +1499,7 @@ function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab
     cre:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
     deliv:'<svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
     ret:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>'};
-  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];IC.act=IC.act||IC.cost;IC.adm=IC.adm||'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';if(window.TABLO_USER&&TABLO_USER.admin)SECS.push(['adm','Адмін-панель','admin']);
+  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','acq'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];IC.act=IC.act||IC.cost;IC.adm=IC.adm||'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';if(window.TABLO_USER&&TABLO_USER.admin)SECS.push(['adm','Адмін-панель','admin']);
   var monTab=!S.card&&TABS.some(function(t){return t[0]===S.tab&&t[3]===1}),prodCmp=S.card&&S.card.charAt(0)==='p';
   var sd='<div class="sh"><span class="br"><span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw1" src="scrooge-w1.png" alt="Scrooge"><img class="scw2" src="scrooge-w2.png" alt="McDuck"></span></span></span><button class="tg" data-side="toggle" title="Згорнути або розгорнути меню"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="tgl" d="M16 9.5L13.5 12l2.5 2.5"/><path class="tgr" d="M13.5 9.5L16 12l-2.5 2.5"/></svg></button></div>';
   SECS.forEach(function(x){var on=sec===x[0]||(sec==='act'&&x[0]===(S.tab==='order'?'tov':'unit'));sd+='<button class="sb'+(on?' on':'')+'" data-go="tab='+x[2]+'" data-sec="'+x[0]+'" title="'+x[1]+'">'+IC[x[0]]+'<span>'+x[1]+(SOON[x[0]]?'<small class="soon">у розробці</small>':'')+(x[0]==='alr'&&alrN()?'<small class="abadge">'+alrN()+'</small>':'')+'</span></button>';
@@ -1500,7 +1509,7 @@ function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab
       b+='<button class="tab '+(t[3]?'mon':'now')+(t[5]?' chs sub2':'')+(!S.card&&cur===t[0]?' on':'')+'" data-go="tab='+t[0]+'" data-sub="1">'+t[1]+(SOON[t[0]]?'<small class="soon">у розробці</small>':'')+'</button>';
       if(t[0]==='msources')b+=channels().map(function(c){var r='<button class="tab chs'+(S.card==='s:'+c?' on':'')+'" data-go="card=s:'+esc(c)+'" data-sub="1"><i style="background:'+(CH_COLOR[c]||'#93aeac')+'"></i>'+esc(chName(c))+'</button>';
         if(c===SHOP)r+='<button class="tab mon chs sub2'+(!S.card&&S.tab==='funnel'?' on':'')+'" data-go="tab=funnel" data-sub="1">Воронка</button>';return r}).join('');return b}).join('')+'</div>'}
-    if(x[0]==='acq'&&(S.tab==='cre'&&!S.card||S.card&&S.card.charAt(0)==='c'))sd+=crPeriodSide();
+    if(x[0]==='acq'&&(crTab()&&!S.card||S.card&&S.card.charAt(0)==='c'))sd+=crPeriodSide();
     });
   if(0)sd+='<div class="thp"><span>Тема</span><a href="#" data-theme="day" title="Світла" class=""><i style="background:#fdfaf7;border-color:#eb7542"></i></a><a href="#" data-theme="night" title="Темна" class=""><i style="background:#2b231f;border-color:#f08a5c"></i></a><a href="#" data-theme="teal" title="Бірюзова" class="on"><i style="background:#172526;border-color:#8fd3cd"></i></a></div><div class="ft"><span class="navl">Валюта</span><div class="seg"><button data-set="cur=pln" class="'+(S.cur==='pln'?'on':'')+'">zł</button><button data-set="cur=eur" class="'+(S.cur==='eur'?'on':'')+'">€</button></div><button class="cur1" data-set="cur='+(S.cur==='pln'?'eur':'pln')+'" title="Перемкнути валюту">'+(S.cur==='pln'?'zł':'€')+'</button></div>';sd+=userBlock();
   var sideEl=document.getElementById('side'),st0=sideEl.scrollTop;sideEl.innerHTML=sd;sideEl.scrollTop=st0;
@@ -1513,8 +1522,9 @@ function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab
   var h1=bc.map(function(x,i){return i<bc.length-1?'<span class="bcp">'+x+'</span><span class="bcs">/</span>':x}).join('');
   document.getElementById('app').innerHTML='<div class="top"><div><h1>'+h1+'</h1>'+h2+head+'</div></div>'+(GBAR[S.tab]&&!S.card?gBar():'')+body}
 /* ===== ПРОБНА ВЕРСІЯ: наскрізний період, продажі з фільтрами, тривоги ===== */
-var GBAR={cre:'w7 cur prev q3 c',sales:'cur prev q3 y c',goods:'cur prev q3 y',abc:'cur prev q3 y',funnel:'prev q3 y',soc:'prev q3 y',europe:'prev q3 y'},GNOTE='';
-var CRCARD=0;function PK(){return (S.tab==='cre'&&!S.card)||CRCARD||(S.card&&S.card.charAt(0)==='c')?'cg':'gp'}
+var GBAR={cre:'w7 cur prev q3 c',crt:'w7 cur prev q3 c',acq:'cur prev q3 y c',adsm:'cur prev q3 y c',free:'cur prev q3 y c',sales:'cur prev q3 y c',goods:'cur prev q3 y',abc:'cur prev q3 y',funnel:'prev q3 y',soc:'prev q3 y',europe:'prev q3 y'},GNOTE='';
+var CRCARD=0;function crTab(){return S.tab==='cre'||S.tab==='crt'}
+function PK(){return (crTab()&&!S.card)||CRCARD||(S.card&&S.card.charAt(0)==='c')?'cg':'gp'}
 function crCardBar(){var t=S.tab;S.tab='cre';CRCARD=1;var h;try{h=gBar()}finally{CRCARD=0;S.tab=t}return h}
 var CRUNTIL=null;function crUntil(){return CRUNTIL||addDays(D.meta.current.to,-1)}
 function gEff(){var p=S[PK()]||'prev',c=GBAR[S.tab];return !c||c.split(' ').indexOf(p)>=0?p:'prev'}
@@ -1558,7 +1568,7 @@ function gBar(){var p=gEff(),cap0=GBAR[S.tab].split(' '),r=gRange(),q=gPrev();
   var items=it.map(function(x){return {t:x[1],on:p===x[0],set:PK()+'='+x[0]}});
   var h='<div class="gbar">'+dd('Період',val,items,{extra:cap0.indexOf('c')>=0?'<div class="ddsep">Свої дати</div>'+calHtml():'',wide:cap0.indexOf('c')>=0});
   var qm=gPrev('m'),qy=gPrev('y'),cm=gCmp(),ml=gStep()>1?'Попередні 3 місяці':'Попередній місяць',okm=(S[PK()]||'prev')!=='y';
-  var cre=S.tab==='cre';if(cre&&GX&&!CRCARD){h+=GX;GX=''}
+  var cre=crTab();if(cre&&GX&&!CRCARD){h+=GX;GX=''}
   if(S.tab==='sales'||cre&&!CRCARD)h+=dd(cre?'Порівняти':'Порівняти з',cre?(cm==='0'||!q?'ні':dm(q.from)+'–'+dm(q.to)):cm==='0'?'не порівнювати':(cm==='y'?'попередній рік':ml.toLowerCase())+' · '+(q?gSpan(q):'даних немає'),(okm?[{t:ml,s:qm?gSpan(qm):'немає даних',dim:!qm,on:cm==='m',set:'cmp=m'}]:[]).concat([{t:'Попередній рік',s:qy?gSpan(qy):'даних ще немає',dim:!qy,on:cm==='y',set:'cmp=y'},{t:'Не порівнювати',on:cm==='0',set:'cmp=0'}]));
   return h+'</div>'+(GX&&!CRCARD?'<div class="gbar">'+GX+'</div>':'')}
 document.addEventListener('change',function(e){var i=e.target.closest&&e.target.closest('input[data-gd]');if(!i||!i.value)return;var r=gRange();S.gf=i.dataset.gd==='f'?i.value:r.from;S.gt=i.dataset.gd==='t'?i.value:r.to;S[PK()]='c';history.replaceState(null,'',toHash());render()});
@@ -1759,27 +1769,31 @@ function crBurn(c){var f=c.frequency&&c.frequency.value!=null?+c.frequency.value
   var ctr=function(A){var i=0,k=0;A.forEach(function(d){i+=+d.impressions||0;k+=+d.clicks||0});return i>=1000?k/i:null},ca=ctr(a),cb=b.length===7?ctr(b):null,drop=ca!=null&&cb>0?1-ca/cb:null;
   var n=(f!=null&&f>3?1:0)+(drop!=null&&drop>=0.2?1:0);return {n:n,f:f,drop:drop,est:!!(c.frequency&&c.frequency.estimate)}}
 function crBurnTxt(B){var t=[];if(B.f!=null)t.push('одна людина бачила рекламу в середньому '+nf(B.f,1)+' раза за 7 днів'+(B.est?' (оцінка знизу)':''));if(B.drop!=null&&B.drop>=0.2)t.push('кліків на показ стало менше на '+nf(B.drop*100,0)+' % за тиждень');return t.join('; ')}
-function crTags(c){var a=c.analysis||{},h='',B=crStop(c)?{n:0}:crBurn(c);
-  if(B.n)h+='<span class="st '+(B.n>1?'bad':'wa')+'"'+tipAttr(B.n>1?'Ролик вигорів':'Можливе вигорання',[],crBurnTxt(B))+'>'+(B.n>1?'вигорів':'вигорає?')+'</span>';
+function plu(n,a,b,c){n=Math.abs(+n||0);var d=n%10,e=n%100;return d===1&&e!==11?a:d>=2&&d<=4&&(e<12||e>14)?b:c}
+var CRWK={hook:'hookRate',hold:'holdRate',ctr:'ctr',click:'ctr',cart:'cartRate',checkout:'checkoutRate',purchase:'purchaseRate'};
+/* Слабке місце: крок, де креатив найбільше відстає від середнього. Червоне, якщо на кроці ≤ 0,8 від середнього; жовте, якщо нижче середнього. */
+function crWeak(c){if(crFew(c))return '';var A=c.analysis||{},P=A.period||{},AS=P.weakStep&&P.weakStep!=='few_data'?P:(A.total||{});if(!AS.weakStep||AS.weakStep==='few_data'||!AS.weakStepUa)return '';
+  var va=(AS.vsAvg||{})[CRWK[AS.weakStep]],cl=va==null||va>=1?'':va<=0.8?' bad':' wa';
+  return '<span class="st'+cl+'"'+tipAttr('Де креатив втрачає людей',va!=null?[['Проти середнього','×'+nf(va,2),'']]:[],AS.leakSide==='after_click'?'Після кліку: сторінка, ціна, кошик':AS.leakSide==='before_click'?'До кліку: сам креатив':'')+'>слабке місце: '+esc(AS.weakStepUa)+'</span>'}
+function crTags(c){var a=c.analysis||{},h='';
   if(crStop(c))h+='<span class="st bad">'+esc(ST_UA[c.status]||'зупинено')+'</span>';
   if(crFew(c))h+='<span class="st">мало даних</span>';else if(a.stateUa)h+='<span class="st'+(/winner/.test(a.state||'')?' on':'')+'">'+esc(a.stateUa)+'</span>';
   return h}
 function crDays(c,from,to){return (c.days||[]).filter(function(d){return (!from||d.day>=from)&&(!to||d.day<=to)})}
-function crSpark(c,r){var D0=crDays(c,r.from,r.to);if(D0.length<2)return '';var step=D0.length>45?7:1,B=[];
-  for(var i=0;i<D0.length;i+=step){var g=D0.slice(i,i+step);B.push({o:g.reduce(function(t,d){return t+(+d.orders||0)},0),inc:g.some(function(d){return d.incomplete}),a:g[0].day,b:g[g.length-1].day})}
-  var mx=Math.max.apply(null,B.map(function(x){return x.o}))||1,w=Math.max(3,Math.min(9,Math.floor(120/B.length)-2));
-  return '<span class="crsp"'+tipAttr('Замовлення по '+(step>1?'тижнях':'днях'),B.filter(function(x){return x.o>0}).slice(-8).map(function(x){return [x.a===x.b?dm(x.a):dm(x.a)+'–'+dm(x.b),num(x.o)+(x.inc?' (ще зміниться)':''),'var(--c-units)']}),'')+'>'+B.map(function(x){return '<i class="'+(x.inc?'inc':'')+(x.o?'':' z')+'" style="width:'+w+'px;height:'+(x.o?Math.max(4,Math.round(x.o/mx*26)):2)+'px"></i>'}).join('')+'</span>'}
+function crSpark(c,r){var D0=crDays(c,r.from,r.to);if(D0.length<14)return '';var B=[];
+  for(var i=D0.length;i>0;i-=7){var g=D0.slice(Math.max(0,i-7),i);B.unshift({o:g.reduce(function(t,d){return t+(+d.orders||0)},0),inc:g.some(function(d){return d.incomplete}),a:g[0].day,b:g[g.length-1].day})}
+  var mx=Math.max.apply(null,B.map(function(x){return x.o}))||1,w=Math.max(6,Math.min(14,Math.floor(120/B.length)-2));
+  return '<span class="crsp"'+tipAttr('Замовлення по тижнях',B.slice(-8).map(function(x){return [dm(x.a)+'–'+dm(x.b),num(x.o)+(x.inc?' (ще зміниться)':''),'var(--c-units)']}),'')+'>'+B.map(function(x){return '<i class="'+(x.inc?'inc':'')+(x.o?'':' z')+'" style="width:'+w+'px;height:'+(x.o?Math.max(4,Math.round(x.o/mx*26)):2)+'px"></i>'}).join('')+'</span>'}
 function crChart(c){var D0=c.days||[];if(!D0.length)return '';var mx=Math.max.apply(null,D0.map(function(d){return +d.orders||0}))||1,inc=D0.filter(function(d){return d.incomplete})[0];
   return '<div class="crcw"><div class="crcb">'+D0.map(function(d){var o=+d.orders||0;return '<span class="'+(d.incomplete?'inc':'')+'"'+tipAttr(dmy(d.day)+(d.incomplete?' · ще зміниться':''),[['Замовлень',num(o),'var(--c-units)'],['Штук',nn(d.units),''],['Витрачено',d.spend==null?'—':nf(+d.spend)+' zł',''],['Кліків',nn(d.clicks),'']],'')+'>'+(o?'<b>'+num(o)+'</b>':'')+'<i class="'+(o?'':'z')+'" style="height:'+(o?Math.max(6,Math.round(o/mx*110)):2)+'px"></i></span>'}).join('')+'</div><div class="crcx"><span>'+dm(D0[0].day)+'</span><span>'+dm(D0[D0.length-1].day)+'</span></div></div>'+(inc?'<div class="note" style="margin-top:8px">Світлі стовпчики (з '+dm(inc.day)+') — дні, за які замовлення ще доходять: цифра зросте.</div>':'')}
 function crRow(c,money2){var x=c.period||{},o=+x.orders||0,pr=+(x.profit||{})[S.cur]||0;
   var big=money2?'<span class="crn'+(pr<0?' neg':'')+'"><b>'+mv(x.profit)+'</b><small>валовий</small></span>':'<span class="crn'+(o?'':' zero')+'"><b>'+num(o)+'</b><small>замовл.</small></span>';
-  var side=money2?'витрачено '+mv(x.spend)+' · продано '+mv(x.sales)+' · '+num(o)+' зам.':(o?'ціна замовлення '+mv(x.orderCost)+' · ':'')+'витрачено '+mv(x.spend),u=c.units&&c.units.period,hk=c.card&&(c.card.hookUa||c.card.hookPl),r0=gRange();
-  return '<div class="crw" data-go="card=c:'+esc(c.key)+'">'+big+'<span class="crm"><b>'+esc(crName(c))+'</b>'+(crTypeUa(c)?' <span class="crpl">'+crTypeUa(c)+'</span>':'')+crTags(c)+'<small>'+esc(c.product||'товар не визначено')+(hk?' · «'+esc(hk)+'»':'')+'</small></span><span class="crs">'+(money2?'':crSpark(c,r0))+'<span>'+(!money2&&u!=null&&+u!==o?num(u)+' шт · ':'')+side+'</span></span></div>'}
+  var side=money2?'витрачено '+mv(x.spend)+' · продано '+mv(x.sales)+' · '+num(o)+' зам.':(o?'ціна замовлення '+mv(x.orderCost)+(x.orderCostShare!=null?' <span class="'+(+x.orderCostShare>=0.5?'crhi':'')+'">('+nf(+x.orderCostShare*100,0)+' % ціни товару)</span>':'')+' · ':'')+'витрачено '+mv(x.spend),u=c.units&&c.units.period,hk=c.card&&(c.card.hookUa||c.card.hookPl),r0=gRange();
+  return '<div class="crw" data-go="card=c:'+esc(c.key)+'@'+esc(c.platform)+'">'+big+'<span class="crm"><b>'+esc(crName(c))+'</b>'+(crTypeUa(c)?' <span class="crpl">'+crTypeUa(c)+'</span>':'')+crTags(c)+'<small>'+esc(c.product||'товар не визначено')+(hk?' · «'+esc(hk)+'»':'')+(money2?'':' '+crWeak(c))+'</small></span><span class="crs">'+(money2?'':crSpark(c,r0))+'<span>'+(!money2&&u!=null&&+u!==o?num(u)+' шт · ':'')+side+'</span></span></div>'}
 function pageCre2(){if(!CRUNTIL)cr2Load(null);
   if(!CRUNTIL)return '<div class="card"><div class="mut">Завантаження даних про креативи…</div></div>';
   var r=gRange(),q=gPrev();cr2Load(r);if(q)cr2Load(q);var X=CR2[cr2Key(r)],Y=q?CR2[cr2Key(q)]:null;
-  var pls=(X&&X.platforms||[{platform:'Meta',hasData:true},{platform:'TikTok'}]);if(!S.cpl||!pls.some(function(x){return x.platform===S.cpl}))S.cpl='Meta';
-  GX=dd('Платформа',S.cpl,pls.map(function(x){return {t:x.platform,s:x.hasData?'':'немає даних',dim:!x.hasData,on:S.cpl===x.platform,set:'cpl='+x.platform}}));
+  S.cpl=S.tab==='crt'?'TikTok':'Meta';GX='';
   if(!X)return '<div class="card"><div class="mut">Завантаження даних про креативи…</div></div>';if(X.err)return '<div class="card"><div class="mut">Не вдалося отримати дані. Оновіть сторінку за хвилину.</div></div>';
   var P=X.platforms.filter(function(x){return x.platform===S.cpl})[0];if(!P||!P.hasData)return '<div class="card"><div class="mut">'+esc(S.cpl)+': за цей період даних немає.</div></div>';
   var PY=Y&&!Y.err?Y.platforms.filter(function(x){return x.platform===S.cpl})[0]:null,a=P.period,b=PY&&PY.hasData?PY.period:null,an=S[PK()]==='c'?gSpan(r):gLab(),bn=q?gSpan(q):'';
@@ -1790,31 +1804,33 @@ function pageCre2(){if(!CRUNTIL)cr2Load(null);
   function tile(l,k,col,sub,neu){return b?ringKpi({l:l,a:V(a,k),b:V(b,k),fmt:money,col:col,an:an,bn:bn,sub:sub,neutral:neu}):kpi(l,money(V(a,k)),'',sub)}
   function cnt(l,va,vb,col,sub,neu,fmt){fmt=fmt||num;return b&&vb!=null?ringKpi({l:l,a:va,b:vb,fmt:fmt,col:col,an:an,bn:bn,sub:sub,neutral:neu}):kpi(l,fmt(va),'',sub)}
   var lw=L.stage1Until?Math.min(100,L.purchases/L.stage1Until*100):0,oc=function(o){return o&&+o.orders>0?V(o,'spend')/+o.orders:0};
-  var h='<div class="mtop"><div class="seg"><button data-set="cvw=" class="'+(mon?'':'on')+'">Ролики</button><button data-set="cvw=g" class="'+(mon?'on':'')+'">Гроші</button></div></div>';
-  if(mon)h+='<div class="grid rks g3">'+tile('Витрачено на рекламу','spend','#ee7d72',L.purchases!=null?'навчання '+esc(S.cpl)+': '+num(L.purchases)+' із '+num(L.stage1Until)+' покупок<span class="lrn"><i style="width:'+lw.toFixed(1)+'%"></i></span>':'',true)+
-    tile('Продано з реклами','sales','#6fbdb6','реальних замовлень: '+nn(a.orders)+' · продажів на 1 '+unit()+' реклами '+rz(a.roas))+
+  var h='<div class="mtop"><div class="seg"><button data-set="cvw=" class="'+(mon?'':'on')+'">Креатив</button><button data-set="cvw=g" class="'+(mon?'on':'')+'">Гроші</button></div></div>';
+  if(mon)h+='<div class="grid rks g3">'+tile('Витрачено на креативи','spend','#ee7d72',L.purchases!=null?'навчання '+esc(S.cpl)+': '+num(L.purchases)+' із '+num(L.stage1Until)+' покупок<span class="lrn"><i style="width:'+lw.toFixed(1)+'%"></i></span>':'',true)+
+    tile('Продано з креативів','sales','#6fbdb6','реальних замовлень: '+nn(a.orders)+' · продажів на 1 '+unit()+' витрат '+rz(a.roas))+
     tile('Валовий після реклами','profit','#a3c773','продажі мінус собівартість і реклама')+'</div>';
-  else h+='<div class="grid rks g3">'+cnt('Замовлень із реклами',+a.orders||0,b?+b.orders||0:null,'var(--c-units)','реальні замовлення сайту, без скасованих')+
-    cnt('Роликів із замовленнями',won(ALL),ALLY?won(ALLY):null,'var(--c-units)','із '+num(ALL.length)+' роликів, що крутились')+
-    cnt('Ціна одного замовлення',oc(a),b?oc(b):null,'var(--c-prev)','витрачено на рекламу ÷ замовлень',true,money)+'</div>';
+  else{var oa=+a.orders||0,best=ALL.filter(function(c){return +c.period.orders>0}).sort(function(x,y){return (+y.period.orders)-(+x.period.orders)})[0],burn=ALL.filter(function(c){return !(+c.period.orders>0)}).sort(function(x,y){return (+(y.period.spend||{}).pln||0)-(+(x.period.spend||{}).pln||0)})[0];
+    h+='<div class="card crtop"><div class="crtb"><b>'+num(oa)+'</b><span>'+plu(oa,'замовлення','замовлення','замовлень')+' із креативів '+esc(S.cpl)+' за '+aqPer(r)+(b?' '+delta(oa,+b.orders||0)+' <small class="mut">було '+num(+b.orders||0)+' за '+bn+'</small>':'')+'</span></div>'+
+      '<div class="crtt"><b>'+num(won(ALL))+'</b> із '+num(ALL.length)+' '+plu(ALL.length,'креативу','креативів','креативів')+' дали замовлення</div><div class="crth">'+
+      (best?'<button class="crchip" data-go="card=c:'+esc(best.key)+'@'+esc(best.platform)+'"><small>Найкращий</small><b>'+esc(crName(best))+'</b> '+num(best.period.orders)+' '+plu(+best.period.orders,'замовлення','замовлення','замовлень')+'</button>':'')+
+      (burn&&+(burn.period.spend||{}).pln>0?'<button class="crchip" data-go="card=c:'+esc(burn.key)+'@'+esc(burn.platform)+'"><small>Найбільше витрат без замовлень</small><b>'+esc(crName(burn))+'</b> '+mv(burn.period.spend)+'</button>':'')+'</div></div><div style="height:16px"></div>'}
   var ty=S.cty||'',have={};ALL.forEach(function(c){have[crType(c)]=1});
   var L2=ALL.filter(function(c){return !ty||crType(c)===ty});
   var sortF=mon?function(x,y){return (+(y.period.profit||{}).pln||0)-(+(x.period.profit||{}).pln||0)}:function(x,y){return (+y.period.orders||0)-(+x.period.orders||0)||(+(y.period.spend||{}).pln||0)-(+(x.period.spend||{}).pln||0)};
   var byP=S.cgr==='p',TOP=10;
-  var ctl='<div class="crctl"><div class="seg">'+CTY.map(function(t){var off=t[0]&&!have[t[0]];return '<button'+(off?' class="off" disabled':' data-set="cty='+t[0]+'" class="'+(ty===t[0]?'on':'')+'"')+'>'+t[1]+'</button>'}).join('')+'</div>'+
-    '<div class="seg"><button data-set="cgr=" class="'+(byP?'':'on')+'">По роликах</button><button data-set="cgr=p" class="'+(byP?'on':'')+'">По товарах</button></div></div>';
+  var ctl='<div class="crctl">'+(Object.keys(have).length>1?'<div class="seg">'+CTY.filter(function(t){return !t[0]||have[t[0]]}).map(function(t){return '<button data-set="cty='+t[0]+'" class="'+(ty===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>':'<span></span>')+
+    '<div class="seg"><button data-set="cgr=" class="'+(byP?'':'on')+'">По креативах</button><button data-set="cgr=p" class="'+(byP?'on':'')+'">По товарах</button></div></div>';
   var body='';
-  if(!L2.length)body='<div class="mut">'+(ALL.length?'Таких креативів за цей період немає.':'За цей період реклама не крутилась.')+'</div>';
+  if(!L2.length)body='<div class="mut">'+(ALL.length?'Таких креативів за цей період немає.':'За цей період креативи '+esc(S.cpl)+' не показувались.')+'</div>';
   else if(byP){var G={};L2.forEach(function(c){var k=c.sku||'—';(G[k]=G[k]||{sku:c.sku,name:c.product||'товар не визначено',A:[],o:0,sp:0,pr:0}).A.push(c);G[k].o+=+c.period.orders||0;G[k].sp+=+(c.period.spend||{})[S.cur]||0;G[k].pr+=+(c.period.profit||{})[S.cur]||0});
     var PL=Object.keys(G).map(function(k){return G[k]}).sort(function(x,y){return mon?y.pr-x.pr:(y.o-x.o||y.sp-x.sp)});
     body=PL.map(function(g){var open=S.cpx===(g.sku||'—'),big=mon?'<span class="crn'+(g.pr<0?' neg':'')+'"><b>'+money(g.pr)+'</b><small>валовий</small></span>':'<span class="crn'+(g.o?'':' zero')+'"><b>'+num(g.o)+'</b><small>замовл.</small></span>';
-      return '<div class="crpg'+(open?' opn':'')+'"><div class="crw" data-set="cpx='+(open?'':esc(g.sku||'—'))+'">'+big+'<span class="crm"><b>'+esc(g.name)+'</b><small>'+num(g.A.length)+' '+(g.A.length===1?'ролик':'ролики')+' у рекламі'+(g.sku?' · '+esc(g.sku):'')+'</small></span><span class="crs">витрачено '+money(g.sp)+' <i class="crch"></i></span></div>'+
-        (open?'<div class="crsub">'+g.A.sort(sortF).map(function(c){return crRow(c,mon)}).join('')+(g.sku?'<button class="crmore" data-go="card=p:'+esc(g.sku)+'">Продажі товару по місяцях →</button>':'')+'</div>':'')+'</div>'}).join('')}
+      return '<div class="crpg'+(open?' opn':'')+'"><div class="crw" data-set="cpx='+(open?'':esc(g.sku||'—'))+'">'+big+'<span class="crm"><b>'+esc(g.name)+'</b><small>'+num(g.A.length)+' '+plu(g.A.length,'креатив','креативи','креативів')+(g.sku?' · '+esc(g.sku):'')+'</small></span><span class="crs">витрачено '+money(g.sp)+' <i class="crch"></i></span></div>'+
+        (open?'<div class="crsub">'+g.A.sort(sortF).map(function(c){return crRow(c,mon)}).join('')+'</div>':'')+'</div>'}).join('')}
   else{L2.sort(sortF);var open2=S.cx==='all',sh=open2?L2:L2.slice(0,TOP);
     body=sh.map(function(c){return crRow(c,mon)}).join('')+(L2.length>TOP?'<button class="crmore" data-set="cx='+(open2?'':'all')+'">'+(open2?'Згорнути':'Показати всі ('+num(L2.length)+')')+'</button>':'')}
   if(old.length&&!ty)body+='<div class="mut" style="margin-top:10px">Ще '+num(old.length)+' старих оголошень без коду креативу, витрачено '+money(old.reduce(function(t,c){return t+(+(c.period.spend||{})[S.cur]||0)},0))+'.</div>';
   var M=X.meta||{},inc=M.incompleteFrom&&M.incompleteFrom<=r.to;
-  h+=card(byP?'Товари в рекламі':'Ролики за період',mon?'Від найбільшого валового після реклами':'Від найбільшої кількості замовлень. Натисніть рядок, щоб відкрити '+(byP?'ролики товару':'ролик'),ctl+'<div class="crls">'+body+'</div>',inc?'Дні з '+dm(M.incompleteFrom)+' ще неповні: замовлення з реклами доходять із запізненням до трьох днів, цифри за ці дні зростуть.':'');
+  h+=card(byP?'Товари з креативами':'Креативи за період',mon?'Від найбільшого валового після реклами':'Від найбільшої кількості замовлень. Натисніть рядок, щоб відкрити '+(byP?'креативи товару':'креатив'),ctl+'<div class="crls">'+body+'</div>',inc?'Дні з '+dm(M.incompleteFrom)+' ще неповні: замовлення з креативів доходять із запізненням до трьох днів, цифри за ці дні зростуть.':'');
   return h}
 function crFunnel2(c,sc){var x=c[sc]||{},A=(c.analysis||{})[sc]||{},sh=A.shop||{},v=A.vsAvg||{},vid=(c.analysis||{}).isVideo!==false&&crType(c)!=='ST'&&crType(c)!=='KR';
   var st=[['Покази',x.impressions,null,null,'']];
@@ -1825,23 +1841,24 @@ function crFunnel2(c,sc){var x=c[sc]||{},A=(c.analysis||{})[sc]||{},sh=A.shop||{
   st.forEach(function(s,i){var n=+s[1]||0,w=n>0?Math.max(2,Math.log(n+1)/Math.log(mx+1)*100):0,last=i===st.length-1,wk=s[4]&&s[4]===weak,va=s[3];
     h+='<div class="'+(last?'fl':'')+'">'+s[0]+(wk?' <span class="st bad">слабке місце</span>':'')+'</div><div><div class="b" style="width:'+w+'%;background:'+(last?'var(--c-units)':'var(--c-sales)')+';opacity:'+(last?1:(1-i*0.1).toFixed(2))+'"></div></div><div class="n'+(last?' fl':'')+'">'+nn(s[1])+'</div><div class="p">'+(s[2]==null?'':nf(s[2]*100,s[2]<0.1?1:0)+' %')+'</div><div class="p">'+(va==null?'':'<span class="pill '+(va>=1.05?'up':va<=0.95?'down':'na')+'">×'+nf(va,2)+'</span>')+'</div>'});
   return h+'</div>'}
-function cardCreative(key){var r=gRangeFor('cg');cr2Load(r);var X=CR2[cr2Key(r)],back='<div><button class="back" data-go="tab=cre">← До списку креативів</button></div>';
+function cardCreative(key){var kp=String(key).split('@'),pl0=kp[1]||'';key=kp[0];var r=gRangeFor('cg');cr2Load(r);var X=CR2[cr2Key(r)],back='<div><button class="back" data-go="tab='+(pl0==='TikTok'?'crt':'cre')+'">← До списку креативів</button></div>';
   if(!X)return back+'<div class="card"><div class="mut">Завантаження даних про креативи…</div></div>';if(X.err)return back+'<div class="card"><div class="mut">Не вдалося отримати дані. Оновіть сторінку за хвилину.</div></div>';
-  var c=X.creatives.filter(function(z){return z.key===key})[0];if(!c)return back+'<div class="card"><div class="mut">Креатив не знайдено за цей період.</div></div>';
+  var CC=X.creatives.filter(function(z){return z.key===key}),c=CC.filter(function(z){return z.platform===pl0})[0]||CC[0];if(!c)return back+'<div class="card"><div class="mut">Креатив не знайдено за цей період.</div></div>';
   var M=X.meta,A=c.analysis||{},x=c.period||{},t=c.total||{},per=dm(M.from)+'–'+dm(M.to),sc=S.cfs==='period'?'period':'total',AS=A[sc]||{};
-  var h=back+'<div style="margin-bottom:14px"><h1 style="font-size:24px">'+esc(crName(c))+(crTypeUa(c)?' <span class="crpl">'+crTypeUa(c)+'</span>':'')+crTags(c)+'</h1><div class="sub">'+(c.sku?'<a class="lnk" data-go="card=p:'+esc(c.sku)+'">'+esc(c.product||c.sku)+'</a>':esc(c.product||'товар не визначено'))+' · реклама в '+esc(c.platform)+' · у рекламі з '+dm(c.firstDay)+(A.daysLive!=null?' ('+num(A.daysLive)+' дн.)':'')+(crStop(c)?' · останній показ '+dm(c.lastDay):'')+'</div>'+(function(){var B=crBurn(c);return B.f==null&&!B.n?'':'<div class="sub'+(B.n&&!crStop(c)?' crbn':'')+'">'+(B.n&&!crStop(c)?(B.n>1?'Ролик вигорів: ':'Можливе вигорання: '):'Частота: ')+crBurnTxt(B)+'.</div>'})()+'</div>'+crCardBar();
+  back=back.replace(/tab=cr[et]/,'tab='+(c.platform==='TikTok'?'crt':'cre'));var oth=CC.filter(function(z){return z!==c})[0];
+  var h=back+'<div style="margin-bottom:14px"><h1 style="font-size:24px">'+esc(crName(c))+(crTypeUa(c)?' <span class="crpl">'+crTypeUa(c)+'</span>':'')+crTags(c)+'</h1><div class="sub">'+(c.sku?'<a class="lnk" data-go="card=p:'+esc(c.sku)+'">'+esc(c.product||c.sku)+'</a>':esc(c.product||'товар не визначено'))+' · '+esc(c.platform)+' · показується з '+dm(c.firstDay)+(A.daysLive!=null?' ('+num(A.daysLive)+' дн.)':'')+(crStop(c)?' · останній показ '+dm(c.lastDay):'')+(oth?' · <a class="lnk" data-go="card=c:'+esc(key)+'@'+esc(oth.platform)+'">цей самий креатив у '+esc(oth.platform)+' →</a>':'')+'</div></div>'+crCardBar();
   h+='<div class="grid g3">'+kpi('Замовлень за період '+per,'<span class="crbig">'+nn(x.orders)+'</span>','','із запуску: '+nn(t.orders)+(x.cabinetPurchases!=null?' · кабінет '+esc(c.platform)+' показує '+nn(x.cabinetPurchases):''))+
     kpi('Ціна одного замовлення',+x.orders>0?mv(x.orderCost):'—','',x.orderCostShare!=null&&+x.orders>0?'це '+pct(x.orderCostShare)+' від ціни товару':'витрачено '+mv(x.spend)+' за період')+
-    kpi('Де ролик втрачає людей',crFew(c)?'<span class="mut" style="font-size:20px">мало даних</span>':esc(AS.weakStepUa||'—'),'',crFew(c)?'висновок буде після 3 днів і 2 000 показів':AS.leakSide==='after_click'?'після кліку: сторінка, ціна, кошик':AS.leakSide==='before_click'?'до кліку: сам ролик':'порівняно з середнім по '+esc(c.platform))+'</div>';
+    kpi('Де креатив втрачає людей',crFew(c)?'<span class="mut" style="font-size:20px">мало даних</span>':esc(AS.weakStepUa||'—'),'',crFew(c)?'висновок буде після 3 днів і 2 000 показів':AS.leakSide==='after_click'?'після кліку: сторінка, ціна, кошик':AS.leakSide==='before_click'?'до кліку: сам креатив':'порівняно з середнім по '+esc(c.platform))+'</div>';
   if((c.days||[]).length)h+='<div style="height:16px"></div>'+card('Замовлення по днях','Із дня запуску. Наведіть на стовпчик, щоб побачити день',crChart(c));
   var K=c.card;if(K){var kr=[['Хук',K.hookUa||K.hookPl],['Тип хука',K.hookType],['Сценарій',K.scenario],['Подача',K.delivery],['Акція',K.promo],['Вердикт',K.verdict]].filter(function(z){return z[1]});
-    if(kr.length)h+='<div style="height:16px"></div>'+card('Що в ролику','З бази креативів у Notion','<div class="crk">'+kr.map(function(z){return '<div><span class="mut">'+z[0]+'</span><b>'+esc(z[1])+'</b></div>'}).join('')+'</div>'+(K.url?'<a class="crmore" style="display:inline-block;text-decoration:none" href="'+esc(K.url)+'" target="_blank" rel="noopener">Картка ролика в Notion →</a>':''))}
+    if(kr.length)h+='<div style="height:16px"></div>'+card('Що в креативі','З бази креативів у Notion','<div class="crk">'+kr.map(function(z){return '<div><span class="mut">'+z[0]+'</span><b>'+esc(z[1])+'</b></div>'}).join('')+'</div>'+(K.url?'<a class="crmore" style="display:inline-block;text-decoration:none" href="'+esc(K.url)+'" target="_blank" rel="noopener">Картка креативу в Notion →</a>':''))}
   h+='<div style="height:16px"></div>';
   var sw='<div class="seg" style="margin-bottom:14px"><button data-set="cfs=" class="'+(sc==='total'?'on':'')+'">Із запуску</button><button data-set="cfs=period" class="'+(sc==='period'?'on':'')+'">За період '+per+'</button></div>';
-  h+=card('Шлях від показу до замовлення','Скільки людей дійшло до кожного кроку і як це проти середнього по '+esc(c.platform),sw+crFunnel2(c,sc),'«Проти середнього»: ×1,00 — як у середнього ролика, більше — краще, менше — гірше. Кошик і оформлення — із сесій магазину за міткою ролика, замовлення — реальні замовлення сайту. Довжина смуги показує порядок величини, а не точну пропорцію.');
-  var rows=[['Витрачено',function(z){return mv(z.spend)}],['Продано з реклами',function(z){return mv(z.sales)}],['Продажів на 1 '+unit()+' реклами',function(z){return rz(z.roas)}],['Собівартість проданих товарів',function(z){return mv(z.goodsCost)}],['Валовий після реклами',function(z){return mv(z.profit)}],['Покупок за кабінетом',function(z){return nn(z.cabinetPurchases)}],['Сума покупок за кабінетом',function(z){return mv(z.cabinetValue)}],['Продажів на 1 '+unit()+' за кабінетом',function(z){return rz(z.cabinetRoas)}]];
+  h+=card('Шлях від показу до замовлення','Скільки людей дійшло до кожного кроку і як це проти середнього по '+esc(c.platform),sw+crFunnel2(c,sc),'«Проти середнього»: ×1,00 — як у середнього креативу, більше — краще, менше — гірше. Кошик і оформлення — із сесій магазину за міткою креативу, замовлення — реальні замовлення сайту. Довжина смуги показує порядок величини, а не точну пропорцію.');
+  var rows=[['Витрачено',function(z){return mv(z.spend)}],['Продано з креативів',function(z){return mv(z.sales)}],['Продажів на 1 '+unit()+' реклами',function(z){return rz(z.roas)}],['Собівартість проданих товарів',function(z){return mv(z.goodsCost)}],['Валовий після реклами',function(z){return mv(z.profit)}],['Покупок за кабінетом',function(z){return nn(z.cabinetPurchases)}],['Сума покупок за кабінетом',function(z){return mv(z.cabinetValue)}],['Продажів на 1 '+unit()+' за кабінетом',function(z){return rz(z.cabinetRoas)}]];
   var tb='<div class="tw"><table><tr><th>Показник</th><th>За період '+per+'</th><th>Із запуску</th></tr>'+rows.map(function(q){return '<tr><td>'+q[0]+'</td><td>'+q[1](x)+'</td><td>'+q[1](t)+'</td></tr>'}).join('')+'</table></div>';
-  if(c.ads&&c.ads.length)tb+='<h4 style="margin:18px 0 8px">Оголошення цього ролика</h4><div class="tw"><table><tr><th>Оголошення</th><th>Кампанія</th><th>Країна</th><th>Стан</th></tr>'+c.ads.map(function(a){return '<tr><td>'+esc(a.name)+'</td><td style="white-space:normal;text-align:left">'+esc(a.campaign||'—')+'</td><td>'+esc(a.country||'—')+'</td><td>'+esc(ST_UA[a.status]||a.status||'—')+'</td></tr>'}).join('')+'</table></div>';
+  if(c.ads&&c.ads.length)tb+='<h4 style="margin:18px 0 8px">Оголошення цього креативу</h4><div class="tw"><table><tr><th>Оголошення</th><th>Кампанія</th><th>Країна</th><th>Стан</th></tr>'+c.ads.map(function(a){return '<tr><td>'+esc(a.name)+'</td><td style="white-space:normal;text-align:left">'+esc(a.campaign||'—')+'</td><td>'+esc(a.country||'—')+'</td><td>'+esc(ST_UA[a.status]||a.status||'—')+'</td></tr>'}).join('')+'</table></div>';
   h+='<div style="height:16px"></div><details class="crdet"><summary>Гроші й оголошення</summary>'+card('Гроші','Усі суми без ПДВ',tb)+'</details>';
   return h}
 function gRangeFor(k){var keep=S.card;S.card=null;var t=S.tab;S.tab='cre';var r=gRange();S.tab=t;S.card=keep;return r}
@@ -2388,6 +2405,38 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 function twMark(){document.querySelectorAll('.tw').forEach(function(w){var o=w.scrollWidth>w.clientWidth+4;w.classList.toggle('ovf',o);var p=w.previousElementSibling,has=p&&p.classList&&p.classList.contains('twh');if(o&&!has)w.insertAdjacentHTML('beforebegin','<div class="twh">Таблиця ширша за екран: гортайте вбік →</div>');else if(!o&&has)p.remove()})}
 (function(){var R0=render;render=function(){var r=R0.apply(this,arguments);try{twMark()}catch(e){}return r}})();
 addEventListener('resize',function(){clearTimeout(window.__twT);window.__twT=setTimeout(twMark,150)});
+
+/* ---------- Залучення покупців: зведення, реклама, безкоштовне (чернетка 18.12, Ігор) ---------- */
+var AQG=[['cre','Креативи','Meta і TikTok: ролики й картинки, які робимо самі','tab=cre','var(--c-paid)'],['adv','Реклама','Google, Allegro, Amazon та інша платна реклама','tab=adsm','var(--c-spend)'],['free','Безкоштовне залучення','Соцмережі без реклами, пошук, прямі заходи на сайт','tab=free','var(--c-free)'],['mp','Маркетплейси без реклами','Покупці, що самі знайшли товар на Allegro чи Amazon','','var(--c-prev)']];
+function aqCalc(r){var G={};AQG.forEach(function(g){G[g[0]]={net:0,spend:0,parts:{}}});
+  function add(k,n,net,sp){var g=G[k],p=g.parts[n]||(g.parts[n]={net:0,spend:0});g.net+=net;g.spend+=sp;p.net+=net;p.spend+=sp}
+  D.daily.forEach(function(d){if(!inR(d.d,r))return;var n=v(d.net),s0=d.source||'',mp=MP.indexOf(d.channel)>=0,soc=s0==='Meta'||s0==='TikTok';
+    if(mp)add('mp',chName(d.channel),n,0);else if(d.paid===true)add(soc?'cre':'adv',soc?s0:(s0==='Пошук'?'Google':cap(s0||'інше')),n,0);
+    else if(d.channel===SHOP)add('free',soc?'Соцмережі':s0==='Пошук'?'Пошук Google':cap(s0||'не визначено'),n,0);else add('mp',chName(d.channel),n,0)});
+  D.adsDaily.forEach(function(x){if(!inR(x.d,r))return;var mp=MP.indexOf(x.channel)>=0,s0=x.source||'',soc=!mp&&(s0==='Meta'||s0==='TikTok'),sp=v(x.spend);
+    if(mp){var sl=v(x.sales);add('adv',chName(x.channel),sl,sp);add('mp',chName(x.channel),-sl,0)}else add(soc?'cre':'adv',soc?s0:(s0==='Пошук'?'Google':cap(s0||'інше')),0,sp)});
+  var tot=0,sp=0;AQG.forEach(function(g){tot+=G[g[0]].net;sp+=G[g[0]].spend});G.tot=tot;G.sp=sp;return G}
+function aqParts(P,withSpend){var K=Object.keys(P).filter(function(n){return Math.abs(P[n].net)>0.5||P[n].spend>0.5}).sort(function(a,b){return P[b].net-P[a].net});return K.slice(0,6).map(function(n){return esc(n)+' '+money(P[n].net)+(withSpend&&P[n].spend>0?' ('+coef(P[n].net,P[n].spend)+')':'')}).join(' · ')+(K.length>6?' · ще '+(K.length-6):'')}
+function aqRow(name,sub,go,col,g,gb,tot,parts){var w=tot>0?Math.max(0,g.net)/tot*100:0;
+  return '<div class="aqr'+(go?' go':'')+'"'+(go?' data-go="'+go+'"':'')+'><div class="aqn"><b>'+name+(go?' <i class="crch"></i>':'')+'</b><small>'+(parts||sub)+'</small></div>'+
+    '<div class="aqv"><b>'+money(g.net)+'</b>'+(gb?delta(g.net,gb.net):'')+'<small>'+nf(w,0)+' % продажів</small></div>'+
+    '<div class="aqs">'+(g.spend>0?'<b>'+money(g.spend)+'</b><small>витрачено · продажі ÷ витрати '+coef(g.net,g.spend)+'</small>':'<small>без витрат на рекламу</small>')+'</div>'+
+    '<div class="aqb"><i style="width:'+w.toFixed(1)+'%;background:'+col+'"></i></div></div>'}
+function aqPer(r){var t=S[PK()]==='c'?gSpan(r):gLab();return t.charAt(0).toLowerCase()+t.slice(1)}
+function pageAcq(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):null,an=aqPer(r),paid=G.cre.net+G.adv.net,n=alrN();
+  var h='<div class="card crtop"><div class="crtb"><b>'+money(G.tot)+'</b><span>продажі без ПДВ за '+an+(B?' '+delta(G.tot,B.tot):'')+'</span></div><div class="crtt">Платне залучення дало <b>'+(G.tot>0?nf(paid/G.tot*100,0):'0')+' %</b> продажів, витрачено <b>'+money(G.sp)+'</b>'+(G.sp>0?' (продажі ÷ витрати '+coef(paid,G.sp)+')':'')+'</div>'+
+    (n?'<div class="crth"><button class="crchip" data-go="tab=alr"><small>Потребує уваги</small><b>Тривоги: '+num(n)+'</b> →</button></div>':'')+'</div>';
+  h+='<div style="height:16px"></div>'+card('Звідки прийшли покупці','Продажі без ПДВ за джерелом покупця. Натисніть рядок, щоб відкрити розділ','<div class="aql">'+AQG.map(function(g){var x=G[g[0]];return aqRow(g[1],g[2],g[3],g[4],x,B&&B[g[0]],G.tot,aqParts(x.parts,g[0]==='cre'||g[0]==='adv'))}).join('')+'</div>','Замовлення за джерелами база поки не віддає, тому тут продажі. Для Allegro й Amazon продажі з реклами — за даними рекламних кабінетів.');
+  return h}
+function pageAdsm(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r).adv,B=q?aqCalc(q).adv:null,P=G.parts,K=Object.keys(P).sort(function(a,b){return P[b].spend-P[a].spend||P[b].net-P[a].net}),n=alrN();
+  var h='<div class="card crtop"><div class="crtb"><b>'+money(G.spend)+'</b><span>витрачено на рекламу за '+aqPer(r)+(B?' '+delta(G.spend,B.spend).replace(/pill (up|down)/,'pill na'):'')+'</span></div><div class="crtt">Продано з реклами на <b>'+money(G.net)+'</b>'+(G.spend>0?', продажі ÷ витрати '+coef(G.net,G.spend):'')+'. Креативи Meta й TikTok тут не рахуються, вони в окремому розділі.</div>'+
+    (n?'<div class="crth"><button class="crchip" data-go="tab=alr"><small>Де горить</small><b>Тривоги: '+num(n)+'</b> →</button></div>':'')+'</div>';
+  h+='<div style="height:16px"></div>'+card('Реклама за каналами','Від найбільших витрат',K.length?'<div class="aql">'+K.map(function(k){return aqRow(esc(k),'','', 'var(--c-spend)',P[k],B&&B.parts[k],G.net,'окрема сторінка каналу в розробці')}).join('')+'</div>':'<div class="mut">За цей період такої реклами не було.</div>');
+  return h}
+function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):null,F=G.free,P=F.parts,K=Object.keys(P).sort(function(a,b){return P[b].net-P[a].net});
+  var h='<div class="card crtop"><div class="crtb"><b>'+money(F.net)+'</b><span>продажі сайту без реклами за '+aqPer(r)+(B?' '+delta(F.net,B.free.net):'')+'</span></div><div class="crtt">Це <b>'+(G.tot>0?nf(F.net/G.tot*100,0):'0')+' %</b> усіх продажів. За цих покупців ми не платили рекламі.</div></div>';
+  h+='<div style="height:16px"></div>'+card('Звідки прийшли без реклами','Продажі інтернет-магазину без ПДВ',K.length?'<div class="aql">'+K.map(function(k){var soc=k==='Соцмережі';return aqRow(esc(k),'',soc?'tab=soc':'','var(--c-free)',P[k],B&&B.free.parts[k],F.net,soc?'Instagram, Facebook, TikTok без реклами: пости, профіль, посилання':k==='Пошук Google'?'люди самі знайшли нас у пошуку':'')}).join('')+'</div>':'<div class="mut">За цей період таких продажів не було.</div>');
+  return h}
 
 var SB={min:false,open:false};try{SB.min=localStorage.getItem('tabloSideMin')==='1'}catch(e){}
 function sideAct(a){var mob=window.matchMedia('(max-width:820px)').matches;if(a==='open')SB.open=true;else if(a==='close')SB.open=false;else if(mob)SB.open=!SB.open;else{SB.min=!SB.min;try{localStorage.setItem('tabloSideMin',SB.min?'1':'0')}catch(e){}}
