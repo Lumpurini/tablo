@@ -2322,11 +2322,11 @@ function orEd(){return !!(OR&&OR.can_edit)}
 function m3(v){return nf(v||0,v>=10?1:2)+' м³'}
 function orItems(){return (OR&&OR.items||[])}
 function orMonths(i,q){var p=+i.pace_per_day||0,have=(+i.stock_units||0)+(+i.incoming_units||0)+(+i.ordered_not_in_notion||0)+(q||0);return p>0?have/(p*30.4):null}
-function orCalc(){var st=OR.settings||{},cap=+st.container_m3||0,g=0,n=0,units=0,by={};
+function orCalc(){var st=OR.settings||{},cap=+(OR.order&&OR.order.container_m3)||+st.container_m3||0,g=0,n=0,units=0,by={};
   orItems().forEach(function(i){var q=+ORq[i.sku]||0;if(q<=0)return;var v=q*(+i.unit_volume_m3||0);g+=v;units+=q;var s=by[i.supplier]||(by[i.supplier]={p:0,u:0,v:0});s.p++;s.u+=q;s.v+=v});
   ORnv.forEach(function(x){var q=+x.qty||0;if(q<=0)return;var v=q*(+x.vol||0);n+=v;units+=q;var k=x.supplier||'Постачальник не вказаний',s=by[k]||(by[k]={p:0,u:0,v:0});s.p++;s.u+=q;s.v+=v});
   var res=Math.max(0,+ORres||0);return {cap:cap,g:g,n:n,res:res,free:cap-g-n,units:units,by:by}}
-function orCont(){var c=orCalc(),st=OR.settings||{},tot=c.g+c.n,sc=Math.max(c.cap,tot)||1,pc=function(v){return (v/sc*100).toFixed(2)+'%'},over=tot-c.cap,free=c.cap-tot,sh=+st.new_items_share_pct||0;
+function orCont(){var c=orCalc(),ot=OR.order&&OR.order.totals;/* після збереження показуємо цифру бази, щоб на екрані й у Claude була одна */if(ot&&!ORdirty&&!ORauto&&ot.goods_m3!=null&&!(c.n>0))c.g=+ot.goods_m3||0;var st=OR.settings||{},tot=c.g+c.n,sc=Math.max(c.cap,tot)||1,pc=function(v){return (v/sc*100).toFixed(2)+'%'},over=tot-c.cap,free=c.cap-tot,sh=+st.new_items_share_pct||0;
   var bar='<div class="orbar">'+(c.g>0?'<i style="width:'+pc(c.g)+';background:#4f8f8f"></i>':'')+(c.n>0?'<i style="width:'+pc(c.n)+';background:#9a6f9e"></i>':'')+(over>0?'<b class="orcap" style="left:'+pc(c.cap)+'"></b>':'')+'</div>';
   function k(l,v,col,sub){return '<div class="ork"><span><i style="background:'+col+'"></i>'+l+'</span><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
   return '<div class="orkh"><div><div class="kl">Контейнер '+m3(c.cap)+'</div><div class="orbig">'+nf(tot/(c.cap||1)*100,0)+' % заповнено</div></div>'+(over>0?'<div class="orwarn">Переповнення на '+m3(over)+'. Зменште кількість.</div>':'')+'</div>'+bar+
