@@ -607,6 +607,10 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 /* перемикач, що не влазить у ширину телефона, гортається вбік, а не обрізається */
 #app .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}#app .seg::-webkit-scrollbar{display:none}#app .seg button{flex:0 0 auto;white-space:nowrap}
 
+/* замовлення: дії з замовленням унизу, перемикач базису над таблицею */
+.orfin{margin-top:16px}.orfl{display:grid;gap:12px;margin-top:10px}.orfi{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:center}.orfi .cbtn{justify-self:start;width:100%;text-align:center}.orfi .mut{font-size:13px}@media(max-width:700px){.orfi{grid-template-columns:1fr;gap:6px}}
+.card .orbs{margin:0 0 12px}
+
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
 .kv{font-weight:800}
@@ -2330,8 +2334,8 @@ function orHint(i){return +orF(i,'hint_qty')||0}
 function orBases(){var has60=orItems().some(function(i){return i.hint_qty_60d!=null});return has60?['30','60','90']:['30','90']}
 /* підказки при наведенні: текст гілки «Товар» 19.12 */
 function orBasTip(b){var p30=0,p90=0;orItems().forEach(function(i){p30+=+i.pace_per_day||0;p90+=+i.pace_per_day_90d||0});
-  return b==='30'?'Продажі за останні 30 днів, поділені на дні, коли товар був у наявності. Найсвіжіша картина.'+(p90>0&&p30>1.5*p90?' Зараз це святковий пік, тож замовлення виходить завеликим.':''):
-    b==='60'?'Те саме за останні 60 днів. Середина між піком і звичайними місяцями.':'Те саме за останні 90 днів. Найспокійніша оцінка, найближча до звичайного місяця.'}
+  var base='Скільки штук продаємо на день, рахуємо за останні '+b+' днів: продане за цей час ділимо на дні, коли товар був у наявності. Від цього темпу залежить підказка, скільки замовити. ';
+  return base+(b==='30'?'Найсвіжіша картина.'+(p90>0&&p30>1.5*p90?' Зараз це святковий пік, тож замовлення виходить завеликим.':''):b==='60'?'Середина між святковим піком і звичайними місяцями.':'Найспокійніша оцінка, найближча до звичайного місяця.')}
 function orFill(){ORq={};ORln={};orItems().forEach(function(i){var h=Math.max(0,Math.round(orHint(i)));if(h>0)ORq[i.sku]=h})}
 function orEd(){return !!(OR&&OR.can_edit)}
 function m3(v){return nf(v||0,v>=10?1:2)+' м³'}
@@ -2359,8 +2363,8 @@ function orRowCells(i){var q=+ORq[i.sku]||0,m=orMonths(i,q),w=orWarn(i,q);
   return {v:q>0?m3(q*(+i.unit_volume_m3||0)):'',m:m==null?'—':nf(m,m<10?1:0),w:w}}
 function orQtyCell(i){var q=+ORq[i.sku]||0,h=orHint(i);return q>0?'<b'+(q!==h?' class="ordf" title="Відрізняється від підказки"':'')+'>'+num(q)+'</b>':'<span class="mut">—</span>'}
 /* Ігор 19.12: таблиця коротка (товар, залишок, у дорозі, підказка, замовити, об’єм); усе про товар і введення кількості — у панелі праворуч */
-function orRow(i){var c=orRowCells(i),k=esc(i.sku),inc=(+i.incoming_units||0),h=orHint(i);
-  return '<tr id="or_'+k+'" class="orr'+(c.w?' orw':'')+'" data-pn="o:'+k+'"><td class="orn"><b>'+esc(i.name||i.sku)+'</b><span class="mut">'+esc(nbh(i.sku))+'</span><span class="orwt" id="orw_'+k+'">'+esc(c.w)+'</span></td><td>'+num(i.stock_units)+'</td><td>'+(inc?num(inc):'<span class="mut">—</span>')+'</td><td>'+(h>0?num(h):'<span class="mut">0</span>')+'</td><td id="orq_'+k+'">'+orQtyCell(i)+'</td><td id="orv_'+k+'">'+c.v+'</td></tr>'}
+function orRow(i){var c=orRowCells(i),k=esc(i.sku),inc=(+i.incoming_units||0),h=orHint(i),sd=orF(i,'sold'),pc=orPace(i);
+  return '<tr id="or_'+k+'" class="orr'+(c.w?' orw':'')+'" data-pn="o:'+k+'"><td class="orn"><b>'+esc(i.name||i.sku)+'</b><span class="mut">'+esc(nbh(i.sku))+'</span><span class="orwt" id="orw_'+k+'">'+esc(c.w)+'</span></td><td>'+num(i.stock_units)+'</td><td>'+(inc?num(inc):'<span class="mut">—</span>')+'</td><td>'+(sd==null?'<span class="mut">—</span>':num(sd))+'</td><td>'+(pc==null?'<span class="mut">—</span>':nf(pc*30.4,pc*30.4<10?1:0)+(orUnrel(i)?' <span class="pill na" title="Товар був у наявності мало днів або продано мало штук, цифра неточна">неточно</span>':''))+'</td><td>'+(h>0?num(h):'<span class="mut">0</span>')+'</td><td id="orq_'+k+'">'+orQtyCell(i)+'</td><td id="orv_'+k+'">'+c.v+'</td></tr>'}
 var ORall=0,ORsvT=0;
 function orAuto(){clearTimeout(ORsvT);ORsvT=setTimeout(function(){if(!OR||!orEd()||!window.__tabloOrderSave)return;if(ORsaving){orAuto();return}var o=OR.order,st=o&&o.status&&o.status!=='передано'?o.status:'чернетка';ORsaving=1;orStat('Зберігаю…');
   window.__tabloOrderSave(orPayload(st)).then(function(r){ORsaving=0;if(r&&r.order){OR.order=r.order;var os=(OR.orders||[]).filter(function(x){return x.order_id!==r.order.order_id});os.unshift({order_id:r.order.order_id,code:r.order.code,status:r.order.status,updated_at:r.order.updated_at});OR.orders=os}
@@ -2373,8 +2377,8 @@ function orCard(sku){var i=orItems().filter(function(x){return x.sku===sku})[0];
   var hd='<div class="card"><div class="mut">'+esc(nbh(i.sku))+(i.supplier?' · '+esc(orSn(i.supplier)):'')+'</div>'+
     '<div class="opg">'+f('Залишок на складі',num(i.stock_units)+' шт')+f('У дорозі',inc?num(inc)+' шт':'—',inc&&i.incoming_arrival?'прихід '+dmy(String(i.incoming_arrival).slice(0,10)):'')+(nin?f('Замовлено, ще не в Notion',num(nin)+' шт'):'')+f('Запасу зараз',m0==null?'—':nf(m0,m0<10?1:0)+' міс.','разом із тим, що в дорозі')+'</div></div>';
   var rows=orBases().map(function(b){var sold=orF(i,'sold',b),days=orF(i,'in_stock_days',b),pc=orPace(i,b),un=orUnrel(i,b);
-    return '<tr'+(b===ORbasis?' class="on"':'')+'><td>'+b+' днів</td><td class="r">'+(sold==null?'—':num(sold)+' шт')+'</td><td class="r">'+(days==null?'—':num(days))+'</td><td class="r">'+(pc==null?'—':nf(pc,2))+(un?' <span class="pill na" title="Товар був у наявності мало днів або продано мало штук, темп неточний">неточний</span>':'')+'</td><td class="r">'+num(Math.max(0,Math.round(+orF(i,'hint_qty',b)||0)))+'</td></tr>'}).join('');
-  var sales='<div style="height:16px"></div><div class="card"><h3>Продажі й підказка</h3><table class="pnt opt"><thead><tr><th>Базис</th><th class="r">Продано</th><th class="r">Днів у наявності</th><th class="r">Темп на день</th><th class="r">Підказка, шт</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    return '<tr'+(b===ORbasis?' class="on"':'')+'><td>'+b+' днів</td><td class="r">'+(sold==null?'—':num(sold)+' шт')+'</td><td class="r">'+(days==null?'—':num(days))+'</td><td class="r">'+(pc==null?'—':nf(pc*30.4,pc*30.4<10?1:0)+' шт')+(un?' <span class="pill na" title="Товар був у наявності мало днів або продано мало штук, темп неточний">неточний</span>':'')+'</td><td class="r">'+num(Math.max(0,Math.round(+orF(i,'hint_qty',b)||0)))+'</td></tr>'}).join('');
+  var sales='<div style="height:16px"></div><div class="card"><h3>Як продається товар</h3><div class="desc">Три способи порахувати темп. Виділений рядок — той, що вибрано над таблицею; від нього рахується підказка</div><table class="pnt opt"><thead><tr><th>За останні</th><th class="r">Продано</th><th class="r">Днів у наявності</th><th class="r">У середньому на місяць</th><th class="r">Підказка, шт</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   var ord='<div style="height:16px"></div><div class="card opo"><h3>Замовити</h3><div class="opr">'+(ed?'<button type="button" class="simst" data-opst="-1" aria-label="Мінус">−</button><input class="orin opq" type="number" min="0" step="1" inputmode="numeric" data-opq="'+k+'" value="'+(q>0?q:'')+'" placeholder="0"><button type="button" class="simst" data-opst="1" aria-label="Плюс">+</button><span class="mut">шт</span>'+(h>0?'<button type="button" class="cbtn" data-oph="'+k+'">Підказка: '+num(h)+'</button>':''):'<b class="opbig">'+(q>0?num(q)+' шт':'—')+'</b>')+'</div>'+
     '<div class="opg">'+f('Вистачить на','<span id="opm">'+(m==null?'—':nf(m,m<10?1:0)+' міс.')+'</span>','після цього замовлення')+f('Об’єм рядка','<span id="opv">'+(q>0?m3(q*uv):'—')+'</span>','штука '+nf(uv,3)+' м³')+'</div>'+
     '<div class="orwarn" id="opw"'+(w?'':' style="display:none"')+'>'+esc(w)+'</div>'+
@@ -2394,16 +2398,16 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 function orGrp(i){var g=i.item_group;if(ORbasis!=='30')g=orF(i,'item_group')||(orHint(i)>0?'замовляти':(g&&g!=='замовляти'?g:'вистачає'));else if(!g)g=orHint(i)>0?'замовляти':'вистачає';return g==='на вивід'?'надлишок':g}
 function orBySup(L){var G={},order=[];L.forEach(function(i){var s=i.supplier||'Постачальник не вказаний';if(!G[s]){G[s]=[];order.push(s)}G[s].push(i)});
   order.sort(function(a,b){return (a==='Постачальник не вказаний')-(b==='Постачальник не вказаний')||a.localeCompare(b)});
-  return order.map(function(s){return '<tr class="orgh"><td colspan="6">'+esc(orSn(s))+'</td></tr>'+G[s].slice().sort(function(a,b){return (orPace(b)||0)-(orPace(a)||0)}).map(orRow).join('')}).join('')}
+  return order.map(function(s){return '<tr class="orgh"><td colspan="8">'+esc(orSn(s))+'</td></tr>'+G[s].slice().sort(function(a,b){return (orPace(b)||0)-(orPace(a)||0)}).map(orRow).join('')}).join('')}
 /* порядок товарів, як у таблиці: для кнопок «попередній / наступний» у панелі */
 function orSeq(){var o=[];Array.prototype.forEach.call(document.querySelectorAll('#app .ort tr.orr'),function(r){o.push(r.getAttribute('data-pn').slice(2))});return o}
-function orTable(){var all=orItems(),th='<tr><th>Товар</th><th>Залишок</th><th>У дорозі</th><th>Підказка</th><th>Замовити</th><th>Об’єм</th></tr>';
+function orTable(){var all=orItems(),th='<tr><th>Товар</th><th>Залишок</th><th>У дорозі</th><th>Продано<br>за '+ORbasis+' днів</th><th>У середньому<br>на місяць</th><th>Підказка</th><th>Замовити</th><th>Об’єм</th></tr>';
   var nO=all.filter(function(i){return orGrp(i)==='замовляти'}).length;
   var sw='<div class="orsw">'+cabTg('data-oall',ORall,'Усі товари')+'<span class="mut">'+(ORall?'показано всі '+num(all.length):'показано ті, що треба замовляти ('+num(nO)+' із '+num(all.length)+'), і ті, де вже внесено кількість')+'</span></div>';
   var body;
   if(!ORall)body=orBySup(all.filter(function(i){return orGrp(i)==='замовляти'||(+ORq[i.sku]||0)>0}));
-  else body=[['замовляти','Треба замовляти'],['вистачає','Запасу вистачає'],['надлишок','Надлишок і на вивід']].map(function(g){var L=all.filter(function(i){return orGrp(i)===g[0]});return L.length?'<tr class="orgz"><td colspan="6">'+g[1]+' · '+num(L.length)+'</td></tr>'+orBySup(L):''}).join('');
-  return sw+'<div class="tw"><table class="ort">'+th+(body||'<tr><td colspan="6" class="mut">Немає товарів, які треба замовляти.</td></tr>')+'</table></div>'}
+  else body=[['замовляти','Треба замовляти'],['вистачає','Запасу вистачає'],['надлишок','Надлишок і на вивід']].map(function(g){var L=all.filter(function(i){return orGrp(i)===g[0]});return L.length?'<tr class="orgz"><td colspan="8">'+g[1]+' · '+num(L.length)+'</td></tr>'+orBySup(L):''}).join('');
+  return sw+'<div class="tw"><table class="ort">'+th+(body||'<tr><td colspan="8" class="mut">Немає товарів, які треба замовляти.</td></tr>')+'</table></div>'}
 function orNew(){var ed=orEd();if(!ed&&!ORnv.length)return '<div class="mut">Новинок у замовленні немає.</div>';
   var h=ORnv.length?'<div class="tw"><table class="ort orn2"><tr><th>Назва</th><th>Постачальник</th><th>Штук</th><th>Об’єм штуки, м³</th><th>Об’єм</th>'+(ed?'<th></th>':'')+'</tr>'+ORnv.map(function(x,n){
     function f(fl,v,t){return ed?'<input class="orin'+(t==='text'?' orwide':'')+'" type="'+t+'" data-onv="'+n+'|'+fl+'" value="'+esc(v==null?'':v)+'"'+(t==='number'?' min="0" step="'+(fl==='vol'?'0.001':'1')+'"':'')+'>':esc(v)}
@@ -2413,21 +2417,25 @@ function pageOrder(){myaLoad();if(!MYA)return '<div class="card"><div class="mut
   if(!myaHas('order'))return '<div class="card"><h3>Немає доступу до замовлення товару</h3><div class="mut">Доступ до дій дають Ігор і Тетяна Чубар.</div></div>';
   orLoad();if(ORerr&&!OR)return '<div class="card"><div class="mut">Не вдалося відкрити замовлення: '+esc(ORerr)+'</div></div>';if(!OR)return '<div class="card"><div class="mut">Завантаження…</div></div>';
   var o=OR.order,ed=orEd(),os=OR.orders||[];
-  var bas='<div class="mtop orbs"><span class="navl">Базис розрахунку</span><div class="seg">'+orBases().map(function(b){return '<button data-obasis="'+b+'" class="'+(ORbasis===b?'on':'')+'"'+tipAttr('Базис '+b+' днів',[[orBasTip(b),'','']])+' title="'+esc(orBasTip(b))+'">'+b+' днів</button>'}).join('')+'</div>'+
-      (OR.last_download&&OR.last_download.at?'<span class="mut">останнє завантаження: '+dtm(OR.last_download.at)+(OR.last_download.who?' · '+esc(OR.last_download.who):'')+(OR.last_download.basis?' · базис '+esc(String(OR.last_download.basis))+' днів':'')+'</span>':'')+'</div>';
-  var top=bas+'<div class="mtop">'+(os.length?dd('Замовлення',o?o.code+' · '+o.status:'нове',os.map(function(x){return {t:x.code+' · '+x.status,on:o&&x.order_id===o.order_id,set:'oid='+x.order_id}}).concat(OR.level==='працює'?[{t:'+ Нове замовлення',on:!o,set:'oid=new'}]:[])):'<b>'+(o?esc(o.code):'Нове замовлення')+'</b>')+
-    (o?'<span class="pill '+(o.status==='передано'?'up':o.status==='погоджено'?'na':'na')+'">'+esc(o.status)+'</span>':'<span class="pill na">чернетка</span>')+(ed?'':'<span class="pill na">лише перегляд</span>')+
-    (o&&o.updated_at?'<span class="mut">змінено '+dtm(o.updated_at)+(o.updated_by?' · '+esc(o.updated_by):'')+'</span>':'')+
-    '<span class="orbt"><button class="cbtn" data-odl="1">Завантажити замовлення</button>'+(ed?'<button class="cbtn" data-oreset="1">Скинути правки</button>':'')+(ed&&window.__tabloOrderSave?'<button class="cbtn" data-ofin="1">Завершити й почати нове</button>':'')+'</span></div>'+
+  var bas='<div class="mtop orbs"><span class="navl">Продажі рахуємо за</span><div class="seg">'+orBases().map(function(b){return '<button data-obasis="'+b+'" class="'+(ORbasis===b?'on':'')+'"'+tipAttr('Базис '+b+' днів',[],orBasTip(b))+'>'+b+' днів</button>'}).join('')+'</div></div>';
+  var ld=OR.last_download&&OR.last_download.at?dtm(OR.last_download.at)+(OR.last_download.who?' · '+esc(OR.last_download.who):'')+(OR.last_download.basis?' · базис '+esc(String(OR.last_download.basis))+' днів':''):'';
+  var pick=os.length>1||(os.length&&OR.level==='працює')?dd('Замовлення',o?o.code+' · '+o.status:'нове',os.map(function(x){return {t:x.code+' · '+x.status,on:o&&x.order_id===o.order_id,set:'oid='+x.order_id}}).concat(OR.level==='працює'?[{t:'+ Нове замовлення',on:!o,set:'oid=new'}]:[])):'';
+  var tp=pick+(o&&o.status!=='чернетка'?'<span class="pill '+(o.status==='передано'?'up':'na')+'">'+esc(o.status)+'</span>':'')+(ed?'':'<span class="pill na">лише перегляд</span>');
+  var top=(tp?'<div class="mtop">'+tp+'</div>':'')+
     (ORauto&&!ORdirty?'<div class="note" style="margin:0 0 12px">Кількості розраховані платформою за продажами. Поправте, де потрібно, і збережіть.</div>':'')+
     (ORremote?'<div class="warn">Це замовлення щойно змінено ('+esc(ORremote)+'), поки у вас є незбережені зміни. Можна <button type="button" class="simlnk" data-orel="1">показати нову версію</button> (ваші незбережені зміни зникнуть) або зберегти свої.</div>':'');
   var h=top+'<div class="row orrow"><div class="card orc" id="orC">'+orCont()+'</div><div class="card"><h3>По постачальниках</h3><div class="desc"></div><div id="orS">'+orSup()+'</div></div></div>';
-  h+='<div style="height:16px"></div>'+card('Товари','Підказка — орієнтир за продажами за '+ORbasis+' днів: потреба на '+nf((OR.settings||{}).cover_months||5,0)+' міс. мінус залишок і те, що в дорозі.'+(ed?' Натисніть на товар, щоб побачити подробиці й змінити кількість.':''),orTable(),(OR.notes||[]).map(esc).join(' '));
+  h+='<div style="height:16px"></div>'+card('Товари','Підказка — скільки радить замовити платформа: потреба на '+nf((OR.settings||{}).cover_months||5,0)+' міс. за темпом продажу мінус залишок і те, що в дорозі.'+(ed?' Натисніть на товар, щоб змінити кількість і побачити подробиці.':''),bas+orTable(),(OR.notes||[]).map(esc).join(' '));
   if(ORnv.length)h+='<div style="height:16px"></div>'+card('Новинки','Входять у той самий контейнер і в підсумок по постачальниках',orNew());
   if(ed||ORnote)h+='<div style="height:16px"></div>'+card('Примітка','',ed?'<textarea class="ornote" data-onote rows="2" maxlength="2000" placeholder="Що важливо знати про це замовлення">'+esc(ORnote)+'</textarea>':'<div>'+esc(ORnote)+'</div>');
   if(ed)h+='<div class="cbsv orsv">'+(ORconf?'<span class="orwarn">Після передачі постачальникам замовлення не можна буде змінити.</span><button class="cbb" data-osave="передано">Так, передати</button><button class="cbtn" data-oconf="0">Скасувати</button>':
       '<button class="cbb" data-osave="'+(o?esc(o.status):'чернетка')+'">Зберегти'+(o&&o.status!=='чернетка'?'':' чернетку')+'</button>'+(o&&o.status==='погоджено'?'':'<button class="cbtn" data-osave="погоджено">Погоджено</button>'))+
     '<span class="mut" id="orst">'+esc(ORsaving?'Зберігаю…':ORmsg||(ORdirty?'Є незбережені зміни':''))+'</span></div>';
+  h+='<div class="card orfin"><h3>Що далі з замовленням</h3><div class="orfl">'+
+    '<div class="orfi"><button class="cbtn" data-odl="1">Завантажити файл Excel</button><span class="mut">Файл для постачальників англійською: товари, штуки, коробки, об’єм. Замовлення при цьому не змінюється.'+(ld?' Останній раз: '+ld+'.':'')+'</span></div>'+
+    (ed?'<div class="orfi"><button class="cbtn" data-oreset="1">Повернути розрахунок платформи</button><span class="mut">Стирає всі ваші правки кількостей і знову ставить підказки платформи. Перед цим буде запит на підтвердження.</span></div>':'')+
+    (ed&&window.__tabloOrderSave?'<div class="orfi"><button class="cbtn" data-ofin="1">Закрити й почати нове</button><span class="mut">Коли замовлення передано постачальникам: воно зберігається як передане й більше не змінюється, а на екрані починається наступне. Буде запит на підтвердження.</span></div>':'')+
+    '</div>'+(o&&o.updated_at?'<div class="mut" style="margin-top:12px;font-size:13px">'+esc(o.code||'')+' · змінено '+dtm(o.updated_at)+(o.updated_by?' · '+esc(o.updated_by):'')+'</div>':'')+'</div>';
   return h}
 function orRefresh(){var c=document.getElementById('orC'),s=document.getElementById('orS');if(c){var a=document.activeElement,isR=a&&a.hasAttribute&&a.hasAttribute('data-ores');if(!isR)c.innerHTML=orCont();else{var t=c.cloneNode(false);t.innerHTML=orCont();c.querySelector('.orbar').outerHTML=t.querySelector('.orbar').outerHTML;c.querySelector('.orks').querySelectorAll('.ork').forEach(function(el,i){if(!el.querySelector('[data-ores]'))el.innerHTML=t.querySelector('.orks').children[i].innerHTML});var kh=c.querySelector('.orkh');if(kh)kh.outerHTML=t.querySelector('.orkh').outerHTML}}
   if(s)s.innerHTML=orSup();var st=document.getElementById('orst');if(st)st.textContent=ORdirty?'Є незбережені зміни':''}

@@ -325,3 +325,7 @@ h1,.kv,.atb,.skv,.abct,.alt .big,.alr .alm,.crn b,.fn5 .fl,.crcb b,.crtb>b{font-
 tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{font-weight:600}
 /* перемикач, що не влазить у ширину телефона, гортається вбік, а не обрізається */
 #app .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}#app .seg::-webkit-scrollbar{display:none}#app .seg button{flex:0 0 auto;white-space:nowrap}
+
+/* замовлення: дії з замовленням унизу, перемикач базису над таблицею */
+.orfin{margin-top:16px}.orfl{display:grid;gap:12px;margin-top:10px}.orfi{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:center}.orfi .cbtn{justify-self:start;width:100%;text-align:center}.orfi .mut{font-size:13px}@media(max-width:700px){.orfi{grid-template-columns:1fr;gap:6px}}
+.card .orbs{margin:0 0 12px}
