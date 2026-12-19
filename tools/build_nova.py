@@ -153,6 +153,10 @@ for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'),
     o = o.replace(lg, '<span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw1" src="scrooge-w1.png" alt="Scrooge"><img class="scw2" src="scrooge-w2.png" alt="McDuck"></span></span>')
     o = o.replace('<title>Lumpurini · Табло показників</title>', '<title>Scrooge McDuck · Платформа заробітку грошей</title>')
     i = o.index('</style>'); o = o[:i] + PCSS + o[i:]
+    # анімація появи (Ігор 19.12: м'який варіант) в усіх темах
+    ka = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
+    assert o.count(ka) == 1
+    o = o.replace(ka, ka[:-6] + io.open('tools/anim.js', encoding='utf-8').read() + '\n})();')
     io.open(f, 'w', encoding='utf-8').write(o)
     print('ok', f)
 
@@ -165,8 +169,6 @@ if os.path.exists('tools/anim.js'):
     h = io.open('index.html', encoding='utf-8').read()
     a = io.open('tools/anim.js', encoding='utf-8').read()
     k = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
-    assert h.count(k) == 1  # усередину головного скрипта, де видно render
-    h = h.replace(k, k[:-6] + a + '\n})();')
     c0 = "function check(){var w=want();if(w!==ME)location.replace(FILE[w]+location.hash)}"
     assert h.count(c0) == 1  # проба не перемикається на нічну тему, інакше анімації не видно
     h = h.replace(c0, "function check(){/* проба анімації: тему не перемикаємо */}")
