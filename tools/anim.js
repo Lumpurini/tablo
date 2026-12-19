@@ -34,7 +34,7 @@
     var wrap=document.createElement('span');wrap.appendChild(frag);var par=tn.parentNode;par.replaceChild(wrap,tn);
     setTimeout(function(){strips.forEach(function(x){x[0].style.transitionDelay=(x[2]*60)+'ms';x[0].style.transform='translateY(-'+((10+x[1])*5)+'%)'})},delay+30);
     var total=delay+1400+strips.length*60+80;setTimeout(function(){if(wrap.parentNode)wrap.parentNode.replaceChild(document.createTextNode(src),wrap)},total);return total}
-  var NM=(/[?&]n=(\d)/.exec(location.search)||[])[1]||'1';
+  var NM='1'; /* Ігор 19.12: обрано м'який варіант, інші не вмикаються */
   /* м'який варіант: цифра проявляється з невеликим підйомом, без перебору значень */
   function soft(el,delay){el.style.animationDelay=delay+'ms';el.classList.add('anN');setTimeout(function(){el.classList.remove('anN');el.style.animationDelay=''},delay+700);return 0}
   /* лічильник: дораховує від 60 % до значення за 0,9 с */
