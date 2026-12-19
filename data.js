@@ -145,6 +145,8 @@
   window.__tabloOrderSave = function (p) { return rpcJ('action_order_save', { p: p }); };
   // «Очистити й почати нове» (18.12): лишається тільки останнє передане замовлення; повертає {ok, deleted, kept_order_id} і свіжий пакет
   window.__tabloOrderClear = function () { return rpcJ('action_order_clear', {}); };
+  // Файл замовлення сформовано (19.12): база пише знімок і повертає {ok, last_download}
+  window.__tabloOrderDownloaded = function (p) { return rpcJ('action_order_downloaded', { p: p }); };
   // Кабінет і адмін-панель (11.12): договір /mnt/project-files/arkhitektor/kabinet-i-admin-panel-dohovir-2026-12-11.md
   window.__tabloMyPatterns = function () { return rpcJ('platform_my_patterns', {}); };
   window.__tabloAdminJournal = function (days) { return rpcJ('platform_admin_journal', { p_days: days || 14 }); };
