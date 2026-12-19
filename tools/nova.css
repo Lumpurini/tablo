@@ -314,3 +314,9 @@ h1,.kv,.atb,.skv,.abct,.alt .big,.alr .alm,.crn b,.fn5 .fl,.crcb b,.crtb>b{font-
 .ormb h3{margin:0 0 8px;font-size:18px}.ormb p{margin:0 0 14px;color:var(--mute);line-height:1.5}.ormb label{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px;cursor:pointer}.ormb label input{margin-top:3px}.ormf{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.ormf button:disabled{opacity:.45;cursor:not-allowed}
 .simlnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .orbs{align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+/* замовлення: коротка таблиця й картка товару в панелі */
+.ort tr.orr{cursor:pointer}.ort tr.orr:hover td{background:var(--panel2)}.ordf{color:var(--c-site)}
+.opnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.opnav button:disabled{opacity:.4;cursor:default}
+.opg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 18px;margin-top:12px}.opf{display:flex;flex-direction:column;gap:2px;min-width:0}.opf span{color:var(--mute);font-size:13px}.opf b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.opf small{color:var(--dim);font-size:12px}
+.opr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.opq{width:120px;font-size:22px;font-weight:600;text-align:center;padding:8px}.opbig{font-size:26px}
+.opo .orwhy{display:block;width:100%;margin-top:14px}.opo .orwarn{margin-top:12px}.opt tr.on td{font-weight:600;background:var(--panel2)}.opt td,.opt th{padding-left:8px;padding-right:8px}
