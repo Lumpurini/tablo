@@ -239,3 +239,13 @@ details.fold[open]>summary{margin-bottom:12px}
 .fsrcl{font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px}
 
 .orbt{margin-left:auto;display:inline-flex;gap:8px;flex-wrap:wrap}
+/* Чистка стилю 19.12 (unslop): без надважкого шрифту, смуг збоку, великих літер у підписах, пунктиру сітки */
+h1,.kv,.atb,.skv,.abct,.alt .big,.alr .alm,.crn b,.fn5 .fl,.crcb b,.crtb>b{font-weight:600}
+.navl,.sfl .navl,.ddsep,tr.zn td,.ort tr.orgz td,.cdemo{text-transform:none;letter-spacing:0}
+.mkt,.lead2,.cal li{border-left:0;border-radius:10px}
+.crsub{border-left-width:1px}
+.alt{border-left:1px solid var(--line);position:relative}
+.alt::before{content:"";position:absolute;top:18px;right:18px;width:10px;height:10px;border-radius:50%;background:var(--alc)}
+.card,.alt{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.gl{stroke-dasharray:none;opacity:.55}
+

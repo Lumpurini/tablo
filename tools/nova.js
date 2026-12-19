@@ -804,3 +804,18 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 function twMark(){document.querySelectorAll('.tw').forEach(function(w){var o=w.scrollWidth>w.clientWidth+4;w.classList.toggle('ovf',o);var p=w.previousElementSibling,has=p&&p.classList&&p.classList.contains('twh');if(o&&!has)w.insertAdjacentHTML('beforebegin','<div class="twh">Таблиця ширша за екран: гортайте вбік →</div>');else if(!o&&has)p.remove()})}
 (function(){var R0=render;render=function(){var r=R0.apply(this,arguments);try{twMark()}catch(e){}return r}})();
 addEventListener('resize',function(){clearTimeout(window.__twT);window.__twT=setTimeout(twMark,150)});
+
+/* Чистка стилю (Ігор 19.12: «можна застосувати до всього табло»; скіли unslop і unslop-ui): прибираємо підказки «як читати», стрілки на кнопках, важкий шрифт,
+   кольорові смуги збоку, великі літери в дрібних підписах, пунктир сітки. Дані, кольори каналів і розкладка не змінюються. */
+(function(){
+  var CUT=/^(Натисніть|Наведіть|Клік по|Клікніть|Число всередині|Ширина смуг|Довжина смуги|Від найбільшо|Найнижча зверху|Зверху товари)/;
+  function trim(t){if(!t||/</.test(t))return t;var p=String(t).split(/(?<=[.!?])\s+/),k=p.filter(function(x){return !CUT.test(x.trim())});
+    var r=k.join(' ').trim();if(k.length===1&&p.length>1)r=r.replace(/\.$/,'');return r}
+  var c0=card;card=function(title,desc,body,foot){return c0(title,trim(desc),body,trim(foot))};
+  function pass(){var a=document.getElementById('app');if(!a)return;
+    Array.prototype.forEach.call(document.querySelectorAll('#app button, #app a, #side button'),function(b){var n=b.lastChild;if(n&&n.nodeType===3&&/\s*→\s*$/.test(n.nodeValue)&&n.nodeValue.replace(/\s*→\s*$/,'').trim())n.nodeValue=n.nodeValue.replace(/\s*→\s*$/,'')});
+    /* U17: градієнт на стовпчиках → суцільний колір ряду (перший колір градієнта) */
+    Array.prototype.forEach.call(a.querySelectorAll('svg [fill^="url(#"]'),function(el){var m=/url\(#([^)]+)\)/.exec(el.getAttribute('fill')),g=m&&document.getElementById(m[1]),s0=g&&g.querySelector('stop');if(s0){var c=s0.getAttribute('stop-color')||s0.style.stopColor;if(c)el.setAttribute('fill',c)}});
+    Array.prototype.forEach.call(a.querySelectorAll('.desc, .foot'),function(d){if(!d.textContent.trim())d.style.display='none'})}
+  var R0=render;render=function(){var r=R0.apply(this,arguments);try{pass()}catch(e){}return r};
+})();
