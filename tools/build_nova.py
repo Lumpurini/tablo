@@ -38,7 +38,10 @@ R("'card='+encodeURIComponent(S.card||'')].join('&')}",
 # меню
 a = s.index("var TABS=[['home'"); b = s.index("var SOON={")
 s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
-  ['cre','Креативи','acq',0],['funnel','Воронка сайту','acq',0],['soc','Соцмережі','acq',0],['adal','Реклама: де горить','acq',0],
+  ['acq','Залучення покупців','acq',0,1],['cre','Meta','acq',0,0,'Креативи'],['crt','TikTok','acq',0,0,'Креативи'],
+  ['adsm','Реклама','acq',0],['gads','Google','acq',0,0,'Реклама:'],['aalg','Allegro','acq',0,0,'Реклама:'],['aamz','Amazon','acq',0,0,'Реклама:'],['agpt','ChatGPT','acq',0,0,'Реклама:'],
+  ['free','Інші джерела','acq',0],['soc','Соцмережі','acq',0,1],
+  ['funnel','Воронка сайту','acq',0],['adal','Реклама: де горить','acq',0,1],
   ['abc','ABC-аналіз','tov',0],['stock','Замовлення зараз','tov',0],['soon','Скоро закінчиться','tov',0],['surplus','Надлишок','tov',0],
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
   ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0,1],['ret','Повернення','dlv',0],
@@ -48,11 +51,13 @@ s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продаж
   ['cab','Мої дії й патерни','cab',0,1],['cabd','Що показувати','cab',0,1],['cabp','Про що сповіщати','cab',0,1],['cabv','Вигляд','cab',0,1]];
 """ + s[b:]
 a = s.index("  var SECS=[["); b = s.index("\n", a)
-s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','cre'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];IC.act=IC.act||IC.cost;IC.adm=IC.adm||'<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg>';if(window.TABLO_USER&&TABLO_USER.admin)SECS.push(['adm','Адмін-панель','admin']);" + s[b:]
+s = s[:a] + "  IC.sal=IC.eco;IC.acq=IC.adv;IC.eur=IC.chan;var SECS=[['sal','Продажі','sales'],['acq','Залучення покупців','acq'],['tov','Товар','abc'],['unit','Заробіток','goods'],['dlv','Доставка','deliv'],['eur','Європа','europe'],['alr','Тривоги','alr']];IC.act=IC.act||IC.cost;IC.adm=IC.adm||'<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg>';if(window.TABLO_USER&&TABLO_USER.admin)SECS.push(['adm','Адмін-панель','admin']);" + s[b:]
 R("'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+'</span></button>';",
   "'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>':'')+(x[0]==='alr'&&alrN()?'<small class=\"abadge\">'+alrN()+'</small>':'')+'</span></button>';")
 R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]===(S.tab==='order'?'tov':'unit'));")
-R("if(x[0]==='adv'&&(S.tab==='cre'", "if(x[0]==='acq'&&(S.tab==='cre'")
+R("if(t[5]&&t[5]!==g0){g0=t[5];b+=", "if(t[5]&&t[5]!==g0){g0=t[5];if(!/:$/.test(t[5]))b+=")
+R("if(tt[5])bc.push(tt[5]);", "if(tt[5])bc.push(tt[5].replace(/:$/,''));")
+R("if(x[0]==='adv'&&(S.tab==='cre'", "if(x[0]==='acq'&&(crTab()")
 R("return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}", "return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'act':'tov'}")
 R("return t?t[2]:'eco'}", "return t?t[2]:(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'unit':'sal')}")
 R("if(sec==='cost'||sec==='adm'", "if(S.tab==='cost'||sec==='act'||sec==='adm'||sec==='cab'")
@@ -76,7 +81,7 @@ R("cum+=e;ZN[o.z].n++;ZN[o.z].s+=e});", "cum+=e;ZN[o.z].n++;ZN[o.z].s+=e});abcCu
 
 R("price:pageSoon,", "price:pagePrice,")
 R("deliv:pageSoon,", "deliv:pageDeliv2,")
-R("cre:pageCreatives,", "cre:pageCre2,")
+R("cre:pageCreatives,", "cre:pageCre2,crt:pageCre2,acq:pageAcq,adsm:pageAdsm,free:pageFree,gads:pageSoon,aalg:pageSoon,aamz:pageSoon,agpt:pageSoon,")
 R("function render(){if(!D)return;", "function render(){if(!D)return;novaPre();")
 R("+head+'</div></div>'+body}", "+head+'</div></div>'+(GBAR[S.tab]&&!S.card?gBar():'')+body}")
 R("  if(S.tab==='months')return X;", "  return '';")
@@ -88,7 +93,7 @@ a = s.index("  if(S.tab==='abc')return card('Хто годує компанію:
 assert s[b-1] == ';'
 R("g+='<g class=\"hit\"'+tipAttr(c+(o.fade", "g+='<g class=\"hit\"'+tipAttr((o.tips?o.tips[i]:c)+(o.fade")
 # назви в SOON
-R("price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'", "price0:''")
+R("price:'Тут будуть ціни по каналах продажу і все, що на них впливає.'", "price0:'',gads:'Тут буде реклама Google: пошук і товарні оголошення.',aalg:'Тут буде реклама всередині Allegro.',aamz:'Тут буде реклама всередині Amazon.',agpt:'Тут буде реклама в ChatGPT.'")
 R("deliv:'Тут будуть показники доставки замовлень.'", "deliv0:''")
 R("dlv:'Доставка і повернення.'", "dlv0:''")
 
@@ -148,6 +153,9 @@ for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'),
     o = o.replace(lg, '<span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw1" src="scrooge-w1.png" alt="Scrooge"><img class="scw2" src="scrooge-w2.png" alt="McDuck"></span></span>')
     o = o.replace('<title>Lumpurini · Табло показників</title>', '<title>Scrooge McDuck · Платформа заробітку грошей</title>')
     i = o.index('</style>'); o = o[:i] + PCSS + o[i:]
+    # карта сторінок доступна панелі деталей (сторінка шаром у панелі)
+    assert o.count('else body={cab:pageCab,') == 1 and o.count('}[S.tab]();') == 1
+    o = o.replace('else body={cab:pageCab,', 'else body=(window.__tabloPages={cab:pageCab,').replace('}[S.tab]();', '})[S.tab]();')
     # анімація появи (Ігор 19.12: м'який варіант) в усіх темах
     ka = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
     assert o.count(ka) == 1
@@ -164,5 +172,8 @@ if os.path.exists('tools/anim.js'):
     h = io.open('index.html', encoding='utf-8').read()
     a = io.open('tools/anim.js', encoding='utf-8').read()
     k = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
+    c0 = "function check(){var w=want();if(w!==ME)location.replace(FILE[w]+location.hash)}"
+    assert h.count(c0) == 1  # проба не перемикається на нічну тему, інакше анімації не видно
+    h = h.replace(c0, "function check(){/* проба анімації: тему не перемикаємо */}")
     io.open('anim.html', 'w', encoding='utf-8').write(h)
     print('ok anim.html')

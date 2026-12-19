@@ -2650,7 +2650,7 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
    окремого елемента; блок, який і так зрозумілий на сторінці (напр. «Канали»), у панель не дублюємо.
    Калькулятор, замовлення товару, кабінет і адмін-панель (робочі дії) панель не чіпає. */
 (function(){
-  var ON=/proba-/.test(location.pathname)||/[?&]panel=1/.test(location.search);if(!ON)return;
+  /* панель працює на всіх сторінках (публікація 19.12, «Весь чернетку» Ігоря) */
   var PN=null,PNT='',FULL=false,el=null,SEC=[],HIST=[],TAB0=null;
   function box(){if(el)return el;el=document.createElement('aside');el.id='pnl';el.className='pnl';document.body.appendChild(el);return el}
   var KT=[['net','Продажі без ПДВ',money],['orders','Замовлень',num],['after','Валовий після реклами',money]];
