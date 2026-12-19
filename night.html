@@ -589,6 +589,7 @@ h1,.kv,.atb,.skv,.abct,.alt .big,.alr .alm,.crn b,.fn5 .fl,.crcb b,.crtb>b{font-
 .simsl{flex:1 1 340px;display:flex;align-items:center;gap:10px;min-width:0}.simc .simsl input[type=range]{flex:1 1 auto;min-width:0;width:auto;height:28px}
 .simst,.simz{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0;text-decoration:none}
 .simst:hover,.simz:hover{background:var(--panel2)}.simz{width:28px;height:28px}.simz svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pnk{cursor:pointer}.pnk:hover .kbl{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
 
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
@@ -2565,10 +2566,26 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
     if(K.length)h+='<div style="height:16px"></div><div class="card"><h3>Товари з цього джерела</h3><div class="desc">Перші 10 за продажами</div><div class="socp">'+K.map(function(k){var o=a.sku[k];return '<div class="kb" data-go="card=p:'+esc(k)+'"><div class="kbh"><span class="kbl">'+esc(pname(k))+'</span><b>'+money(o.net)+' <span class="mut" style="font-weight:400">· '+num(o.units)+' шт</span></b></div><span class="kbt"><i style="width:'+Math.max(1.5,Math.max(0,o.net)/mx*100).toFixed(1)+'%;background:'+col+'"></i></span></div>'}).join('')+'</div></div>';
     else if(g==='adv'&&MP.some(function(c){return chName(c)===n}))h+='<div class="note" style="margin-top:12px">Продажі з реклами тут за даними рекламного кабінету; розбивки за товарами він не дає.</div>';
     return h}
+  /* Європа: розбір однієї країни */
+  function euBody(cc){var p=euPer(),g=euGet(p),B=g.B;if(!B||B.err)return '<div class="card"><div class="mut">Дані ще завантажуються.</div></div>';
+    var L=euLabels(p),one=function(Z){return Z?(Z.countries||[]).filter(function(c){return c.cc===cc})[0]||null:null},a=one(B)||{},b=one(g.PB),hasB=!!g.PB;
+    function row(l,x,y,f,neu){var d=hasB&&y>0?delta(x,y):'';if(neu)d=d.replace(/pill (up|down)/,'pill na');return '<tr><td>'+l+'</td><td class="r"><b>'+f(x)+'</b></td>'+(hasB?'<td class="r mut">'+(b?f(y):'—')+'</td><td class="r">'+d+'</td>':'')+'</tr>'}
+    var chk=function(c){return c&&+c.orders>0?(+c.sales_net_pln||0)/c.orders:0},shr=function(c){return c?euShare(c):null},thr=+(B.meta||{}).delivery_share_pct||30,sa=shr(a);
+    var h='<div class="card"><h3>Підсумок</h3><table class="pnt"><thead><tr><th></th><th class="r">'+esc(L.an)+'</th>'+(hasB?'<th class="r">'+esc(L.bn)+'</th><th></th>':'')+'</tr></thead><tbody>'+
+      row('Продажі без ПДВ',+a.sales_net_pln||0,b&&+b.sales_net_pln,zl)+row('Замовлень',+a.orders||0,b&&+b.orders,num)+row('Середній чек',chk(a),chk(b),zl)+
+      row('Доставка',+a.delivery_known_pln||0,b&&+b.delivery_known_pln,zl,1)+row('Доставка від продажу',sa||0,shr(b)||0,function(v){return v?pct(v):'—'},1)+'</tbody></table>'+
+      '<div class="note" style="margin-top:10px">Доставка: '+euKnown(+a.delivery_known_orders,+a.orders)+'.'+(sa!=null&&sa*100>thr?' Частка доставки вища за поріг '+nf(thr,0)+' %.':'')+'</div></div>';
+    var ch=(B.channels||[]).filter(function(x){return x.cc===cc&&+x.orders>0}).sort(function(x,y){return (+y.sales_net_pln||0)-(+x.sales_net_pln||0)}),mx=ch.length?Math.max(+ch[0].sales_net_pln||0,1):1;
+    if(ch.length)h+='<div style="height:16px"></div><div class="card"><h3>Канали продажу</h3><div class="socp">'+ch.map(function(x){return '<div class="kb"><div class="kbh"><span class="kbl">'+esc(x.channel_name||chName(x.channel))+'</span><b>'+zl(x.sales_net_pln)+' <span class="mut" style="font-weight:400">· '+num(x.orders)+' зам.</span></b></div><span class="kbt"><i style="width:'+Math.max(1.5,(+x.sales_net_pln||0)/mx*100).toFixed(1)+'%;background:'+(CH_COLOR[x.channel]||'#5fa8a0')+'"></i></span></div>'}).join('')+'</div></div>';
+    var pm={};(B.products||[]).forEach(function(x){if(x.cc!==cc||!x.sku)return;var o=pm[x.sku]||(pm[x.sku]={sku:x.sku,name:x.product_name||x.sku,sales:0,units:0});o.sales+=+x.sales_net_pln||0;o.units+=+x.units||0});
+    var P=Object.keys(pm).map(function(k){return pm[k]}).sort(function(x,y){return y.sales-x.sales}).slice(0,10),pmx=P.length?Math.max(P[0].sales,1):1;
+    if(P.length)h+='<div style="height:16px"></div><div class="card"><h3>Товари</h3><div class="desc">Перші 10 за продажами в цій країні</div><div class="socp">'+P.map(function(o){return '<div class="kb" data-go="card=p:'+esc(o.sku)+'"><div class="kbh"><span class="kbl">'+esc(o.name)+'</span><b>'+zl(o.sales)+(o.units?' <span class="mut" style="font-weight:400">· '+num(o.units)+' шт</span>':'')+'</b></div><span class="kbt"><i style="width:'+Math.max(1.5,o.sales/pmx*100).toFixed(1)+'%;background:#5fa8a0"></i></span></div>'}).join('')+'</div></div>';
+    return h}
   function draw(){var e=box();document.body.classList.toggle('pnopen',!!PN);e.classList.toggle('on',!!PN);e.classList.toggle('full',!!PN&&FULL);if(!PN)return;
     var ty=PN.charAt(0),id=PN.slice(2),t='',body='';
     try{if(ty==='k'){t=KT[+id][1];body=kpiBody(+id)}
       else if(ty==='a'){t=esc(id.slice(id.indexOf('|')+1));body=aqBody(id)}
+      else if(ty==='e'){var eB=EUD[euPer()],eC=eB&&!eB.err?euC(eB).filter(function(c){return c.cc===id})[0]:null;t=esc(eC?eC._n:id);body=euBody(id)}
       else if(ty==='x'){var sx=SEC[+id];if(!sx||sx.t!==PNT)sx=SEC.filter(function(z){return z.t===PNT})[0];if(!sx){PN=null;e.classList.remove('on','full');document.body.classList.remove('pnopen');return}t=esc(sx.t);body=sx.h}
       else{t=ty==='s'?esc(chName(id)):ty==='c'?esc(id.split('@')[0]):esc(pname(id));var kc=S.card;S.card=PN;try{body=ty==='s'?cardSource(id):ty==='c'?cardCreative(id):ty==='q'?cardProductNow(id):cardProduct(id)}finally{S.card=kc}}}catch(x){body='<div class="card"><div class="mut">Не вдалося показати деталі.</div></div>'}
     var sc=(e.querySelector('.pnlb')||{}).scrollTop||0;
@@ -2576,6 +2593,8 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
     e.querySelector('.pnlb').scrollTop=sc;try{window.__tabloPass()}catch(x){}}
   function mark(){if(S.card)return;
     if(S.tab==='adsm'||S.tab==='free'){var gg=S.tab==='adsm'?'adv':'free';Array.prototype.forEach.call(document.querySelectorAll('#app .aqr'),function(c){if(c.hasAttribute('data-go'))return;var nb=c.querySelector('.aqn b');if(!nb)return;c.setAttribute('data-pn','a:'+gg+'|'+nb.textContent.trim());c.classList.add('go')});return}
+    if(S.tab==='europe'){var eb=EUD[euPer()];if(!eb||eb.err)return;var EC=euC(eb);Array.prototype.forEach.call(document.querySelectorAll('#app .card'),function(c){var h3=c.querySelector('h3');if(!h3||h3.textContent.trim()!=='Країни')return;
+        Array.prototype.forEach.call(c.querySelectorAll('.socp>.kb'),function(k,i){if(EC[i]){k.setAttribute('data-pn','e:'+EC[i].cc);k.classList.add('pnk')}})});return}
     if(S.tab!=='sales')return;Array.prototype.forEach.call(document.querySelectorAll('#app .grid.rks>.card'),function(c,i){if(i<3){c.setAttribute('data-pn','k:'+i);c.classList.add('pnc')}})}
   function dataPage(){return !S.card&&['sal','acq','tov','unit','dlv','eur','alr'].indexOf(secOf())>=0&&['order','whatif','thr'].indexOf(S.tab)<0}
   var R1=render;render=function(){var r=R1.apply(this,arguments);try{if(PN&&(S.card||S.tab!==TAB0||!dataPage())){PN=null;HIST=[];FULL=false}TAB0=S.tab;mark();draw()}catch(e){}return r};

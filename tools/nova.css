@@ -308,3 +308,4 @@ h1,.kv,.atb,.skv,.abct,.alt .big,.alr .alm,.crn b,.fn5 .fl,.crcb b,.crtb>b{font-
 .simsl{flex:1 1 340px;display:flex;align-items:center;gap:10px;min-width:0}.simc .simsl input[type=range]{flex:1 1 auto;min-width:0;width:auto;height:28px}
 .simst,.simz{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0;text-decoration:none}
 .simst:hover,.simz:hover{background:var(--panel2)}.simz{width:28px;height:28px}.simz svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pnk{cursor:pointer}.pnk:hover .kbl{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
