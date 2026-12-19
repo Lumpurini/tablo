@@ -299,3 +299,12 @@ h1,.kv,.atb,.skv,.abct,.alt .big,.alr .alm,.crn b,.fn5 .fl,.crcb b,.crtb>b{font-
 @media(prefers-reduced-motion:reduce){.pnl,.pnl.on{transition:none}}
 .pnlb .back[data-go^="tab="]{display:none}
 .pnrow{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}.pnm{margin-left:auto;flex:0 0 auto;font-size:13px;color:var(--mute);white-space:nowrap}.pnrow:hover .pnm{color:var(--fg)}
+/* панель: лише значки */
+.pnlh button{padding:7px;width:34px;height:34px;justify-content:center}.pnlh svg{width:18px;height:18px}
+/* хлібні крихти */
+.bcl{cursor:pointer;border-radius:4px}.bcl:hover{color:var(--fg);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.bcl:focus-visible{outline:2px solid var(--c-site);outline-offset:2px}
+/* повзунок: довший, плюс і мінус по краях, кнопка скидання біля значення */
+.simr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;grid-template-columns:none}.siml{flex:0 0 auto;display:flex;align-items:center;gap:8px}.siml b{min-width:56px}
+.simsl{flex:1 1 340px;display:flex;align-items:center;gap:10px;min-width:0}.simc .simsl input[type=range]{flex:1 1 auto;min-width:0;width:auto;height:28px}
+.simst,.simz{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0;text-decoration:none}
+.simst:hover,.simz:hover{background:var(--panel2)}.simz{width:28px;height:28px}.simz svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

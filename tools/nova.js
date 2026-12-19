@@ -216,7 +216,7 @@ document.addEventListener('change',function(e){var r=e.target.closest&&e.target.
 function simBlock(sku,chs){var cc=chs.filter(function(c){return c[0]===S.wc})[0],b=simBase(sku,S.wc);if(!b)return '';SIMB=b;
   var x=+S.wx;if(!(x>=-30&&x<=30)||isNaN(x))x=0;
   var h='<div class="gbar">'+(S.card?'':dd('Товар',pname(sku),SIML.map(function(k){return {t:pname(k),on:k===sku,set:'wp='+k}}),{wide:true}))+dd('Канал',cc?cc[1]:'усі',[{t:'Усі канали',on:!S.wc,set:'wc='}].concat(chs.map(function(c){return {t:c[1],on:S.wc===c[0],set:'wc='+c[0]}})))+'</div>';
-  h+='<div class="card simc"><div class="simr"><div class="siml">Ціна <b id="simv">'+sg(x)+' %</b></div><input type="range" min="-30" max="30" step="1" value="'+x+'" data-sim="p"><span class="simn">від −30 до +30 % · <button type="button" class="simz" data-simz="1" title="Або двічі клацніть по блоку">Повернути поточну ціну</button></span></div></div>';
+  h+='<div class="card simc"><div class="simr"><div class="siml">Ціна <b id="simv">'+sg(x)+' %</b><button type="button" class="simz" data-simz="1" title="Повернути поточну ціну" aria-label="Повернути поточну ціну"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg></button></div><div class="simsl"><button type="button" class="simst" data-simst="-1" title="Мінус 1 %" aria-label="Мінус 1 %">−</button><input type="range" min="-30" max="30" step="1" value="'+x+'" data-sim="p" title="від −30 до +30 %"><button type="button" class="simst" data-simst="1" title="Плюс 1 %" aria-label="Плюс 1 %">+</button></div></div></div>';
   h+='<div class="grid rks g3 simg" id="simT">'+simTiles(b,x)+'</div>';
   h+='<div class="row simrow">'+card('Заробіток за місяць, якщо продажі зміняться','За нової ціни. Пунктир — скільки заробляємо зараз: '+zl(b.earn*b.perM)+'. Зелене — більше, червоне — менше','<div id="simV">'+simVol(b,x)+'</div>')+card('Куди йдуть гроші зі штуки','Зараз і за новою ціною','<div id="simB">'+simBars(b,x)+'</div>')+'</div>';
   return h}
@@ -944,7 +944,20 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
     Array.prototype.forEach.call(a.querySelectorAll('.card>h3'),function(h3){if(!/^Як читати/.test(h3.textContent))return;var c=h3.parentNode,d=document.createElement('details');d.className='howd';var sm=document.createElement('summary');sm.textContent=h3.textContent;d.appendChild(sm);
       while(h3.nextSibling)d.appendChild(h3.nextSibling);c.replaceChild(d,h3);c.classList.add('howc')});
     Array.prototype.forEach.call(a.querySelectorAll('.desc, .foot'),function(d){if(!d.textContent.trim())d.style.display='none'})}
-  var R0=render;render=function(){var r=R0.apply(this,arguments);try{pass()}catch(e){}return r};window.__tabloPass=pass;
+  /* Хлібні крихти робочі (Ігор 19.12): клік по назві розділу чи групи вгорі сторінки веде туди */
+  var BCG={'Реклама':'adsm','Креативи':'cre'};
+  function crumbs(){var h=document.querySelector('#app .top h1');if(!h)return;
+    function dest(t,first){t=t.trim();if(first){var sb=null;Array.prototype.forEach.call(document.querySelectorAll('#side .sb[data-go]'),function(x){if(!sb&&x.getAttribute('title')===t)sb=x});if(sb)return sb.getAttribute('data-go')}
+      if(BCG[t]&&TABS.some(function(x){return x[0]===BCG[t]}))return 'tab='+BCG[t];
+      var a=TABS.filter(function(x){return x[1]===t})[0]||TABS.filter(function(x){return x[5]&&x[5].replace(/:$/,'')===t})[0];return a?'tab='+a[0]:''}
+    var ps=h.querySelectorAll('.bcp');
+    if(!ps.length&&S.card&&h.childNodes.length===1&&h.firstChild.nodeType===3){var sp=document.createElement('span');sp.className='bcp';sp.textContent=h.textContent;h.replaceChild(sp,h.firstChild);ps=[sp]}
+    Array.prototype.forEach.call(ps,function(x,i){var d=dest(x.textContent,i===0);if(d){x.setAttribute('data-go',d);x.classList.add('bcl');x.setAttribute('role','link');x.setAttribute('tabindex','0')}})}
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('bcl'))e.target.click()});
+  /* Повзунок: плюс і мінус по краях */
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-simst]');if(!b)return;var px=b.parentNode.querySelector('input[type=range]');if(!px)return;
+    px.value=Math.max(+px.min,Math.min(+px.max,(+px.value||0)+(+b.getAttribute('data-simst'))*(+px.step||1)));px.dispatchEvent(new Event('input',{bubbles:true}));px.dispatchEvent(new Event('change',{bubbles:true}))});
+  var R0=render;render=function(){var r=R0.apply(this,arguments);try{pass();crumbs()}catch(e){}return r};window.__tabloPass=pass;
   /* Правило Ігоря 19.12: будь-який клік поза меню згортає меню, щоб воно не забирало екран */
   document.addEventListener('click',function(e){if(!e.target.closest||e.target.closest('#side,[data-side]'))return;
     if(window.matchMedia('(max-width:820px)').matches){if(SB.open)sideAct('close')}else if(!SB.min){SB.min=true;document.body.classList.add('min')}},true);
@@ -952,7 +965,8 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
 
 /* Принцип Ігоря 19.12 для сторінок даних: на сторінці лишається головне, деталі виїжджають панеллю праворуч (як у Notion).
    Поки працює лише на пробних сторінках proba-* (на живе табло після «публікуй»). У панелі відкриваються:
-   картки товару, креативу, каналу; усі блоки сторінки після головного й усі блоки «Детальніше»; на «Продажах» ще плитки показників.
+   картки товару, креативу, каналу; на «Продажах» ще плитки показників. Правило Ігоря 19.12: панель лише там, де даємо докладний розбір
+   окремого елемента; блок, який і так зрозумілий на сторінці (напр. «Канали»), у панель не дублюємо.
    Калькулятор, замовлення товару, кабінет і адмін-панель (робочі дії) панель не чіпає. */
 (function(){
   var ON=/proba-/.test(location.pathname)||/[?&]panel=1/.test(location.search);if(!ON)return;
@@ -977,21 +991,11 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
       else if(ty==='x'){var sx=SEC[+id];if(!sx||sx.t!==PNT)sx=SEC.filter(function(z){return z.t===PNT})[0];if(!sx){PN=null;e.classList.remove('on','full');document.body.classList.remove('pnopen');return}t=esc(sx.t);body=sx.h}
       else{t=ty==='s'?esc(chName(id)):ty==='c'?esc(id.split('@')[0]):esc(pname(id));var kc=S.card;S.card=PN;try{body=ty==='s'?cardSource(id):ty==='c'?cardCreative(id):ty==='q'?cardProductNow(id):cardProduct(id)}finally{S.card=kc}}}catch(x){body='<div class="card"><div class="mut">Не вдалося показати деталі.</div></div>'}
     var sc=(e.querySelector('.pnlb')||{}).scrollTop||0;
-    e.innerHTML='<div class="pnlh"><button type="button" data-pn="full" title="'+(FULL?'Повернути збоку':'Розгорнути на всю сторінку')+'"><svg viewBox="0 0 24 24">'+(FULL?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')+'</svg><span>'+(FULL?'Збоку':'На всю сторінку')+'</span></button>'+(HIST.length?'<button type="button" data-pn="back" title="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Назад</span></button>':'')+'<b>'+t+'</b><button type="button" data-pn="close" title="Закрити"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Закрити</span></button></div><div class="pnlb">'+body+'</div>';
+    e.innerHTML='<div class="pnlh"><button type="button" data-pn="close" title="Сховати панель" aria-label="Сховати панель"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M11 9l3 3-3 3"/></svg></button><button type="button" data-pn="full" title="'+(FULL?'Повернути збоку':'Розгорнути на всю сторінку')+'" aria-label="'+(FULL?'Повернути збоку':'Розгорнути на всю сторінку')+'"><svg viewBox="0 0 24 24">'+(FULL?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')+'</svg></button>'+(HIST.length?'<button type="button" data-pn="back" title="Назад" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>':'')+'<b>'+t+'</b></div><div class="pnlb">'+body+'</div>';
     e.querySelector('.pnlb').scrollTop=sc;try{window.__tabloPass()}catch(x){}}
   function mark(){if(S.tab!=='sales'||S.card)return;Array.prototype.forEach.call(document.querySelectorAll('#app .grid.rks>.card'),function(c,i){if(i<3){c.setAttribute('data-pn','k:'+i);c.classList.add('pnc')}})}
   function dataPage(){return !S.card&&['sal','acq','tov','unit','dlv','eur','alr'].indexOf(secOf())>=0&&['order','whatif','thr'].indexOf(S.tab)<0}
-  /* після головного блоку решту блоків сторінки згортаємо в рядок «назва + Детальніше»; вміст відкривається в панелі */
-  function split(){SEC=[];if(!dataPage())return;var app=document.getElementById('app'),main=false;
-    Array.prototype.slice.call(app.children).forEach(function(c){if(!c.classList||!c.classList.contains('card')||c.classList.contains('crtop')||c.classList.contains('pnrow'))return;
-      var f=c.classList.contains('fold'),t='',d='',h='';
-      if(f){var sb=c.querySelector('summary b'),sd=c.querySelector('summary .desc'),fb=c.querySelector('.fdb');if(!sb||!fb)return;t=sb.textContent;d=sd?sd.textContent:'';h=fb.innerHTML}
-      else{if(!main){main=true;return}var h3=null;for(var i=0;i<c.children.length;i++)if(c.children[i].tagName==='H3'){h3=c.children[i];break}if(!h3||!h3.textContent.trim())return;
-        var dn=h3.nextElementSibling;t=h3.textContent.trim();d=dn&&dn.classList.contains('desc')?dn.textContent:'';var cl=c.cloneNode(true);cl.removeChild(cl.children[i]);h='<div class="card">'+cl.innerHTML+'</div>'}
-      var n=SEC.length;SEC.push({t:t,h:h});var r=document.createElement('div');r.className='card pnrow pnc';r.setAttribute('data-pn','x:'+n);
-      r.innerHTML='<span class="fdt"><b></b>'+(d.trim()?'<span class="desc"></span>':'')+'</span><span class="pnm">Детальніше</span>';r.querySelector('b').textContent=t;if(d.trim())r.querySelector('.desc').textContent=d;
-      c.parentNode.replaceChild(r,c)})}
-  var R1=render;render=function(){var r=R1.apply(this,arguments);try{if(PN&&(S.card||S.tab!==TAB0||!dataPage())){PN=null;HIST=[];FULL=false}TAB0=S.tab;split();mark();draw()}catch(e){}return r};
+  var R1=render;render=function(){var r=R1.apply(this,arguments);try{if(PN&&(S.card||S.tab!==TAB0||!dataPage())){PN=null;HIST=[];FULL=false}TAB0=S.tab;mark();draw()}catch(e){}return r};
   document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
     var b=t.closest('[data-pn]');
     if(b){var v=b.getAttribute('data-pn');e.stopPropagation();e.preventDefault();if(v==='close'){PN=null;FULL=false;HIST=[]}else if(v==='back'){var hb=HIST.pop();PN=hb[0];PNT=hb[1]}else if(v==='full')FULL=!FULL;else{if(PN!==v){HIST=[];PN=v;PNT=v.charAt(0)==='x'?(SEC[+v.slice(2)]||{}).t||'':'';var o=el&&el.querySelector('.pnlb');if(o)o.scrollTop=0}}draw();return}
