@@ -937,9 +937,13 @@ function surBars(its){var L=its.slice().sort(function(a,b){return (+b.surplusVal
 /* Критик 12.12: Escape закриває випадні списки й меню; клік по групі тривог прокручує до списку; широкі таблиці з підказкою й закріпленою першою колонкою */
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var o=document.querySelectorAll('.dd.open');if(o.length){o.forEach(function(x){x.classList.remove('open')});CAL.a=null;return}if(document.body.classList.contains('sopen')&&typeof sideAct==='function')sideAct('close')});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-set^="alo="]');if(!t)return;setTimeout(function(){var l=document.getElementById('alin');if(!l)return;var r=l.getBoundingClientRect();if(r.top>innerHeight*0.6||r.top<0)l.scrollIntoView({behavior:'smooth',block:'start'})},60)});
-function twMark(){document.querySelectorAll('.tw').forEach(function(w){var o=w.scrollWidth>w.clientWidth+4;w.classList.toggle('ovf',o);var p=w.previousElementSibling,has=p&&p.classList&&p.classList.contains('twh');if(o&&!has)w.insertAdjacentHTML('beforebegin','<div class="twh">Таблиця ширша за екран: гортайте вбік →</div>');else if(!o&&has)p.remove()})}
+function twMark(){document.querySelectorAll('.tw').forEach(function(w){var o=w.scrollWidth>w.clientWidth+4;w.classList.toggle('ovf',o);var p=w.previousElementSibling,has=p&&p.classList&&p.classList.contains('twh');if(o&&!has)w.insertAdjacentHTML('beforebegin','<div class="twh">Таблиця ширша за екран: гортайте вбік</div>');else if(!o&&has)p.remove()})}
 (function(){var R0=render;render=function(){var r=R0.apply(this,arguments);try{twMark()}catch(e){}return r}})();
 addEventListener('resize',function(){clearTimeout(window.__twT);window.__twT=setTimeout(twMark,150)});
+/* Ігор 19.12: напис і тінь мають зникати, щойно таблиця вміщається (згорнули меню, розгорнули панель), а не лише після перемальовування */
+(function(){if(!window.ResizeObserver)return;var ro=new ResizeObserver(function(){clearTimeout(window.__twT);window.__twT=setTimeout(twMark,60)}),seen=typeof WeakSet==='function'?new WeakSet():null;
+  var R0=render;render=function(){var r=R0.apply(this,arguments);try{document.querySelectorAll('.tw').forEach(function(w){if(seen&&seen.has(w))return;if(seen)seen.add(w);ro.observe(w)})}catch(e){}return r};
+  var a=document.getElementById('app');if(a)ro.observe(a)})();
 
 /* ---------- Залучення покупців: зведення, реклама, безкоштовне (чернетка 18.12, Ігор) ---------- */
 var AQG=[['cre','Креативи','Meta і TikTok: ролики й картинки, які робимо самі','tab=cre','var(--c-paid)'],['adv','Реклама','Google, Allegro, Amazon та інша платна реклама','tab=adsm','var(--c-spend)'],['free','Безкоштовне залучення','Соцмережі без реклами, пошук, прямі заходи на сайт','tab=free','var(--c-free)'],['mp','Маркетплейси без реклами','Покупці, що самі знайшли товар на Allegro чи Amazon','','var(--c-prev)']];
@@ -1073,6 +1077,8 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
     var ty=PN.charAt(0),id=PN.slice(2),t='',body='';
     try{if(ty==='k'){t=KT[+id][1];body=kpiBody(+id)}
       else if(ty==='a'){t=esc(id.slice(id.indexOf('|')+1));body=aqBody(id)}
+      else if(ty==='t'){var tt=TABS.filter(function(x){return x[0]===id})[0],kt=S.tab,kc2=S.card,kg=GX,mpk=GBAR[kt]?PK():'';t=esc(tt?(tt[5]&&!/:$/.test(tt[5])?tt[5]+' · ':'')+tt[1]:id);S.tab=id;S.card=null;
+        try{var pf=(window.__tabloPages||{})[id],pb=pf?pf():'';body=(GBAR[id]&&PK()!==mpk?gBar():'')+pb}finally{S.tab=kt;S.card=kc2;GX=kg}}
       else if(ty==='e'){var eB=EUD[euPer()],eC=eB&&!eB.err?euC(eB).filter(function(c){return c.cc===id})[0]:null;t=esc(eC?eC._n:id);body=euBody(id)}
       else if(ty==='x'){var sx=SEC[+id];if(!sx||sx.t!==PNT)sx=SEC.filter(function(z){return z.t===PNT})[0];if(!sx){PN=null;e.classList.remove('on','full');document.body.classList.remove('pnopen');return}t=esc(sx.t);body=sx.h}
       else{t=ty==='s'?esc(chName(id)):ty==='c'?esc(id.split('@')[0]):esc(pname(id));var kc=S.card;S.card=PN;try{body=ty==='s'?cardSource(id):ty==='c'?cardCreative(id):ty==='q'?cardProductNow(id):cardProduct(id)}finally{S.card=kc}}}catch(x){body='<div class="card"><div class="mut">Не вдалося показати деталі.</div></div>'}
@@ -1090,6 +1096,11 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
     var b=t.closest('[data-pn]');
     if(b){var v=b.getAttribute('data-pn');e.stopPropagation();e.preventDefault();if(v==='close'){PN=null;FULL=false;HIST=[]}else if(v==='back'){var hb=HIST.pop();PN=hb[0];PNT=hb[1]}else if(v==='full')FULL=!FULL;else{if(PN!==v){HIST=[];PN=v;PNT=v.charAt(0)==='x'?(SEC[+v.slice(2)]||{}).t||'':'';var o=el&&el.querySelector('.pnlb');if(o)o.scrollTop=0}}draw();return}
     var g=t.closest('[data-go^="card=p:"],[data-go^="card=c:"],[data-go^="card=s:"],[data-go^="card=q:"]'),inp=!!t.closest('#pnl');
+    /* базове правило Ігоря 19.12: посилання на іншу сторінку з блоку чи з панелі відкриває її шаром у панелі; меню й хлібні крихти ведуть як завжди */
+    var gt=!g&&t.closest('[data-go^="tab="]');
+    if(gt&&!gt.closest('#side')&&!gt.classList.contains('bcl')&&!gt.closest('.top')&&(inp||dataPage())){var tb=gt.getAttribute('data-go').slice(4),te=TABS.filter(function(x){return x[0]===tb})[0];
+      if(te&&['sal','acq','tov','unit','dlv','eur','alr'].indexOf(te[2])>=0&&tb!=='order'&&(window.__tabloPages||{})[tb]&&tb!==S.tab){e.stopPropagation();e.preventDefault();if(PN)HIST.push([PN,PNT]);else HIST=[];PN='t:'+tb;PNT='';draw();var o3=el.querySelector('.pnlb');if(o3)o3.scrollTop=0;
+        if(!window.matchMedia('(max-width:820px)').matches&&!SB.min){SB.min=true;document.body.classList.add('min')}return}}
     if(inp&&!g){if(t.closest('[data-go]')){PN=null;FULL=false;HIST=[]}return}
     if(g&&(inp||(dataPage()&&g.closest('#app')))){e.stopPropagation();e.preventDefault();if(inp&&PN)HIST.push([PN,PNT]);else HIST=[];PN=g.getAttribute('data-go').slice(5);PNT='';if(inp){var o2=el.querySelector('.pnlb');if(o2)o2.scrollTop=0}draw();{
       if(!window.matchMedia('(max-width:820px)').matches&&!SB.min){SB.min=true;document.body.classList.add('min')}}}},true);

@@ -153,6 +153,9 @@ for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'),
     o = o.replace(lg, '<span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw1" src="scrooge-w1.png" alt="Scrooge"><img class="scw2" src="scrooge-w2.png" alt="McDuck"></span></span>')
     o = o.replace('<title>Lumpurini · Табло показників</title>', '<title>Scrooge McDuck · Платформа заробітку грошей</title>')
     i = o.index('</style>'); o = o[:i] + PCSS + o[i:]
+    # карта сторінок доступна панелі деталей (сторінка шаром у панелі)
+    assert o.count('else body={cab:pageCab,') == 1 and o.count('}[S.tab]();') == 1
+    o = o.replace('else body={cab:pageCab,', 'else body=(window.__tabloPages={cab:pageCab,').replace('}[S.tab]();', '})[S.tab]();')
     # анімація появи (Ігор 19.12: м'який варіант) в усіх темах
     ka = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
     assert o.count(ka) == 1
