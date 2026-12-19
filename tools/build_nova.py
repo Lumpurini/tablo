@@ -172,16 +172,3 @@ if os.path.exists('tools/anim.js'):
     h = h.replace(c0, "function check(){/* проба анімації: тему не перемикаємо */}")
     io.open('anim.html', 'w', encoding='utf-8').write(h)
     print('ok anim.html')
-
-# ПРОБА стилю (Ігор 19.12, скіли unslop): proba-styl.html = світла версія + tools/unslop.js; основні файли не змінюються
-if os.path.exists('tools/unslop.js'):
-    h = io.open('index.html', encoding='utf-8').read()
-    a = io.open('tools/unslop.js', encoding='utf-8').read()
-    k = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
-    assert h.count(k) == 1
-    h = h.replace(k, k[:-6] + a + '\n})();')
-    c0 = "function check(){var w=want();if(w!==ME)location.replace(FILE[w]+location.hash)}"
-    assert h.count(c0) == 1
-    h = h.replace(c0, "function check(){/* проба стилю: тему не перемикаємо */}")
-    io.open('proba-styl.html', 'w', encoding='utf-8').write(h)
-    print('ok proba-styl.html')
