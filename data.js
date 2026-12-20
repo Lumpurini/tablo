@@ -147,6 +147,8 @@
   window.__tabloOrderClear = function () { return rpcJ('action_order_clear', {}); };
   // Файл замовлення сформовано (19.12): база пише знімок і повертає {ok, last_download}
   window.__tabloOrderDownloaded = function (p) { return rpcJ('action_order_downloaded', { p: p }); };
+  // «Тест калькулятора», етап 1 (19.12): лише читання; договір /mnt/project-files/arkhitektor/kalkulyator-test-paket-dohovir-2026-12-19.md
+  window.__tabloCalcTest = { list: function () { return rpcJ('tablo_calc_shipment', {}); }, load: function (id) { return rpcJ('tablo_calc_shipment', { p_batch: id }); } };
   // Кабінет і адмін-панель (11.12): договір /mnt/project-files/arkhitektor/kabinet-i-admin-panel-dohovir-2026-12-11.md
   window.__tabloMyPatterns = function () { return rpcJ('platform_my_patterns', {}); };
   window.__tabloAdminJournal = function (days) { return rpcJ('platform_admin_journal', { p_days: days || 14 }); };

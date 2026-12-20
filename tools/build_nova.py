@@ -46,7 +46,7 @@ s = s[:a] + """var TABS=[['alr','Тривоги','alr',0],['sales','Продаж
   ['goods','Юніт-економіка','unit',0],['price','Ціни й націнка','unit',0],['whatif','Симулятор ціни','unit',0],['cost','Собівартість','unit',0],
   ['deliv','Доставка','dlv',0],['thr','Тест порогу 300 zł','dlv',0,1],['ret','Повернення','dlv',0],
   ['europe','Європа','eur',0],
-  ['calc','Калькулятор собівартості','act',0],['order','Замовлення товару','act',0],['cbat','Партії','act',0,1],['cwac','Середня собівартість','act',0,1],['csku','Товари','act',0,1],['cord','Замовлення й оплати','act',0,1],['csup','Постачальники','act',0,1],
+  ['calc','Калькулятор собівартості','act',0],['ctest','Тест калькулятора','act',0,1],['order','Замовлення товару','act',0],['cbat','Партії','act',0,1],['cwac','Середня собівартість','act',0,1],['csku','Товари','act',0,1],['cord','Замовлення й оплати','act',0,1],['csup','Постачальники','act',0,1],
   ['admin','Огляд','adm',0],['people','Люди й доступи','adm',0],['acts','Права на дії','adm',0],['ajr','Журнал','adm',0],['aint','Інтеграції','adm',0],['abot','Боти','adm',0],['adoc','Скіли й документи','adm',0],
   ['cab','Мої дії й патерни','cab',0,1],['cabd','Що показувати','cab',0,1],['cabp','Про що сповіщати','cab',0,1],['cabv','Вигляд','cab',0,1]];
 """ + s[b:]
@@ -66,7 +66,7 @@ R("if(S.tab==='funnel')bc.push(chName(SHOP));", "")
 # сторінки
 R("function hNote(){", "function hNote(){return '';")
 R("sec==='adm'?'Люди й доступи':'Дії'", "sec==='cab'?'Мій кабінет':sec==='adm'?'Адмін-панель':'Дії'")
-R("cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct", "order:pageOrder,calc:pageCalc,acts:pageActs,admin:pageAdmin,ajr:pageAjr,aint:pageAint,abot:pageAbot,adoc:pageAdoc,cabd:pageCab,cabp:pageCab,cabv:pageCab,cbat:pageCalc,cwac:pageCalc,csku:pageCalc,cord:pageCalc,csup:pageCalc")
+R("cbat:pageCost,cwac:pageCost,csku:pageCost,cord:pageCost,csup:pageCost,actin:pageAct,actfix:pageAct", "order:pageOrder,calc:pageCalc,ctest:pageCalcTest,acts:pageActs,admin:pageAdmin,ajr:pageAjr,aint:pageAint,abot:pageAbot,adoc:pageAdoc,cabd:pageCab,cabp:pageCab,cabv:pageCab,cbat:pageCalc,cwac:pageCalc,csku:pageCalc,cord:pageCalc,csup:pageCalc")
 R("body=(ck==='b'||ck==='o')?pageCost():", "body=(ck==='b'||ck==='o')?pageCalc():")
 R("(canCalc()?'<div class=\"cbtns\"><button class=\"cbtn pri\" data-go=\"tab=actin\">+ Прихід</button><button class=\"cbtn\" data-go=\"tab=actfix\">Корекція</button></div>':'')", "(myaHas('calc')?'<div class=\"cbtns\"><button class=\"cbtn pri\" data-go=\"tab=calc\">Калькулятор собівартості →</button></div>':'')")
 R("AK=ADM.d.actions_known||[]", "AK=[]")
