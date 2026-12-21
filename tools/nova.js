@@ -1326,13 +1326,15 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
       if(!window.matchMedia('(max-width:820px)').matches&&!SB.min){SB.min=true;document.body.classList.add('min')}}}},true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PN){PN=null;FULL=false;HIST=[];draw()}});
   /* Посилання на відкриту панель (Ігор 21.12): панель і режим «на всю сторінку» пишуться в адресу (&pn=…&pf=1), тож скопійоване посилання відкриває саме її */
-  function hashPn(){var m=/[#&]pn=([^&]*)/.exec(location.hash),f=/[#&]pf=1/.test(location.hash);return m?{pn:decodeURIComponent(m[1]),f:f}:null}
+  function hashPn(){var m=/[#&]pn=([^&]*)/.exec(location.hash),f=/[#&]pf=1/.test(location.hash),t=/[#&]tab=([^&]*)/.exec(location.hash);return m?{pn:decodeURIComponent(m[1]),f:f,tab:t?decodeURIComponent(t[1]):null}:null}
   var PEND=hashPn();
+  /* дані вантажаться не одразу, і ранні перемальовки можуть закрити панель; тримаємо запит з адреси, доки людина сама щось не натисне (або 30 с) */
+  function pendOff(){PEND=null}setTimeout(pendOff,30000);document.addEventListener('mousedown',function(){if(PEND)pendOff()},true);document.addEventListener('keydown',function(){if(PEND)pendOff()},true);
   function syncHash(){var h=location.hash.replace(/&p[nf]=[^&]*/g,'');if(PN&&PN.charAt(0)!=='x')h+='&pn='+encodeURIComponent(PN)+(FULL?'&pf=1':'');if(h!==location.hash)history.replaceState(null,'',location.pathname+location.search+h)}
   var D0=draw;draw=function(){D0.apply(this,arguments);try{syncHash()}catch(x){}};
-  var R2=render;render=function(){if(PEND&&!S.card){TAB0=S.tab}var r=R2.apply(this,arguments);
-    if(PEND&&!S.card&&(dataPage()||S.tab==='order'||S.tab==='ctest')){PN=PEND.pn;FULL=PEND.f;HIST=[];PEND=null;draw()}return r};
-  window.addEventListener('hashchange',function(){var q=hashPn();if(q&&q.pn!==PN){PEND=q;render()}});
+  var R2=render;render=function(){var ok=PEND&&!S.card&&(!PEND.tab||S.tab===PEND.tab);if(ok)TAB0=S.tab;var r=R2.apply(this,arguments);
+    if(ok&&PN!==PEND.pn&&(dataPage()||S.tab==='order'||S.tab==='ctest')){PN=PEND.pn;FULL=PEND.f;HIST=[];draw()}return r};
+  window.addEventListener('hashchange',function(){var q=hashPn();if(q&&q.pn!==PN){PEND=q;setTimeout(pendOff,30000);render()}});
 })();
 /* Розбір за правилами Impeccable (Ігор 21.12): фільтри в один ряд, таблиці на телефоні списком, коротка плашка застарілих даних, підписи порівняння місяцем, клавіатура */
 (function(){
