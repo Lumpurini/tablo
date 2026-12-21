@@ -156,6 +156,9 @@ for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'),
     assert o.count(lg) == 1
     o = o.replace(lg, '<span class="sclg"><img class="scd" src="scrooge.png" alt=""><span class="scx"><img class="scw1" src="scrooge-w1.png" alt="Scrooge"><img class="scw2" src="scrooge-w2.png" alt="McDuck"></span></span>')
     o = o.replace('<title>Lumpurini · Табло показників</title>', '<title>Scrooge McDuck · Платформа заробітку грошей</title>')
+    # яскравий фавікон (Ігор 21.12: щоб платформу було видно в ряду закладок)
+    assert o.count('</head>') == 1
+    o = o.replace('</head>', '<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1"><link rel="apple-touch-icon" href="favicon-180.png?v=1">\n</head>')
     i = o.index('</style>'); o = o[:i] + PCSS + o[i:]
     # карта сторінок доступна панелі деталей (сторінка шаром у панелі)
     assert o.count('else body={cab:pageCab,') == 1 and o.count('}[S.tab]();') == 1
