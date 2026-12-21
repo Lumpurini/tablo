@@ -982,7 +982,9 @@ function pageCalcTest(){myaLoad();if(!MYA)return '<div class="card"><div class="
   /* смуга перевірок: видна завжди, незійдені першими */
   var ord={'не зійшлось':0,'увага':1,'немає даних':2,'зійшлось':3},Cs=C.slice().sort(function(a,b){return (ord[a.state]==null?2:ord[a.state])-(ord[b.state]==null?2:ord[b.state])}),cnt={};C.forEach(function(c){cnt[c.state]=(cnt[c.state]||0)+1});
   var sum=['не зійшлось','увага','немає даних','зійшлось'].filter(function(s){return cnt[s]}).map(function(s){return ctSt(s)+' <b>'+cnt[s]+'</b>'}).join('<span class="ctsep"></span>');
-  var chk='<div class="card ctchk"><div class="cthd"><h3>Перевірки</h3><div class="ctsum">'+sum+'</div></div><div class="ctgrid">'+Cs.map(function(c){var k=(CTS[c.state]||['nd'])[0];return '<button type="button" class="ctc '+k+'" data-pn="j:v|'+esc(c.key)+'"><span class="ctct"><i></i>'+esc(c.title||c.key)+'</span><span class="ctcv">'+ctVal(c)+'</span></button>'}).join('')+'</div></div>';
+  var chk='<div class="card ctchk"><div class="cthd"><h3>Перевірки</h3><div class="ctsum">'+sum+'</div></div>'+(function(){var bad=Cs.filter(function(c){return c.state!=='зійшлось'}),ok=Cs.filter(function(c){return c.state==='зійшлось'});
+    return (bad.length?'<div class="ctgrid">'+bad.map(function(c){var k=(CTS[c.state]||['nd'])[0];return '<button type="button" class="ctc '+k+'" data-pn="j:v|'+esc(c.key)+'"><span class="ctct"><i></i>'+esc(c.title||c.key)+'</span><span class="ctcv">'+ctVal(c)+'</span></button>'}).join('')+'</div>':'')+
+      (ok.length?'<div class="ctok">'+ok.map(function(c){return '<button type="button" class="ctq" data-pn="j:v|'+esc(c.key)+'"><i></i>'+esc(c.title||c.key)+'</button>'}).join('')+'</div>':'')})()+'</div>';
   /* підсумок */
   var res='<div class="grid rks g3" style="margin-top:16px"><div class="card rk"><div class="kl">Собівартість поставки</div><div class="kv">'+ctZ(Rz.total_cost_pln)+'</div><div class="ks">'+nn(Rz.positions)+' позицій · '+nn(Rz.qty)+' шт</div></div>'+
     '<div class="card rk"><div class="kl">Закупівля</div><div class="kv">'+ctZ(Rz.purchase_pln)+'</div><div class="ks">кількість × ціна × курс</div></div>'+
