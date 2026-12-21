@@ -680,7 +680,7 @@ body.min .thp{display:none}#side .thp,.thp{display:none!important}
 <div id="tip"></div>
 <button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Агент</button>
 <div class="agw" id="agw"><div class="agz n" data-agz="n"></div><div class="agz s" data-agz="s"></div><div class="agz e" data-agz="e"></div><div class="agz w" data-agz="w"></div><div class="agz ne" data-agz="ne"></div><div class="agz nw" data-agz="nw"></div><div class="agz se" data-agz="se"></div><div class="agz sw" data-agz="sw"></div><div class="agh" id="agh" title="Потягніть, щоб перемістити вікно"><span id="agn"></span><i class="grip"></i><button data-ag="close" title="Згорнути">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
-<script src="./data.js?v=5bbae956"></script>
+<script src="./data.js?v=c2d5b037"></script>
 <script src="./europe-map.js?v=af09e49e"></script>
 <script src="./calc-core.js?v=f0a184a4"></script>
 <script src="./calc.js?v=6ae51fe3"></script>
@@ -1534,7 +1534,7 @@ function pageCost(){costLoad();var r=pRange('q3'),wac={},sk=[];(D.stock&&D.stock
   if(K.length)h+='<div style="height:16px"></div>'+card('Де товар дорожчає найбільше','Собівартість штуки: жовте — закупівля, червоне — доставка й мито. Зверху товари, у яких доставка й мито найбільше збільшують ціну закупівлі. Клік відкриває картку товару.',
     '<div class="hb">'+K.map(function(x){return '<div class="hbr" data-go="card=p:'+esc(x.sku)+'" style="cursor:pointer"><span><b>'+esc(pname(x.sku))+'</b></span><span class="hbt"><i style="width:'+(x.pu/km*100).toFixed(1)+'%;background:var(--c-paid)"></i><i style="left:'+(x.pu/km*100).toFixed(1)+'%;width:'+(x.lg/km*100).toFixed(1)+'%;background:var(--c-spend);border-radius:0 5px 5px 0"></i></span><span class="hbv"><b>×'+nf(x.cost/x.pu,2)+'</b> <span class="mut">· '+zl(x.cost)+'</span></span></div>'}).join('')+'</div>')+'<div style="height:16px"></div>';
   h+=(typeof fold==='function'?fold.bind(null,'cost_tbl'):card)('Собівартість і маржа по товарах','Смужка під собівартістю: жовта частина — закупівля, червона — доставка й мито. Маржа зелена від 50 %, сіра 35–50 %, червона нижче 35 %',t,
-    (B?'Закупівля й доставка — частки середньої собівартості в тій пропорції, як у партіях калькулятора. ':'Закупівлю й доставку покаже калькулятор, коли для табло з\'явиться доступ лише на читання. ')+'Коефіцієнт — собівартість ÷ ціна закупівлі. Маржа — валовий прибуток (ціна без ПДВ мінус собівартість) від ціни без ПДВ. Комісій, доставки до покупця й реклами тут немає.');
+    (B?'Закупівля й доставка — частки середньої собівартості в тій пропорції, як у партіях калькулятора. ':'Закупівлю й доставку покаже калькулятор, коли для платформи з\'явиться доступ лише на читання. ')+'Коефіцієнт — собівартість ÷ ціна закупівлі. Маржа — валовий прибуток (ціна без ПДВ мінус собівартість) від ціни без ПДВ. Комісій, доставки до покупця й реклами тут немає.');
   return h}
 function canCalc(){var u=window.TABLO_USER;return !!(u&&(u.actions||[]).indexOf('calc')>=0)}
 /* Люди й доступи: бачать лише адміністратори (access_me().admin); сервер перевіряє сам */
@@ -1547,7 +1547,7 @@ function pagePeople(){var u=window.TABLO_USER;if(!u||!u.admin)return '<div class
   admLoad();if(ADM.err&&!ADM.d)return '<div class="card"><div class="mut">Не вдалося отримати список. Оновіть сторінку за хвилину.</div></div>';
   if(!ADM.d)return '<div class="card"><div class="mut">Завантаження…</div></div>';
   var P=ADM.d.people||[],AK=[],on=P.filter(function(x){return x.enabled}).length;
-  var h='<div class="sub" style="margin:0 0 14px">Хто може входити на табло. Вимкнення діє одразу. Новій людині лист не надсилається: скажіть їй зайти на табло й увести свою пошту.</div>';
+  var h='<div class="sub" style="margin:0 0 14px">Хто може входити на платформу. Вимкнення діє одразу. Новій людині лист не надсилається: скажіть їй зайти на платформу й увести свою пошту.</div>';
   if(ADM.msg)h+='<div class="admmsg'+(ADM.msg.ok?' ok':'')+'">'+ADM.msg.t+'</div>';
   h+='<div class="card"><h3>Люди</h3><div class="desc">Доступ відкрито: '+num(on)+' із '+num(P.length)+'</div><div class="admp">'+P.map(function(x){var acts=x.actions||[];
     return '<div class="admr'+(x.enabled?'':' off')+'"><span class="av">'+avatarSvg(x.email||x.name,x.sex)+'</span><div class="admn"><b>'+esc(x.name||x.email)+(x.admin?' <span class="pill na">адміністратор</span>':'')+'</b><span>'+esc(x.email)+' · '+ago(x.last_sign_in)+'</span>'+(x.note?'<span>'+esc(x.note)+'</span>':'')+'</div>'+
@@ -1558,16 +1558,16 @@ function pagePeople(){var u=window.TABLO_USER;if(!u||!u.admin)return '<div class
   return h}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-admon]');if(b){b.disabled=true;admSet({p_email:b.dataset.mail,p_enabled:b.dataset.admon==='1'},b.dataset.admon==='1'?'Доступ відкрито.':'Доступ закрито.')}});
 document.addEventListener('change',function(e){var c=e.target.closest('[data-admact]');if(!c||!ADM.d)return;var x=(ADM.d.people||[]).filter(function(p){return p.email===c.dataset.mail})[0];if(!x)return;var a=(x.actions||[]).filter(function(k){return k!==c.dataset.admact});if(c.checked)a.push(c.dataset.admact);admSet({p_email:x.email,p_actions:a},'Права змінено.')});
-document.addEventListener('submit',function(e){if(e.target.id!=='admadd')return;e.preventDefault();var f=e.target,n=f.n.value.trim(),m=f.e.value.trim().toLowerCase();if(!n||!m)return;admSet({p_email:m,p_full_name:n,p_sex:f.s.value,p_enabled:true},'Додано: '+esc(n)+'. Скажіть людині зайти на табло й увести свою пошту.')});
+document.addEventListener('submit',function(e){if(e.target.id!=='admadd')return;e.preventDefault();var f=e.target,n=f.n.value.trim(),m=f.e.value.trim().toLowerCase();if(!n||!m)return;admSet({p_email:m,p_full_name:n,p_sex:f.s.value,p_enabled:true},'Додано: '+esc(n)+'. Скажіть людині зайти на платформу й увести свою пошту.')});
 function pageAct(){var fix=S.tab==='actfix';
   if(!canCalc())return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Немає права на цю дію</h3><div class="mut" style="font-size:15px">Вносити дані в калькулятор можуть лише люди з правом «Калькулятор: внесення даних». Його дає Ігор на екрані «Люди й доступи».</div><div style="margin-top:16px"><button class="cbtn" data-go="tab=cost">← До собівартості</button></div></div>';
   return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">'+(fix?'Корекція приходу':'Новий прихід товару')+'</h3><div class="mut" style="font-size:15px;line-height:1.6">Це розділ дій: тут вносять дані, а не дивляться результати. Він відкриється після системи входу, доступ мають Антон та Ігор.<br><br>'+
     (fix?'Сюди переїде: вибір партії, правка інвойсів і рядків витрат, перерахунок середньої собівартості, файли для Base.':'Сюди переїде майстер поставки з калькулятора Антона: партія, інвойси постачальників, витрати (фрахт, мито, брокер), розподіл витрат, результат і файли для Base. Також замовлення й оплати постачальникам.')+
     '</div><div style="margin-top:16px"><button class="cbtn" data-go="tab=cost">← До собівартості</button></div></div>'}
-function pageCostClosed(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ тимчасово закрито</h3><div class="mut">Собівартість переїжджає: на табло буде сторінка результатів, а внесення даних — в окремому розділі дій із входом. Поки чинний калькулятор Антона працює як раніше.</div></div>'}
+function pageCostClosed(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ тимчасово закрито</h3><div class="mut">Собівартість переїжджає: на платформі буде сторінка результатів, а внесення даних — в окремому розділі дій із входом. Поки чинний калькулятор Антона працює як раніше.</div></div>'}
 function pageSoon(){return '<div class="card"><h3 style="margin:0 0 8px;font-size:18px">Розділ у розробці</h3><div class="mut">'+SOON[S.tab]+' Ми вже працюємо над цим розділом, він з\'явиться тут, щойно будуть готові дані.</div></div>'}
 function secOf(){if(S.card){var k0=S.card.charAt(0);return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'act':'tov'}var t=TABS.filter(function(x){return x[0]===S.tab})[0];return t?t[2]:(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'unit':'sal')}
-function hNote(){return '';var Y='Продажі показано по вчорашній день включно. Табло оновлюється щоночі, сьогоднішніх замовлень тут ще немає.',C='Тут лише закриті місяці, поточного місяця на цій сторінці немає.';
+function hNote(){return '';var Y='Продажі показано по вчорашній день включно. Платформа оновлюється щоночі, сьогоднішніх замовлень тут ще немає.',C='Тут лише закриті місяці, поточного місяця на цій сторінці немає.';
   var X='Цифри — за закриті місяці. Поточний місяць є лише на графіках по місяцях (блідий стовпчик), по вчорашній день включно.';
   if(S.card){var k=S.card.charAt(0);return k==='q'?Y:(k==='s'||k==='p')?X:C}
   return '';

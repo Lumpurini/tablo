@@ -248,7 +248,7 @@
       box.innerHTML =
         '<form id="tablo-login" style="background:#14171f;border:1px solid #262b38;border-radius:14px;padding:28px 28px 24px;width:320px;max-width:90vw;box-sizing:border-box">' +
         '<div style="font-size:20px;font-weight:700">Lumpurini</div>' +
-        '<div style="font-size:14px;color:#9aa1b5;margin:2px 0 18px">Табло показників</div>' +
+        '<div style="font-size:14px;color:#9aa1b5;margin:2px 0 18px">Платформа</div>' +
         '<input type="text" name="username" autocomplete="username" value="tablo" style="display:none">' +
         '<label for="tablo-pw" style="font-size:13px;color:#9aa1b5">Пароль</label>' +
         '<input id="tablo-pw" type="password" name="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:10px 12px;border:1px solid #262b38;border-radius:8px;font-size:15px;background:#0b0d12;color:#e8eaf2">' +
@@ -295,7 +295,7 @@
         try { window.dispatchEvent(new Event('tablo-data')); } catch (e) {}
       } else if (r.body && r.body.code === '28P01') {
         save(null);
-        if (LOGIN_ON) { sSet(null); hide(); lview('mail', 'Увійдіть, щоб побачити табло.'); return; }
+        if (LOGIN_ON) { sSet(null); hide(); lview('mail', 'Увійдіть, щоб побачити платформу.'); return; }
         overlay(password ? 'Невірний пароль.' : '');
       } else {
         overlay('Не вдалося отримати дані. Спробуйте ще раз за хвилину.');
@@ -355,7 +355,7 @@
     var inp = 'display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px 13px;border:1px solid var(--line,#eadfd6);border-radius:10px;font:inherit;font-size:16px;background:var(--bg,#fdfaf7);color:var(--fg,#3f342e)';
     var btn = 'width:100%;padding:12px;border:0;border-radius:10px;background:var(--c-sales,#4f8f8f);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer';
     var lnk = 'background:none;border:0;padding:0;color:var(--c-sales,#4f8f8f);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline';
-    var head = '<div style="font-size:22px;font-weight:800">Lumpurini</div><div style="font-size:14px;color:var(--mute,#8a7d74);margin:2px 0 20px">Табло показників</div>';
+    var head = '<div style="font-size:22px;font-weight:800">Lumpurini</div><div style="font-size:14px;color:var(--mute,#8a7d74);margin:2px 0 20px">Платформа</div>';
     var err = '<div id="lg-msg" style="min-height:18px;font-size:13px;color:var(--bad,#d14343);margin-bottom:10px">' + (msg || '') + '</div>';
     var h;
     if (step === 'mail') h = '<form id="lg-mail" style="' + card + '">' + head + '<label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">Робоча пошта</label><input id="lg-in" type="email" autocomplete="email" required style="' + inp + '" value="' + (lbox.dataset.mail || '') + '">' + err + '<button type="submit" style="' + btn + '">Отримати код</button><div style="font-size:12.5px;color:var(--mute,#8a7d74);margin-top:12px">Надішлемо на пошту 6 цифр. Пароль не потрібен.</div></form>';
@@ -378,7 +378,7 @@
   }
   function afterSignIn(s) {
     return me(s).then(function (u) {
-      if (!u || !u.enabled) { lview('denied', 'Для пошти <b>' + esc(u && u.email) + '</b> доступ до табло не відкрито. Увійдіть із робочою поштою або зверніться до Ігоря.'); return; }
+      if (!u || !u.enabled) { lview('denied', 'Для пошти <b>' + esc(u && u.email) + '</b> доступ до платформи не відкрито. Увійдіть із робочою поштою або зверніться до Ігоря.'); return; }
       window.TABLO_USER = u; if (lbox) lbox.style.display = 'none';
       try { window.dispatchEvent(new Event('tablo-user')); } catch (e) {}
       start0();
