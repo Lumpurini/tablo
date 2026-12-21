@@ -1344,7 +1344,7 @@ function fnDiagram(steps,small){var u0=+steps[0].users||0;if(!u0)return '<div cl
 var EU_UA={'Poland':'Польща','Czechia':'Чехія','Germany':'Німеччина','United Kingdom':'Велика Британія','Ireland':'Ірландія','Sweden':'Швеція','Spain':'Іспанія','France':'Франція','Cyprus':'Кіпр','Slovakia':'Словаччина','Hungary':'Угорщина','Austria':'Австрія','Netherlands':'Нідерланди','Norway':'Норвегія','Italy':'Італія','Romania':'Румунія','Lithuania':'Литва','Belgium':'Бельгія','Switzerland':'Швейцарія','Denmark':'Данія','Finland':'Фінляндія','Latvia':'Латвія','Estonia':'Естонія','Bulgaria':'Болгарія','Portugal':'Португалія','Greece':'Греція','Croatia':'Хорватія','Serbia':'Сербія','Slovenia':'Словенія','Belarus':'Білорусь','Albania':'Албанія','Moldova':'Молдова','Luxembourg':'Люксембург','Iceland':'Ісландія','Malta':'Мальта','Bosnia & Herzegovina':'Боснія і Герцеговина','North Macedonia':'Північна Македонія','Montenegro':'Чорногорія','Türkiye':'Туреччина','Turkey':'Туреччина','Russia':'Росія','Kosovo':'Косово','Georgia':'Грузія'};
 var MKT='<div class="mkt"><b>Ринок: Європа.</b> Усі показники — лише по Європі (без України, Росії, Білорусі).</div>';
 function fnFind(p){if(!FN)return null;var R=FN.ranges||[];if(p==='q3')return R.filter(function(r){return r.period_type==='3m'})[0]||null;if(p==='y')return R.filter(function(r){return r.period_type==='year'||r.period_type==='12m'})[0]||null;
-  return (FN.months||[]).filter(function(m){return String(m.period_start||'').slice(0,7)===p&&m.is_complete!==false})[0]||null}
+  return (FN.months||[]).filter(function(m){return String(m.period_start||'').slice(0,7)===p&&(m.is_complete!==false||p===curM())})[0]||null}
 function pickP(key,find){if(find(S[key]))return;var c=shownM().slice().reverse().concat(['q3','y']);for(var i=0;i<c.length;i++)if(find(c[i])){S[key]=c[i];return}}
 /* Європа за країною доставки всіх замовлень (tablo_europe): продажі й доставка */
 var CC_EN={PL:'Poland',CZ:'Czechia',SK:'Slovakia',HU:'Hungary',DE:'Germany',EE:'Estonia',ES:'Spain',LT:'Lithuania',LV:'Latvia',AT:'Austria',FR:'France',IT:'Italy',NL:'Netherlands',BE:'Belgium',RO:'Romania',BG:'Bulgaria',HR:'Croatia',SI:'Slovenia',DK:'Denmark',SE:'Sweden',FI:'Finland',IE:'Ireland',PT:'Portugal',GR:'Greece',LU:'Luxembourg',CY:'Cyprus',MT:'Malta',GB:'United Kingdom',CH:'Switzerland',NO:'Norway',RS:'Serbia',AL:'Albania',MD:'Moldova',IS:'Iceland',BA:'Bosnia & Herzegovina',MK:'North Macedonia',ME:'Montenegro',XK:'Kosovo',TR:'Türkiye'};
@@ -1447,6 +1447,7 @@ function pageFunnel(){fnLoad();
   var h='';
   var df=P.data_from||{},dn=[];[['ga4','кроки воронки'],['orders','замовлення'],['abandoned','кинуті оформлення']].forEach(function(x){if(df[x[0]]&&df[x[0]]>P.period_start)dn.push(x[1]+' з '+dmy(df[x[0]]))});
   if(dn.length)h+='<div class="sub" style="margin:-8px 0 14px;color:var(--dim)">Дані за цей період неповні: '+dn.join(', ')+'.</div>';
+  if(P.is_complete===false&&P.period_end)h+='<div class="sub" style="margin:-8px 0 14px">Дані по '+dmy(P.period_end)+' включно.</div>';
   var noGa='Даних Google Analytics за цей період ще немає. Кроки воронки з\'являться тут після завантаження.';
   h+=fnTiles(P,all,ga,ab);
   var f;if(ga)f=fnDiagram(all.steps,false);
@@ -1625,7 +1626,7 @@ function render(){if(!D)return;novaPre();if(S.tab==='econ')S.tab='home';if(S.tab
   var h1=bc.map(function(x,i){return i<bc.length-1?'<span class="bcp">'+x+'</span><span class="bcs">/</span>':x}).join('');
   document.getElementById('app').innerHTML='<div class="top"><div><h1>'+h1+'</h1>'+h2+head+'</div></div>'+(GBAR[S.tab]&&!S.card?gBar():'')+body}
 /* ===== ПРОБНА ВЕРСІЯ: наскрізний період, продажі з фільтрами, тривоги ===== */
-var GBAR={cre:'w7 cur prev q3 c',crt:'w7 cur prev q3 c',acq:'cur prev q3 y c',adsm:'cur prev q3 y c',free:'cur prev q3 y c',sales:'cur prev q3 y c',goods:'cur prev q3 y',abc:'cur prev q3 y',funnel:'prev q3 y',soc:'prev q3 y',europe:'prev q3 y'},GNOTE='';
+var GBAR={cre:'w7 cur prev q3 c',crt:'w7 cur prev q3 c',acq:'cur prev q3 y c',adsm:'cur prev q3 y c',free:'cur prev q3 y c',sales:'cur prev q3 y c',goods:'cur prev q3 y',abc:'cur prev q3 y',funnel:'cur prev q3 y',soc:'prev q3 y',europe:'prev q3 y'},GNOTE='';
 var CRCARD=0;function crTab(){return S.tab==='cre'||S.tab==='crt'}
 function PK(){return (crTab()&&!S.card)||CRCARD||(S.card&&S.card.charAt(0)==='c')?'cg':'gp'}
 function crCardBar(){var t=S.tab;S.tab='cre';CRCARD=1;var h;try{h=gBar()}finally{CRCARD=0;S.tab=t}return h}

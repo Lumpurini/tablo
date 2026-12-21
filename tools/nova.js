@@ -1,5 +1,5 @@
 /* ===== ПРОБНА ВЕРСІЯ: наскрізний період, продажі з фільтрами, тривоги ===== */
-var GBAR={cre:'w7 cur prev q3 c',crt:'w7 cur prev q3 c',acq:'cur prev q3 y c',adsm:'cur prev q3 y c',free:'cur prev q3 y c',sales:'cur prev q3 y c',goods:'cur prev q3 y',abc:'cur prev q3 y',funnel:'prev q3 y',soc:'prev q3 y',europe:'prev q3 y'},GNOTE='';
+var GBAR={cre:'w7 cur prev q3 c',crt:'w7 cur prev q3 c',acq:'cur prev q3 y c',adsm:'cur prev q3 y c',free:'cur prev q3 y c',sales:'cur prev q3 y c',goods:'cur prev q3 y',abc:'cur prev q3 y',funnel:'cur prev q3 y',soc:'prev q3 y',europe:'prev q3 y'},GNOTE='';
 var CRCARD=0;function crTab(){return S.tab==='cre'||S.tab==='crt'}
 function PK(){return (crTab()&&!S.card)||CRCARD||(S.card&&S.card.charAt(0)==='c')?'cg':'gp'}
 function crCardBar(){var t=S.tab;S.tab='cre';CRCARD=1;var h;try{h=gBar()}finally{CRCARD=0;S.tab=t}return h}
