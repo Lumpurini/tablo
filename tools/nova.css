@@ -284,7 +284,7 @@ h1,.kv,.atb,.skv,.abct,.alt .big,.alr .alm,.crn b,.fn5 .fl,.crcb b,.crtb>b{font-
 
 
 /* плитка з порівнянням: відсоток праворуч у рядку назви, число в один рядок */
-.rk .kl{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}.rk .kl>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk .kl .pill{flex:0 0 auto;font-size:13px;white-space:nowrap}.rk .kv{white-space:nowrap;flex-wrap:nowrap}
+.rk .kl{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}.rk .kl>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk .kl .pill{flex:0 0 auto;font-size:13px;white-space:nowrap}.rk .kv{white-space:nowrap;flex-wrap:wrap;row-gap:6px}
 .howc{padding-top:14px;padding-bottom:14px}.howd summary{cursor:pointer;color:var(--mute);font-size:14px}.howd[open] summary{margin-bottom:6px}
 .grid>.rk{min-width:0}.rk .kbh b{white-space:nowrap}@media(min-width:821px){.grid.g3 .rk .kv{font-size:clamp(20px,2.4vw,28px)}}
 /* ПРОБА: бокова панель деталей */
@@ -363,4 +363,10 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 .u100{display:grid;gap:22px}.u1h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.u1b{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--panel2)}.u1b i{display:block;height:100%}
 .u1l{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 16px;margin-top:10px;font-size:13px;color:var(--mute)}.u1l span{display:flex;align-items:center;gap:7px}.u1l span i{width:9px;height:9px;border-radius:2px;flex:0 0 auto}.u1l b{margin-left:auto;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 .ddl:empty{display:none}
-.rk.rkp .kv{flex-wrap:wrap;white-space:normal;row-gap:6px}.rk.rkp .kv .pill{white-space:nowrap}
+
+/* Сквозне правило (Ігор 21.12): жоден напис не вилазить за плитку; плашка переноситься нижче */
+.card .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* Фільтри завжди в один ряд на комп'ютері (Ігор 21.12): кнопки стискаються, довге значення обрізається з «…», повна назва в підказці */
+@media(min-width:701px){#app>.gbar.gone{flex-wrap:nowrap}#app>.gbar.gone>.dd{flex:0 1 auto;min-width:64px}#app>.gbar.gone .ddb{width:100%}#app>.gbar.gone .ddb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.fsr{font-size:12px;font-weight:600;color:var(--mute);margin-left:2px}.fsx{text-decoration:line-through}
+.crw .st{white-space:normal;max-width:100%}
