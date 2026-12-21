@@ -1670,7 +1670,7 @@ function gBar(){var p=gEff(),cap0=GBAR[S.tab].split(' '),r=gRange(),q=gPrev();
   var h='<div class="gbar">'+dd('',val,items,{extra:cap0.indexOf('c')>=0?'<div class="ddsep">Свої дати</div>'+calHtml():'',wide:cap0.indexOf('c')>=0});
   var qm=gPrev('m'),qy=gPrev('y'),cm=gCmp(),ml=gStep()>1?'Попередні 3 місяці':'Попередній місяць',okm=(S[PK()]||'prev')!=='y';
   var cre=crTab();if(cre&&GX&&!CRCARD){h+=GX;GX=''}
-  if(S.tab==='sales'||cre&&!CRCARD)h+=dd(cre?'Порівняти':'',cre?(cm==='0'||!q?'ні':dm(q.from)+'–'+dm(q.to)):cmpShort(cm,q),(okm?[{t:ml,s:qm?gSpan(qm):'немає даних',dim:!qm,on:cm==='m',set:'cmp=m'}]:[]).concat([{t:'Попередній рік',s:qy?gSpan(qy):'даних ще немає',dim:!qy,on:cm==='y',set:'cmp=y'},{t:'Не порівнювати',on:cm==='0',set:'cmp=0'}]));
+  if(S.tab==='sales'||cre&&!CRCARD)h+=dd('',cre?(cm==='0'||!q?'без порівняння':'проти '+dm(q.from)+'–'+dm(q.to)):cmpShort(cm,q),(okm?[{t:ml,s:qm?gSpan(qm):'немає даних',dim:!qm,on:cm==='m',set:'cmp=m'}]:[]).concat([{t:'Попередній рік',s:qy?gSpan(qy):'даних ще немає',dim:!qy,on:cm==='y',set:'cmp=y'},{t:'Не порівнювати',on:cm==='0',set:'cmp=0'}]));
   return h+'</div>'+(GX&&!CRCARD?'<div class="gbar">'+GX+'</div>':'')}
 document.addEventListener('change',function(e){var i=e.target.closest&&e.target.closest('input[data-gd]');if(!i||!i.value)return;var r=gRange();S.gf=i.dataset.gd==='f'?i.value:r.from;S.gt=i.dataset.gd==='t'?i.value:r.to;S[PK()]='c';history.replaceState(null,'',toHash());render()});
 /* перед кожним малюванням: старі адреси, старі ключі періоду, перевірка фільтрів, дані для тривог */
