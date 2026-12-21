@@ -643,6 +643,7 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 }
 .u100{display:grid;gap:22px}.u1h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.u1b{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--panel2)}.u1b i{display:block;height:100%}
 .u1l{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 16px;margin-top:10px;font-size:13px;color:var(--mute)}.u1l span{display:flex;align-items:center;gap:7px}.u1l span i{width:9px;height:9px;border-radius:2px;flex:0 0 auto}.u1l b{margin-left:auto;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.ddl:empty{display:none}
 
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
@@ -1656,14 +1657,20 @@ document.addEventListener('click',function(e){
     var a=CAL.a<d?CAL.a:d,b=CAL.a<d?d:CAL.a;CAL.a=null;S.gf=a;S.gt=b;go(PK()+'=c',false);return}
   var b=e.target.closest('[data-dd]');if(b){e.stopPropagation();var w=b.parentNode,op=w.classList.contains('open');document.querySelectorAll('.dd.open').forEach(function(x){x.classList.remove('open')});if(!op){w.classList.add('open');CAL.a=null;CAL.m=null;calRedraw()}return}
   if(!e.target.closest('.ddm'))document.querySelectorAll('.dd.open').forEach(function(x){x.classList.remove('open')})},true);
+/* коротка назва порівняння (правило Ігоря 21.12: лише потрібні слова) */
+var MGEN=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+function cmpShort(cm,q){if(cm==='0')return 'без порівняння';if(!q)return 'немає даних для порівняння';
+  var y=+q.from.slice(0,4),m=+q.from.slice(5,7),full=q.from.slice(8)==='01'&&q.to.slice(0,7)===q.from.slice(0,7)&&+q.to.slice(8)===new Date(y,m,0).getDate();
+  if(full)return 'проти '+MGEN[m-1]+(y!==new Date().getFullYear()?' '+y:'');
+  return 'проти '+dm(q.from)+'–'+dm(q.to)+(q.to.slice(0,4)!==String(new Date().getFullYear())?'.'+q.to.slice(0,4):'')}
 function gBar(){var p=gEff(),cap0=GBAR[S.tab].split(' '),r=gRange(),q=gPrev();
   var it=[['w7','Останні 7 днів'],['cur','Цей місяць'],['prev','Минулий місяць'],['q3','3 місяці'],['y','Цей рік']].filter(function(x){return cap0.indexOf(x[0])>=0});
   var val=p==='c'?gSpan(r):(it.filter(function(x){return x[0]===p})[0]||it[0])[1];
   var items=it.map(function(x){return {t:x[1],on:p===x[0],set:PK()+'='+x[0]}});
-  var h='<div class="gbar">'+dd('Період',val,items,{extra:cap0.indexOf('c')>=0?'<div class="ddsep">Свої дати</div>'+calHtml():'',wide:cap0.indexOf('c')>=0});
+  var h='<div class="gbar">'+dd('',val,items,{extra:cap0.indexOf('c')>=0?'<div class="ddsep">Свої дати</div>'+calHtml():'',wide:cap0.indexOf('c')>=0});
   var qm=gPrev('m'),qy=gPrev('y'),cm=gCmp(),ml=gStep()>1?'Попередні 3 місяці':'Попередній місяць',okm=(S[PK()]||'prev')!=='y';
   var cre=crTab();if(cre&&GX&&!CRCARD){h+=GX;GX=''}
-  if(S.tab==='sales'||cre&&!CRCARD)h+=dd(cre?'Порівняти':'Порівняти з',cre?(cm==='0'||!q?'ні':dm(q.from)+'–'+dm(q.to)):cm==='0'?'не порівнювати':(cm==='y'?'попередній рік':ml.toLowerCase())+' · '+(q?gSpan(q):'даних немає'),(okm?[{t:ml,s:qm?gSpan(qm):'немає даних',dim:!qm,on:cm==='m',set:'cmp=m'}]:[]).concat([{t:'Попередній рік',s:qy?gSpan(qy):'даних ще немає',dim:!qy,on:cm==='y',set:'cmp=y'},{t:'Не порівнювати',on:cm==='0',set:'cmp=0'}]));
+  if(S.tab==='sales'||cre&&!CRCARD)h+=dd(cre?'Порівняти':'',cre?(cm==='0'||!q?'ні':dm(q.from)+'–'+dm(q.to)):cmpShort(cm,q),(okm?[{t:ml,s:qm?gSpan(qm):'немає даних',dim:!qm,on:cm==='m',set:'cmp=m'}]:[]).concat([{t:'Попередній рік',s:qy?gSpan(qy):'даних ще немає',dim:!qy,on:cm==='y',set:'cmp=y'},{t:'Не порівнювати',on:cm==='0',set:'cmp=0'}]));
   return h+'</div>'+(GX&&!CRCARD?'<div class="gbar">'+GX+'</div>':'')}
 document.addEventListener('change',function(e){var i=e.target.closest&&e.target.closest('input[data-gd]');if(!i||!i.value)return;var r=gRange();S.gf=i.dataset.gd==='f'?i.value:r.from;S.gt=i.dataset.gd==='t'?i.value:r.to;S[PK()]='c';history.replaceState(null,'',toHash());render()});
 /* перед кожним малюванням: старі адреси, старі ключі періоду, перевірка фільтрів, дані для тривог */
@@ -2942,11 +2949,11 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
   var FOPEN=false,MQ=window.matchMedia('(max-width:700px)');
   function lastDay(y,m){return new Date(y,m,0).getDate()}
   function filt(a){var G=Array.prototype.slice.call(a.querySelectorAll(':scope>.gbar'));if(!G.length)return;
-    var g0=G[0];G.slice(1).forEach(function(g){if(g.previousElementSibling&&g.previousElementSibling.classList.contains('gbar')){while(g.firstChild)g0.appendChild(g.firstChild);g.remove()}});
+    var g0=G[0];G.slice(1).forEach(function(g){var x=g0.nextElementSibling,ok=true;while(x&&x!==g){if(x.classList.contains('card')||x.querySelector('.card')){ok=false;break}x=x.nextElementSibling}if(ok){while(g.firstChild)g0.appendChild(g.firstChild);g.remove()}});
     Array.prototype.forEach.call(g0.querySelectorAll('.dd.dis'),function(d){d.remove()});
     var dds=g0.querySelectorAll(':scope>.dd');if(!dds.length)return;
     g0.classList.add('gone');
-    var sum=Array.prototype.map.call(dds,function(d){var v=d.querySelector('.ddb b');return v?v.textContent.replace(/\s*·\s*\d\d\.\d\d.*$/,''):''}).filter(function(t){return t&&!/^(усі|увесь канал|ні|не порівнювати)$/.test(t)});
+    var sum=Array.prototype.map.call(dds,function(d){var v=d.querySelector('.ddb b');return v?v.textContent.replace(/\s*·\s*\d\d\.\d\d.*$/,''):''}).filter(function(t){return t&&!/^(усі|увесь канал|ні|не порівнювати|без порівняння)$/.test(t)});
     var b=document.createElement('button');b.type='button';b.className='gsum';b.setAttribute('data-gsum','1');b.innerHTML='<span>'+sum.map(esc).join(' · ')+'</span><i class="ddc"></i>';
     g0.parentNode.insertBefore(b,g0);g0.classList.toggle('gfold',!FOPEN);b.classList.toggle('on',FOPEN)}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gsum]');if(!b)return;FOPEN=!FOPEN;var g=b.nextElementSibling;if(g)g.classList.toggle('gfold',!FOPEN);b.classList.toggle('on',FOPEN)});
