@@ -363,3 +363,4 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 .u100{display:grid;gap:22px}.u1h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.u1b{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--panel2)}.u1b i{display:block;height:100%}
 .u1l{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 16px;margin-top:10px;font-size:13px;color:var(--mute)}.u1l span{display:flex;align-items:center;gap:7px}.u1l span i{width:9px;height:9px;border-radius:2px;flex:0 0 auto}.u1l b{margin-left:auto;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 .ddl:empty{display:none}
+.rk.rkp .kv{flex-wrap:wrap;white-space:normal;row-gap:6px}.rk.rkp .kv .pill{white-space:nowrap}
