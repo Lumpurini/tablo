@@ -1320,3 +1320,32 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
       if(!window.matchMedia('(max-width:820px)').matches&&!SB.min){SB.min=true;document.body.classList.add('min')}}}},true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PN){PN=null;FULL=false;HIST=[];draw()}});
 })();
+/* Розбір за правилами Impeccable (Ігор 21.12): фільтри в один ряд, таблиці на телефоні списком, коротка плашка застарілих даних, підписи порівняння місяцем, клавіатура */
+(function(){
+  var FOPEN=false,MQ=window.matchMedia('(max-width:700px)');
+  function lastDay(y,m){return new Date(y,m,0).getDate()}
+  function filt(a){var G=Array.prototype.slice.call(a.querySelectorAll(':scope>.gbar'));if(!G.length)return;
+    var g0=G[0];G.slice(1).forEach(function(g){if(g.previousElementSibling&&g.previousElementSibling.classList.contains('gbar')){while(g.firstChild)g0.appendChild(g.firstChild);g.remove()}});
+    Array.prototype.forEach.call(g0.querySelectorAll('.dd.dis'),function(d){d.remove()});
+    var dds=g0.querySelectorAll(':scope>.dd');if(!dds.length)return;
+    g0.classList.add('gone');
+    var sum=Array.prototype.map.call(dds,function(d){var v=d.querySelector('.ddb b');return v?v.textContent.replace(/\s*·\s*\d\d\.\d\d.*$/,''):''}).filter(function(t){return t&&!/^(усі|увесь канал|ні|не порівнювати)$/.test(t)});
+    var b=document.createElement('button');b.type='button';b.className='gsum';b.setAttribute('data-gsum','1');b.innerHTML='<span>'+sum.map(esc).join(' · ')+'</span><i class="ddc"></i>';
+    g0.parentNode.insertBefore(b,g0);g0.classList.toggle('gfold',!FOPEN);b.classList.toggle('on',FOPEN)}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gsum]');if(!b)return;FOPEN=!FOPEN;var g=b.nextElementSibling;if(g)g.classList.toggle('gfold',!FOPEN);b.classList.toggle('on',FOPEN)});
+  function stale(a){Array.prototype.forEach.call(a.querySelectorAll('.top .warn, :scope>.warn'),function(w){var m=/Дані не оновлювалися з (.+?)\. /.exec(w.textContent);if(!m)return;var s=document.createElement('div');s.className='stl';s.innerHTML='<i></i>Дані від '+esc(m[1])+': оновлення затримується, цифри можуть бути неповні';w.parentNode.replaceChild(s,w)})}
+  function cmpLab(r){Array.prototype.forEach.call(r.querySelectorAll('.kbl, .kbh span, .rk span'),function(e){if(e.childElementCount)return;var m=/^(\d\d)\.(\d\d)\s*[–-]\s*(\d\d)\.(\d\d)\.(\d{4})$/.exec(e.textContent.trim());if(!m)return;var y=+m[5];if(m[1]==='01'&&m[2]===m[4]&&+m[3]===lastDay(y,+m[2]))e.textContent=cap(mName(y+'-'+m[2]))+(String(y)!==String(new Date().getFullYear())?' '+y:'')})}
+  function cards(a){Array.prototype.forEach.call(a.querySelectorAll('.tw>table, #pnl .tw>table'),function(t){var hr=t.querySelector('tr');if(!hr)return;var H=Array.prototype.map.call(hr.children,function(c){var x=c.cloneNode(true);Array.prototype.forEach.call(x.querySelectorAll('br'),function(b){b.replaceWith(' ')});return x.textContent.replace(/\s+/g,' ').trim()});
+      t.classList.add('tcd');if(hr.querySelector('th'))hr.classList.add('tch');
+      Array.prototype.forEach.call(t.querySelectorAll('tr'),function(tr){if(tr===hr)return;var tds=tr.children;if(tds.length===1){tr.classList.add('tcg');return}
+        var go=tr.hasAttribute('data-pn')||tr.hasAttribute('data-go')||tr.classList.contains('go');if(go)tr.classList.add('tcl');
+        Array.prototype.forEach.call(tds,function(td,i){if(i&&H[i])td.setAttribute('data-l',H[i]);if(i&&!td.textContent.trim()&&!td.querySelector('input,select,button'))td.classList.add('tce')});
+        if(go){var key=null;for(var i=tds.length-1;i>0;i--){if(tds[i].querySelector('b')&&tds[i].textContent.trim()){key=tds[i];break}}if(!key)key=tds[tds.length-1];key.classList.add('tck')}})})}
+  function keys(r){Array.prototype.forEach.call(r.querySelectorAll('[data-go],[data-pn],[data-set]'),function(e){var t=e.tagName;if(t==='BUTTON'||t==='A'||t==='INPUT'||t==='SELECT'||e.hasAttribute('tabindex'))return;e.setAttribute('tabindex','0');e.setAttribute('role','button')})}
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.click()}});
+  function run(){var a=document.getElementById('app');if(!a)return;try{filt(a)}catch(x){}try{stale(a)}catch(x){}try{cmpLab(a)}catch(x){}try{cards(a)}catch(x){}try{keys(a)}catch(x){}
+    var p=document.getElementById('pnl');if(p){try{cmpLab(p);cards(p);keys(p)}catch(x){}}}
+  var R2=render;render=function(){var r=R2.apply(this,arguments);run();return r};
+  if(window.MutationObserver){var pt=0;new MutationObserver(function(){clearTimeout(pt);pt=setTimeout(function(){var p=document.getElementById('pnl');if(p){try{cmpLab(p);cards(p);keys(p)}catch(x){}}},30)}).observe(document.body,{childList:true,subtree:false})}
+  document.addEventListener('click',function(){setTimeout(function(){var p=document.getElementById('pnl');if(p&&p.classList.contains('on')){try{cmpLab(p);cards(p);keys(p)}catch(x){}}},0)});
+})();

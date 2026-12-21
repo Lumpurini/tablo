@@ -57,6 +57,10 @@ R("'<span>'+x[1]+(SOON[x[0]]?'<small class=\"soon\">у розробці</small>'
 R("var on=sec===x[0]||(sec==='act'&&x[0]==='cost');", "var on=sec===x[0]||(sec==='act'&&x[0]===(S.tab==='order'?'tov':'unit'));")
 R("if(t[5]&&t[5]!==g0){g0=t[5];b+=", "if(t[5]&&t[5]!==g0){g0=t[5];if(!/:$/.test(t[5]))b+=")
 R("if(tt[5])bc.push(tt[5]);", "if(tt[5])bc.push(tt[5].replace(/:$/,''));")
+# Розбір Impeccable 21.12: «Куди йдуть 100 zł» — одна смуга на 100 % з цифрами замість стовпчиків
+R("""  var wf=fk.length?bars({cats:fk,fmt:function(v){return nf(v,1)+' zł'},w:640,h:300,series:parts.map(function(pp){return {name:pp[0],color:pp[2],values:fk.map(function(n){var o=full[n];return 100*(+o[pp[1]]||0)/o.sale_net_pln})}})}):'<div class="mut">Немає замовлень, де відомі всі витрати.</div>';""",
+  """  var wf=fk.length?'<div class="u100">'+fk.map(function(n){var o=full[n],V=parts.map(function(pp){return 100*(+o[pp[1]]||0)/o.sale_net_pln});return '<div class="u1"><div class="u1h"><b>'+esc(n)+'</b><span class="mut">продаж '+zl(o.sale_net_pln)+'</span></div><div class="u1b">'+parts.map(function(pp,i){return V[i]>0?'<i style="width:'+V[i].toFixed(2)+'%;background:'+pp[2]+'"></i>':''}).join('')+'</div><div class="u1l">'+parts.map(function(pp,i){return '<span><i style="background:'+pp[2]+'"></i>'+pp[0]+'<b>'+nf(V[i],1)+' zł</b></span>'}).join('')+'</div></div>'}).join('')+'</div>':'<div class="mut">Немає замовлень, де відомі всі витрати.</div>';""")
+R("Доставка за наш рахунок — плата перевізнику мінус повернення доставки. Наведіть на стовпчик, щоб побачити кожну витрату.", "Доставка за наш рахунок — плата перевізнику мінус повернення доставки.")
 R("if(x[0]==='adv'&&(S.tab==='cre'", "if(x[0]==='acq'&&(crTab()")
 R("return k0==='s'?'chan':k0==='c'?'adv':(k0==='b'||k0==='o')?'cost':'unit'}", "return k0==='s'?'sal':k0==='c'?'acq':(k0==='b'||k0==='o')?'act':'tov'}")
 R("return t?t[2]:'eco'}", "return t?t[2]:(/^c(bat|wac|sku|ord|sup)$/.test(S.tab)?'unit':'sal')}")
@@ -160,6 +164,8 @@ for t, f, me in ((B.DAY, 'index.html', 'day'), (B.NIGHT, 'night.html', 'night'),
     ka = 'window.__tabloDebug=function(){return {S:S,months:D&&months()}};\n})();'
     assert o.count(ka) == 1
     o = o.replace(ka, ka[:-6] + io.open('tools/anim.js', encoding='utf-8').read() + '\n})();')
+    # Розбір Impeccable 21.12: дрібний сірий текст контрастніший
+    o = o.replace('--dim:#a59689', '--dim:#7f7064').replace('--dim:#958478', '--dim:#ad9d90')
     io.open(f, 'w', encoding='utf-8').write(o)
     print('ok', f)
 
