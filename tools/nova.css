@@ -389,3 +389,10 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 .cndoc{margin-top:14px}.ctnx{align-items:center;gap:16px}.simlnk+.ctgs{margin-left:10px}
 
 .cnlh{margin:20px 0 10px;font-size:16px}.cngr{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}.card.cnsh{display:flex;flex-direction:column;gap:5px;margin:0;text-align:left;font:inherit;color:var(--fg);min-width:0}button.cnsh{cursor:pointer}button.cnsh:hover{border-color:var(--mute)}.cnsh>b{font-size:17px}.cnsh>.mut{font-size:13px}.cnst{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0 4px}.cnst i{height:6px;border-radius:3px;background:var(--line)}.cnst i.ok{background:var(--ok)}.cnst i.wr{background:#f59e0b}.cnst i.bd{background:var(--bad)}.cnpl{display:flex;gap:6px;flex-wrap:wrap}
+
+/* дія «Ціни» */
+.prt td{white-space:nowrap}.prr td[data-pn]{cursor:pointer}.prr:hover td{background:var(--panel2)}.prt .orn .mut{display:block;white-space:normal}.prt .orn .pill{margin-left:0}.prin{width:92px}
+.prl{margin-top:14px}.prx td{border-top:0;padding-top:0;text-align:left!important;white-space:normal}.prf{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:8px}.prf label,label.prf{font-size:13px;color:var(--mute)}.prf label .orin,label.prf .orin{display:block;margin-top:4px}.prd{width:150px}.prb{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.prn{align-items:center;gap:12px;flex-wrap:wrap}.prq{gap:14px}.prq label{font-size:14px;color:var(--mute)}.prq .prin{font-size:18px;margin-left:8px}
+.cbb[disabled]{opacity:.5;cursor:default}
+.prt td .pill,.pnt td .pill{vertical-align:middle;position:static;top:auto;transform:none;margin-top:0;margin-bottom:0}.cttop .seg+.seg{margin-left:0;margin-right:auto}
