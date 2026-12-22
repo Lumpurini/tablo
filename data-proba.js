@@ -151,6 +151,8 @@
   window.__tabloOrderDownloaded = function (p) { return rpcJ('action_order_downloaded', { p: p }); };
   // «Тест калькулятора», етап 1 (19.12): лише читання; договір /mnt/project-files/arkhitektor/kalkulyator-test-paket-dohovir-2026-12-19.md
   window.__tabloCalcTest = { list: function () { return rpcJ('tablo_calc_shipment', {}); }, load: function (id) { return rpcJ('tablo_calc_shipment', { p_batch: id }); }, refs: function () { return rpcJ('tablo_calc_refs', {}); } };
+  // Дія «Ціни», чернетка екрана (22.12): лише пробна сторінка, даних для запису немає
+  window.__tabloPricesTest = true;
   // Кабінет і адмін-панель (11.12): договір /mnt/project-files/arkhitektor/kabinet-i-admin-panel-dohovir-2026-12-11.md
   window.__tabloMyPatterns = function () { return rpcJ('platform_my_patterns', {}); };
   window.__tabloAdminJournal = function (days) { return rpcJ('platform_admin_journal', { p_days: days || 14 }); };
