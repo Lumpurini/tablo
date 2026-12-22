@@ -10,7 +10,7 @@ function kyivHour(){var z=['Europe/Kyiv','Europe/Kiev'];for(var i=0;i<z.length;i
 function byTime(){var h=kyivHour();return (h>=16||h<7)?'night':'day'}
 function dark(){try{return localStorage.getItem('tabloDark')==='teal'?'teal':'night'}catch(e){return 'night'}}
 function want(){var w=byTime(),r=w==='night'?dark():'day';try{var o=JSON.parse(localStorage.getItem('tabloTheme')||'null');if(o&&o.per===w&&Date.now()-o.t<13*36e5&&FILE[o.v])r=o.v}catch(e){}return r}
-function check(){/* пробна сторінка */}
+function check(){/* пробна сторінка: завжди темна */}
 check();setInterval(check,60000);
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-theme]');if(!a)return;e.preventDefault();var v=a.getAttribute('data-theme');try{if(v!=='day')localStorage.setItem('tabloDark',v);localStorage.setItem('tabloTheme',JSON.stringify({v:v,per:byTime(),t:Date.now()}))}catch(x){}if(v!==ME)location.replace(FILE[v]+location.hash)});
 })();</script>
