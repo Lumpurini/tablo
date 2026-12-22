@@ -145,6 +145,8 @@
   window.__tabloOrderSave = function (p) { return rpcJ('action_order_save', { p: p }); };
   // «Очистити й почати нове» (18.12): лишається тільки останнє передане замовлення; повертає {ok, deleted, kept_order_id} і свіжий пакет
   window.__tabloOrderClear = function () { return rpcJ('action_order_clear', {}); };
+  // «Це не хвіст» (22.12): зняти або повернути позначку хвоста залишку; договір /mnt/project-files/arkhitektor/pole-khvosty-dohovir-2026-12-22.md
+  window.__tabloStockTail = function (p) { return rpcJ('action_stock_tail_set', { p: p }); };
   // Файл замовлення сформовано (19.12): база пише знімок і повертає {ok, last_download}
   window.__tabloOrderDownloaded = function (p) { return rpcJ('action_order_downloaded', { p: p }); };
   // «Тест калькулятора», етап 1 (19.12): лише читання; договір /mnt/project-files/arkhitektor/kalkulyator-test-paket-dohovir-2026-12-19.md

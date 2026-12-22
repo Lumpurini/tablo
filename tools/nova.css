@@ -370,3 +370,6 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 @media(min-width:701px){#app>.gbar.gone{flex-wrap:nowrap}#app>.gbar.gone>.dd{flex:0 1 auto;min-width:64px}#app>.gbar.gone .ddb{width:100%}#app>.gbar.gone .ddb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .fsr{font-size:12px;font-weight:600;color:var(--mute);margin-left:2px}.fsx{text-decoration:line-through}
 .crw .st{white-space:normal;max-width:100%}
+/* хвости залишку 22.12 */
+.tlp{white-space:nowrap}.ort .orn .tlp{display:block;width:fit-content;margin-top:4px;padding:1px 8px}.tlbs{display:block;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
+.tlr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}.tlr+.tlr{border-top:1px solid var(--line)}.tlr .cbtn{flex:0 0 auto}
