@@ -651,6 +651,9 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 @media(min-width:701px){#app>.gbar.gone{flex-wrap:nowrap}#app>.gbar.gone>.dd{flex:0 1 auto;min-width:64px}#app>.gbar.gone .ddb{width:100%}#app>.gbar.gone .ddb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .fsr{font-size:12px;font-weight:600;color:var(--mute);margin-left:2px}.fsx{text-decoration:line-through}
 .crw .st{white-space:normal;max-width:100%}
+/* хвости залишку 22.12 */
+.tlp{white-space:nowrap}.ort .orn .tlp{display:block;width:fit-content;margin-top:4px;padding:1px 8px}.tlbs{display:block;color:var(--mute);font-size:12px;font-weight:400;white-space:nowrap}
+.tlr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}.tlr+.tlr{border-top:1px solid var(--line)}.tlr .cbtn{flex:0 0 auto}
 
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
@@ -687,7 +690,7 @@ body.min .thp{display:none}#side .thp,.thp{display:none!important}
 <div id="tip"></div>
 <button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Агент</button>
 <div class="agw" id="agw"><div class="agz n" data-agz="n"></div><div class="agz s" data-agz="s"></div><div class="agz e" data-agz="e"></div><div class="agz w" data-agz="w"></div><div class="agz ne" data-agz="ne"></div><div class="agz nw" data-agz="nw"></div><div class="agz se" data-agz="se"></div><div class="agz sw" data-agz="sw"></div><div class="agh" id="agh" title="Потягніть, щоб перемістити вікно"><span id="agn"></span><i class="grip"></i><button data-ag="close" title="Згорнути">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
-<script src="./data.js?v=c2d5b037"></script>
+<script src="./data.js?v=dcd8da58"></script>
 <script src="./europe-map.js?v=af09e49e"></script>
 <script src="./calc-core.js?v=f0a184a4"></script>
 <script src="./calc.js?v=6ae51fe3"></script>
@@ -1248,8 +1251,8 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
   var soon=S.tab==='soon',td0=M.stockDay||'',lim=td0?(+td0.slice(0,4)+1)+td0.slice(4):'9999';
   function dsh(d){return !d?'—':d>=lim?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):d.slice(8,10)+'.'+d.slice(5,7)}
   function f2(v,n){return v==null?'<span class="mut">—</span>':(+v).toFixed(n==null?2:n).replace('.',',')}
-  function nm(x){var out=+x.stock===0;return '<td><div class="pn"><b>'+esc(x.name||x.title||x.sku)+'</b>'+(out&&+x.sold90>0?'<span class="st bad">закінчився</span>':'')+'<div>'+esc([x.name?x.title:'',x.sku].filter(Boolean).join(' · '))+'</div></div></td>'}
-  function pace(x){var pc=f2(x.paceNow!=null?x.paceNow:x.pace);if(x.paceUnreliable)pc='<span class="wm"'+tipAttr('Темп ненадійний',[['Днів у наявності за 30 днів',nn(x.paceInStockDays),'#d9534a'],['Продано за 30 днів',nn(x.paceSold),'#a59689']],'Товар був у наявності менше 14 днів або продано менше 3 штук, тож темп може бути далеким від справжнього.')+'>'+pc+'<i></i></span>';return pc}
+  function nm(x){var out=+x.stock===0;return '<td><div class="pn"><b>'+esc(x.name||x.title||x.sku)+'</b>'+(out&&+x.sold90>0?'<span class="st bad">закінчився</span>':'')+(typeof tlPill==='function'?tlPill(x.tails):'')+'<div>'+esc([x.name?x.title:'',x.sku].filter(Boolean).join(' · '))+'</div></div></td>'}
+  function pace(x){if(x.paceUnknown)return '<span class="mut">невідомий</span>';var pc=f2(x.paceNow!=null?x.paceNow:x.pace);if(x.paceUnreliable)pc='<span class="wm"'+tipAttr('Темп ненадійний',[['Днів у наявності за 30 днів',nn(x.paceInStockDays),'#d9534a'],['Продано за 30 днів',nn(x.paceSold),'#a59689']],'Товар був у наявності менше 14 днів або продано менше 3 штук, тож темп може бути далеким від справжнього.')+'>'+pc+'<i></i></span>';return pc+(typeof tlBase==='function'?tlBase(x.paceBasisDays,30):'')}
   var paceTip=tipAttr('Поточний темп на день',[],'Продажі за останні 30 днів, поділені на дні, коли товар був у наявності за ці 30 днів.');
   var its=(ST.items||[]).slice(),h='<div class="note" style="margin:0 0 14px">Залишок на '+dmy(M.stockDay)+'. Продажі — усі канали разом.</div>',t;
   var qCl='<span class="qm"'+tipAttr('Розпродаж',[],'Рішення потребує вивчення й підтвердження.')+'>?</span>';
@@ -1282,12 +1285,12 @@ function pageStock(){stLoad();if(!ST)return '<div class="card"><div class="mut">
     var volTip=tipAttr('Об’єм замовлення',(O.containerLoads||[]).map(function(c){return ['Завезення '+dmy(c.date),f2(c.m3,1).replace(/<[^>]+>/g,'')+' м³','#a59689']}),'Штуки «Замовити з MOQ», помножені на об’єм упаковки однієї штуки. Контейнер '+f2(O.containerM3,1).replace(/<[^>]+>/g,'')+' м³ за розмірами коробок; вище довідково фактичні завезення за даними експедитора.'+(T.orderNoVolume?' Товарів без об’єму: '+num(T.orderNoVolume)+', у суму не ввійшли.':''));
     var tq=T.orderWithMoq!=null?T.orderWithMoq:T.orderByFormula,tv=T.orderVolumeM3WithMoq!=null?T.orderVolumeM3WithMoq:T.orderVolumeM3,tc=T.orderContainersWithMoq!=null?T.orderContainersWithMoq:T.orderContainers;
     function oq(x){return x.orderWithMoq!=null?+x.orderWithMoq:(+x.orderByFormula||0)}
-    function zo(x){return x.zone||(oq(x)>0?'order':'enough')}
+    function zo(x){return x.paceUnknown&&x.zone!=='clearance'?'unk':x.zone||(oq(x)>0?'order':'enough')}
     var nOrd=its.filter(function(x){return zo(x)==='order'}).length,tD=+O.targetDays||152;
     h+='<div class="grid">'+kpi('Товарів замовити',num(nOrd),'','із '+num(its.length)+'; темп за останні 30 днів у наявності')+
       kpi('Замовити',tq!=null?num(tq)+' шт':'—','','усі товари разом, з урахуванням MOQ, без поправок людини')+
       kpi('Об’єм замовлення',tv!=null?'<span class="hq"'+volTip+'>'+f2(tv,1)+' м³</span>':'—','',tc!=null?'≈ '+f2(tc,2)+' контейнера':'')+'</div>';
-    var ZO={order:0,enough:1,surplus:2,clearance:3},ZN={order:'Замовити',enough:'Запасу вистачає',surplus:'Запас понад 10 місяців',clearance:'Розпродаж'};
+    var ZO={order:0,unk:.5,enough:1,surplus:2,clearance:3},ZN={order:'Замовити',unk:'Темп невідомий',enough:'Запасу вистачає',surplus:'Запас понад 10 місяців',clearance:'Розпродаж'};
     its.sort(function(a,b){var d=ZO[zo(a)]-ZO[zo(b)];if(d)return d;d=oq(b)-oq(a);if(d)return d;var ea=a.endsOn||'9999',eb=b.endsOn||'9999';return ea<eb?-1:ea>eb?1:0});
     var ordTip=tipAttr('Замовити за формулою',[],'Поточний темп на день × '+tD+' днів, мінус залишок, мінус товар у дорозі. Без поправок людини: остаточне замовлення складають у дії «Замовлення товару».');
     var moqTip=tipAttr('MOQ',[],'Найменша партія, яку приймає постачальник. «—» означає, що MOQ ще не з’ясовано; «немає» означає, що обмеження немає.');
@@ -2370,6 +2373,29 @@ function pageAdoc(){aigLoad();if(!AIG||AIG.err)return admWait(AIG,AIGerr);var L=
   return card('Скіли','Для Claude у команді',ls(L.skills))+'<div style="height:16px"></div>'+card('Документи','Архітектура й інструкції',ls(L.docs))}
 /* Дія «Замовлення товару» (11.12): заміна Google-таблиці Тетяни. Живий перерахунок без звертання до бази.
    Договір /mnt/project-files/arkhitektor/diia-zamovlennya-dohovir-2026-12-11.md; задум /mnt/project-files/zamovlennya/diia-zamovlennya-tovaru-2026-12-11.md */
+/* Хвости залишку (Ігор 22.12, «Включить»): договір /mnt/project-files/arkhitektor/pole-khvosty-dohovir-2026-12-22.md. Темп і підказку без днів хвоста рахує база, сторінка лише показує */
+var TLbusy='',TLerr='';
+function tlD(d){return d?d.slice(8,10)+'.'+d.slice(5,7):''}
+function tlR(t){return tlD(t.from)+'–'+tlD(t.to)}
+function tlOn(ts){return (ts||[]).filter(function(t){return !t.cancelled})}
+function tlPill(ts){var L=tlOn(ts),t=L[L.length-1];return t?' <span class="pill wa tlp" title="Хвіст, перевірте склад і BaseLinker">хвіст '+tlR(t)+'</span>':''}
+function tlBase(real,want){return real&&+real!==+want?'<small class="tlbs">за '+num(real)+' днів</small>':''}
+/* картка в панелі товару: сам хвіст, темп до і після, зняти чи повернути позначку */
+function tlCard(ts,sku,o){if(!(ts||[]).length)return '';var on=tlOn(ts),can=myaHas('order')==='працює'&&!!window.__tabloStockTail;
+  return '<div style="height:16px"></div><div class="card tlc"><h3>'+(on.length?'Хвіст, перевірте склад і BaseLinker':'Позначку «хвіст» знято')+'</h3>'+
+    ts.map(function(t){return '<div class="tlr"><div><b>'+tlR(t)+'</b> · '+plN(+t.days,['день','дні','днів'])+(t.cancelled?' <span class="mut">· це не хвіст</span>':'<div class="mut">На складі 1–3 штуки, продажів немає</div>')+'</div>'+
+      (can?'<button type="button" class="cbtn" data-tl="'+esc(sku)+'|'+esc(t.from)+'|'+(t.cancelled?0:1)+'"'+(TLbusy?' disabled':'')+'>'+(TLbusy===sku+'|'+t.from?'Зберігаю…':t.cancelled?'Повернути позначку':'Це не хвіст')+'</button>':'')+'</div>'}).join('')+
+    (on.length&&o.was!=null&&o.now!=null?'<div class="opg"><div class="opf"><span>Темп із цими днями</span><b>'+o.was+'</b><small>шт на '+o.per+'</small></div><div class="opf"><span>Темп без цих днів</span><b>'+o.now+'</b><small>шт на '+o.per+'</small></div></div>':'')+
+    (on.length&&o.real&&+o.real!==+o.want?'<div class="note" style="margin-top:12px">Без цих днів даних за '+o.want+' днів замало, тому темп і підказку взято за '+num(o.real)+' днів.</div>':'')+
+    (TLerr&&TLerr[0]===sku?'<div class="orwarn" style="margin-top:8px">'+esc(TLerr[1])+'</div>':'')+'</div>'}
+function tlReload(){var w=[];
+  if(OR&&window.__tabloOrderLoad)w.push(window.__tabloOrderLoad(orCurId()).then(function(b){/* незбережені правки кількостей не чіпаємо */if(ORdirty||ORsaving){OR.items=b.items}else orSet(b)}));
+  if(typeof ST!=='undefined'&&ST&&window.__tabloStock)w.push(window.__tabloStock().then(function(b){ST=b}));
+  return Promise.all(w)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tl]');if(!b||TLbusy)return;var a=b.getAttribute('data-tl').split('|'),off=a[2]==='1';
+  function go(){TLbusy=a[0]+'|'+a[1];TLerr='';render();var saved=0;
+    window.__tabloStockTail({sku:a[0],from:a[1],cancelled:off}).then(function(){saved=1;return tlReload()}).then(function(){TLbusy='';render()}).catch(function(x){TLbusy='';TLerr=[a[0],saved?'Збережено, але цифри не оновилися. Оновіть сторінку.':'Не вдалося зберегти: '+((x&&x.message)||'помилка')];render()})}
+  if(off)orAsk('Це не хвіст?','Ці дні знову ввійдуть у темп продажу, і підказка зміниться для всіх. Позначку можна повернути.','','Так, це не хвіст',go);else go()});
 var OR=null,ORbusy=0,ORerr='',ORq={},ORln={},ORnv=[],ORres=null,ORnote='',ORdirty=0,ORmsg='',ORconf=0,ORsaving=0;
 function orLoad(id,force){if(ORbusy||(OR&&!force)||!window.__tabloOrderLoad)return;ORbusy=1;ORerr='';window.__tabloOrderLoad(id||null).then(function(b){orSet(b);ORbusy=0;render()}).catch(function(x){ORbusy=0;ORerr=(x&&x.message)||'помилка';render()})}
 function orSet(b){OR=b;ORq={};ORln={};ORnv=[];ORdirty=0;ORconf=0;ORremote='';var o=b&&b.order,st=b&&b.settings||{};
@@ -2409,14 +2435,14 @@ function orSup(){var c=orCalc(),L=Object.keys(c.by).map(function(k){return [k,c.
   return '<div class="socp">'+L.map(function(x){var s=x[1];return '<div class="kb"><div class="kbh"><span class="kbl">'+esc(orSn(x[0]))+'</span><b>'+m3(s.v)+' <span class="mut" style="font-weight:400">· '+num(s.p)+' поз. · '+num(s.u)+' шт</span></b></div><span class="kbt"><i style="width:'+Math.max(1.5,s.v/mx*100).toFixed(1)+'%;background:#4f8f8f"></i></span></div>'}).join('')+'</div>'}
 function orSn(s){return String(s||'').replace(/\s*(co\.,?\s*ltd\.?|trading|international trade|children products|maternal & child products|baby products|toys)\s*/gi,' ').replace(/\s+/g,' ').trim()||s}
 function orWarn(i,q){var st=OR.settings||{},w=+st.stock_warn_months||10;if(!(q>0))return '';var m=orMonths(i,q),g=orGrp(i)==='надлишок',ms=orF(i,'months_of_stock');if(ms==null&&ORbasis!=='30')ms=orMonths(i,0);
-  if(m==null)return 'продажів за '+ORbasis+' днів не було';if(!g&&!(m>w))return '';
+  if(i.pace_unknown)return 'темп невідомий, кількість визначте самі';if(m==null)return 'продажів за '+ORbasis+' днів не було';if(!g&&!(m>w))return '';
   return (ms!=null?'запасу вже на '+nf(+ms,+ms<10?1:0)+' міс.':'запасу вже багато')+(m>w?', після замовлення буде '+nf(m,0):'')}
 function orRowCells(i){var q=+ORq[i.sku]||0,m=orMonths(i,q),w=orWarn(i,q);
   return {v:q>0?m3(q*(+i.unit_volume_m3||0)):'',m:m==null?'—':nf(m,m<10?1:0),w:w}}
 function orQtyCell(i){var q=+ORq[i.sku]||0,h=orHint(i);return q>0?'<b'+(q!==h?' class="ordf" title="Відрізняється від підказки"':'')+'>'+num(q)+'</b>':'<span class="mut">—</span>'}
 /* Ігор 19.12: таблиця коротка (товар, залишок, у дорозі, підказка, замовити, об’єм); усе про товар і введення кількості — у панелі праворуч */
 function orRow(i){var c=orRowCells(i),k=esc(i.sku),inc=(+i.incoming_units||0),h=orHint(i),sd=orF(i,'sold'),pc=orPace(i);
-  return '<tr id="or_'+k+'" class="orr'+(c.w?' orw':'')+'" data-pn="o:'+k+'"><td class="orn"><b>'+esc(i.name||i.sku)+'</b><span class="mut">'+esc(nbh(i.sku))+'</span><span class="orwt" id="orw_'+k+'">'+esc(c.w)+'</span></td><td>'+num(i.stock_units)+'</td><td>'+(inc?num(inc):'<span class="mut">—</span>')+'</td><td>'+(sd==null?'<span class="mut">—</span>':num(sd))+'</td><td>'+(pc==null?'<span class="mut">—</span>':nf(pc*30.4,pc*30.4<10?1:0)+(orUnrel(i)?' <span class="pill na" title="Товар був у наявності мало днів або продано мало штук, цифра неточна">неточно</span>':''))+'</td><td>'+(h>0?num(h):'<span class="mut">0</span>')+'</td><td id="orq_'+k+'">'+orQtyCell(i)+'</td><td id="orv_'+k+'">'+c.v+'</td></tr>'}
+  return '<tr id="or_'+k+'" class="orr'+(c.w?' orw':'')+'" data-pn="o:'+k+'"><td class="orn"><b>'+esc(i.name||i.sku)+'</b><span class="mut">'+esc(nbh(i.sku))+'</span>'+tlPill(i.tails)+'<span class="orwt" id="orw_'+k+'">'+esc(c.w)+'</span></td><td>'+num(i.stock_units)+'</td><td>'+(inc?num(inc):'<span class="mut">—</span>')+'</td><td>'+(sd==null?'<span class="mut">—</span>':num(sd))+'</td><td>'+(i.pace_unknown?'<span class="mut">невідомий</span>':pc==null?'<span class="mut">—</span>':nf(pc*30.4,pc*30.4<10?1:0)+tlBase(orF(i,'pace_basis_days'),ORbasis)+(orUnrel(i)?' <span class="pill na" title="Товар був у наявності мало днів або продано мало штук, цифра неточна">неточно</span>':''))+'</td><td>'+(h>0?num(h):'<span class="mut">0</span>')+'</td><td id="orq_'+k+'">'+orQtyCell(i)+'</td><td id="orv_'+k+'">'+c.v+'</td></tr>'}
 var ORall=0,ORsvT=0;
 function orAuto(){clearTimeout(ORsvT);ORsvT=setTimeout(function(){if(!OR||!orEd()||!window.__tabloOrderSave)return;if(ORsaving){orAuto();return}var o=OR.order,st=o&&o.status&&o.status!=='передано'?o.status:'чернетка';ORsaving=1;orStat('Зберігаю…');
   window.__tabloOrderSave(orPayload(st)).then(function(r){ORsaving=0;if(r&&r.order){OR.order=r.order;var os=(OR.orders||[]).filter(function(x){return x.order_id!==r.order.order_id});os.unshift({order_id:r.order.order_id,code:r.order.code,status:r.order.status,updated_at:r.order.updated_at});OR.orders=os}
@@ -2429,14 +2455,16 @@ function orCard(sku){var i=orItems().filter(function(x){return x.sku===sku})[0];
   var hd='<div class="card"><div class="mut">'+esc(nbh(i.sku))+(i.supplier?' · '+esc(orSn(i.supplier)):'')+'</div>'+
     '<div class="opg">'+f('Залишок на складі',num(i.stock_units)+' шт')+f('У дорозі',inc?num(inc)+' шт':'—',inc&&i.incoming_arrival?'прихід '+dmy(String(i.incoming_arrival).slice(0,10)):'')+(nin?f('Замовлено, ще не в Notion',num(nin)+' шт'):'')+f('Запасу зараз',m0==null?'—':nf(m0,m0<10?1:0)+' міс.','разом із тим, що в дорозі')+'</div></div>';
   var rows=orBases().map(function(b){var sold=orF(i,'sold',b),days=orF(i,'in_stock_days',b),pc=orPace(i,b),un=orUnrel(i,b);
-    return '<tr'+(b===ORbasis?' class="on"':'')+'><td>'+b+' днів</td><td class="r">'+(sold==null?'—':num(sold)+' шт')+'</td><td class="r">'+(days==null?'—':num(days))+'</td><td class="r">'+(pc==null?'—':nf(pc*30.4,pc*30.4<10?1:0)+' шт')+(un?' <span class="pill na" title="Товар був у наявності мало днів або продано мало штук, темп неточний">неточний</span>':'')+'</td><td class="r">'+num(Math.max(0,Math.round(+orF(i,'hint_qty',b)||0)))+'</td></tr>'}).join('');
+    return '<tr'+(b===ORbasis?' class="on"':'')+'><td>'+b+' днів</td><td class="r">'+(sold==null?'—':num(sold)+' шт')+'</td><td class="r">'+(days==null?'—':num(days))+'</td><td class="r">'+(pc==null?'—':nf(pc*30.4,pc*30.4<10?1:0)+' шт'+tlBase(orF(i,'pace_basis_days',b),b))+(un?' <span class="pill na" title="Товар був у наявності мало днів або продано мало штук, темп неточний">неточний</span>':'')+'</td><td class="r">'+num(Math.max(0,Math.round(+orF(i,'hint_qty',b)||0)))+'</td></tr>'}).join('');
   var sales='<div style="height:16px"></div><div class="card"><h3>Як продається товар</h3><div class="desc">Три способи порахувати темп. Виділений рядок — той, що вибрано над таблицею; від нього рахується підказка</div><table class="pnt opt"><thead><tr><th>За останні</th><th class="r">Продано</th><th class="r">Днів у наявності</th><th class="r">У середньому на місяць</th><th class="r">Підказка, шт</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   var ord='<div style="height:16px"></div><div class="card opo"><h3>Замовити</h3><div class="opr">'+(ed?'<button type="button" class="simst" data-opst="-1" aria-label="Мінус">−</button><input class="orin opq" type="number" min="0" step="1" inputmode="numeric" data-opq="'+k+'" value="'+(q>0?q:'')+'" placeholder="0"><button type="button" class="simst" data-opst="1" aria-label="Плюс">+</button><span class="mut">шт</span>'+(h>0?'<button type="button" class="cbtn" data-oph="'+k+'">Підказка: '+num(h)+'</button>':''):'<b class="opbig">'+(q>0?num(q)+' шт':'—')+'</b>')+'</div>'+
     '<div class="opg">'+f('Вистачить на','<span id="opm">'+(m==null?'—':nf(m,m<10?1:0)+' міс.')+'</span>','після цього замовлення')+f('Об’єм рядка','<span id="opv">'+(q>0?m3(q*uv):'—')+'</span>','штука '+nf(uv,3)+' м³')+'</div>'+
     '<div class="orwarn" id="opw"'+(w?'':' style="display:none"')+'>'+esc(w)+'</div>'+
     (ed?'<input class="orwhy on" data-opn="'+k+'" maxlength="500" value="'+esc(ORln[i.sku]||'')+'" placeholder="Примітка: чому стільки (необов’язково)">':(ORln[i.sku]?'<div class="mut">Примітка: '+esc(ORln[i.sku])+'</div>':''))+
     '<div class="mut" id="orpst" style="margin-top:8px;min-height:18px">'+esc(ORsaving?'Зберігаю…':ORmsg||'')+'</div></div>';
-  return nav+hd+ord+sales}
+  var tb=i.stock_tail&&i.stock_tail['pace_before_'+ORbasis],tn=orPace(i),mo=function(v){v=+v*30.4;return nf(v,v<10?1:0)};
+  var tl=tlCard(i.tails,i.sku,{per:'місяць',was:tb==null?null:mo(tb),now:tn==null?null:mo(tn),real:orF(i,'pace_basis_days'),want:ORbasis});
+  return nav+hd+tl+ord+sales}
 window.__tabloOrCard=orCard;
 function orPnUpd(sku){var i=orItems().filter(function(x){return x.sku===sku})[0];if(!i)return;var q=+ORq[sku]||0,m=orMonths(i,q),w=orWarn(i,q),e;
   if(e=document.getElementById('opm'))e.textContent=m==null?'—':nf(m,m<10?1:0)+' міс.';if(e=document.getElementById('opv'))e.textContent=q>0?m3(q*(+i.unit_volume_m3||0)):'—';if(e=document.getElementById('opw')){e.textContent=w;e.style.display=w?'':'none'}
@@ -2447,7 +2475,7 @@ document.addEventListener('input',function(e){var x=e.target;if(!x||!x.hasAttrib
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-opst],[data-oph]');if(!t||!OR||!orEd())return;var inp=document.querySelector('#pnl input[data-opq]');if(!inp)return;var k=inp.getAttribute('data-opq');
   if(t.hasAttribute('data-oph')){var i=orItems().filter(function(x){return x.sku===k})[0];if(!i)return;ORq[k]=orHint(i)}else ORq[k]=Math.max(0,(+ORq[k]||0)+(+t.getAttribute('data-opst')));
   inp.value=ORq[k]>0?ORq[k]:'';ORdirty=1;orPnUpd(k)});
-function orGrp(i){var g=i.item_group;if(ORbasis!=='30')g=orF(i,'item_group')||(orHint(i)>0?'замовляти':(g&&g!=='замовляти'?g:'вистачає'));else if(!g)g=orHint(i)>0?'замовляти':'вистачає';return g==='на вивід'?'надлишок':g}
+function orGrp(i){if(i.pace_unknown)return 'невідомий';var g=i.item_group;if(ORbasis!=='30')g=orF(i,'item_group')||(orHint(i)>0?'замовляти':(g&&g!=='замовляти'?g:'вистачає'));else if(!g)g=orHint(i)>0?'замовляти':'вистачає';return g==='на вивід'?'надлишок':g}
 function orBySup(L){var G={},order=[];L.forEach(function(i){var s=i.supplier||'Постачальник не вказаний';if(!G[s]){G[s]=[];order.push(s)}G[s].push(i)});
   order.sort(function(a,b){return (a==='Постачальник не вказаний')-(b==='Постачальник не вказаний')||a.localeCompare(b)});
   return order.map(function(s){return '<tr class="orgh"><td colspan="8">'+esc(orSn(s))+'</td></tr>'+G[s].slice().sort(function(a,b){return (orPace(b)||0)-(orPace(a)||0)}).map(orRow).join('')}).join('')}
@@ -2457,8 +2485,8 @@ function orTable(){var all=orItems(),th='<tr><th>Товар</th><th>Залишо
   var nO=all.filter(function(i){return orGrp(i)==='замовляти'}).length;
   var sw='<div class="orsw">'+cabTg('data-oall',ORall,'Усі товари')+'<span class="mut">'+(ORall?'показано всі '+num(all.length):'показано ті, що треба замовляти ('+num(nO)+' із '+num(all.length)+'), і ті, де вже внесено кількість')+'</span></div>';
   var body;
-  if(!ORall)body=orBySup(all.filter(function(i){return orGrp(i)==='замовляти'||(+ORq[i.sku]||0)>0}));
-  else body=[['замовляти','Треба замовляти'],['вистачає','Запасу вистачає'],['надлишок','Надлишок і на вивід']].map(function(g){var L=all.filter(function(i){return orGrp(i)===g[0]});return L.length?'<tr class="orgz"><td colspan="8">'+g[1]+' · '+num(L.length)+'</td></tr>'+orBySup(L):''}).join('');
+  if(!ORall){var un=all.filter(function(i){return orGrp(i)==='невідомий'&&!((+ORq[i.sku]||0)>0)});body=orBySup(all.filter(function(i){return orGrp(i)==='замовляти'||(+ORq[i.sku]||0)>0}))+(un.length?'<tr class="orgz"><td colspan="8">Темп невідомий · '+num(un.length)+'</td></tr>'+orBySup(un):'')}
+  else body=[['замовляти','Треба замовляти'],['невідомий','Темп невідомий'],['вистачає','Запасу вистачає'],['надлишок','Надлишок і на вивід']].map(function(g){var L=all.filter(function(i){return orGrp(i)===g[0]});return L.length?'<tr class="orgz"><td colspan="8">'+g[1]+' · '+num(L.length)+'</td></tr>'+orBySup(L):''}).join('');
   return sw+'<div class="tw"><table class="ort">'+th+(body||'<tr><td colspan="8" class="mut">Немає товарів, які треба замовляти.</td></tr>')+'</table></div>'}
 function orNew(){var ed=orEd();if(!ed&&!ORnv.length)return '<div class="mut">Новинок у замовленні немає.</div>';
   var h=ORnv.length?'<div class="tw"><table class="ort orn2"><tr><th>Назва</th><th>Постачальник</th><th>Штук</th><th>Об’єм штуки, м³</th><th>Об’єм</th>'+(ed?'<th></th>':'')+'</tr>'+ORnv.map(function(x,n){
@@ -2858,11 +2886,12 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
     var h='<div class="card"><div class="mut">'+esc([x.name?x.title:'',x.sku].filter(Boolean).join(' · '))+'</div><div class="opg">'+
       f('Залишок на складі',num(x.stock)+' шт',x.value&&x.value.pln?num(x.value.pln)+' zł за собівартістю':'')+
       f('У дорозі',inc?num(inc)+' шт':'—',inc&&arr?'прихід '+dmy(arr):(x.noIncoming?'поставки з цим товаром немає':''))+
-      f('Вистачить на',out?'0 днів':x.daysOfStock==null?'—':plN(+x.daysOfStock,['день','дні','днів']),out?'товару вже немає':x.endsOn?'закінчиться '+dmy(x.endsOn):'продажів не було')+'</div></div>';
+      f('Вистачить на',out?'0 днів':x.paceUnknown?'невідомо':x.daysOfStock==null?'—':plN(+x.daysOfStock,['день','дні','днів']),out?'товару вже немає':x.paceUnknown?'темп невідомий':x.endsOn?'закінчиться '+dmy(x.endsOn):'продажів не було')+'</div></div>';
+    h+=tlCard(x.tails,x.sku,{per:'день',was:x.paceBefore==null?null:d1(x.paceBefore,2),now:pc==null||x.paceUnknown?null:d1(pc,2),real:x.paceBasisDays,want:30});
     var M=x.months||[],mx=Math.max.apply(null,M.map(function(m){return +m.units||0}).concat([1])),cur=((ST.meta||{}).months||[]).filter(function(m){return m.isCurrent}).map(function(m){return m.month})[0];
     h+='<div style="height:16px"></div><div class="card"><h3>Продажі</h3><div class="desc">Усі канали разом</div><div class="opg">'+f('За 7 днів',nn(x.sold7)+' шт')+f('За 30 днів',nn(x.sold30)+' шт')+f('За 90 днів',nn(x.sold90)+' шт')+
-      f('Темп на день',d1(pc,2)+(x.paceUnreliable?' <span class="pill na">неточний</span>':''),x.paceInStockDays!=null?'у наявності '+plN(+x.paceInStockDays,['день','дні','днів'])+' із 30':'')+'</div>'+
-      (x.paceUnreliable?'<div class="note" style="margin-top:12px">Товар був у наявності менше 14 днів або продано менше 3 штук, тож темп може бути далеким від справжнього.</div>':'')+
+      f('Темп на день',x.paceUnknown?'невідомий':d1(pc,2)+(x.paceUnreliable?' <span class="pill na">неточний</span>':''),x.paceUnknown?'':x.paceBasisDays&&+x.paceBasisDays!==30?'за '+num(x.paceBasisDays)+' днів':x.paceInStockDays!=null?'у наявності '+plN(+x.paceInStockDays,['день','дні','днів'])+' із 30':'')+'</div>'+
+      (x.paceUnreliable&&!x.paceUnknown?'<div class="note" style="margin-top:12px">Товар був у наявності менше 14 днів або продано менше 3 штук, тож темп може бути далеким від справжнього.</div>':'')+
       (M.length?'<div class="socp" style="margin-top:14px">'+M.map(function(m){var u=+m.units||0;return '<div class="kb"><div class="kbh"><span class="kbl">'+cap(mName(m.month))+(m.month===cur?' <span class="mut">· місяць неповний</span>':'')+'</span><b>'+(m.units==null?'—':num(u)+' шт')+'</b></div><span class="kbt"><i style="width:'+Math.max(1.5,u/mx*100).toFixed(1)+'%;background:var(--c-sales)"></i></span></div>'}).join('')+'</div>':'')+'</div>';
     if(x.endsSoon===true){var dz=x.daysAtZeroUntilSupply!=null?+x.daysAtZeroUntilSupply:(+x.daysWithoutStockAhead||0);
       h+='<div style="height:16px"></div><div class="card"><h3>Закінчиться раніше, ніж приїде новий</h3><div class="opg">'+f('Днів без товару',num(dz),arr?'до приходу '+dmy(arr):arr0?'до '+dmy(arr0)+', якщо замовити сьогодні':'')+
