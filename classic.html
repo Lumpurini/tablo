@@ -777,7 +777,7 @@ function mv(o){return o&&o[S.cur]!=null?money(+o[S.cur]):'—'}
 function nn(x){return x==null?'—':num(x)}
 function rz(x){return x==null?'—':'×'+nf(x,2)}
 function dmy(d){return d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'—'}
-var ST_UA={ACTIVE:'активне',PAUSED:'на паузі',ADSET_PAUSED:'групу зупинено',CAMPAIGN_PAUSED:'кампанію зупинено'};
+var ST_UA={ACTIVE:'активне',PAUSED:'на паузі',ADSET_PAUSED:'групу зупинено',CAMPAIGN_PAUSED:'кампанію зупинено',DELETED:'видалено',ARCHIVED:'в архіві'};
 function stPill(s){return '<span class="st'+(s==='ACTIVE'?' on':'')+'">'+esc(ST_UA[s]||s||'—')+'</span>'}
 function crName(c){return c.code||((c.ads&&c.ads[0]&&c.ads[0].name)||c.key)}
 function crPeriodChips(){return ''}
