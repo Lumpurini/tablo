@@ -400,7 +400,12 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 /* вкладка «Акції» дії «Ціни» */
 .cttop .seg+.seg{margin-right:0}.cttop .seg:last-of-type{margin-right:auto}
 .pmf{margin-bottom:0}.pmc{width:34px}.pmc input{width:18px;height:18px;accent-color:#eb7542;cursor:pointer;vertical-align:middle}.pmon td{background:var(--panel2)}.prt .pmc{text-align:left}
-.pmv{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:112px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:transparent;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}.pmv b{font-size:16px}.pmv span:last-child{color:var(--mute)}.pmv:hover{border-color:var(--mute)}.pmv.on{border-color:#eb7542;box-shadow:0 0 0 1px #eb7542 inset}.pmv.lo:not(.on){opacity:.6}.pmt td{vertical-align:middle}
 .pmq{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;font-size:14px}.pmq li{padding-left:18px;position:relative}.pmq li:before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--mute)}.pmq .up:before{background:var(--ok)}.pmq .wa:before{background:#f59e0b}
 .prt th.pmh{text-align:left}.pmf input::-webkit-calendar-picker-indicator,.prd::-webkit-calendar-picker-indicator{filter:invert(.6)}
-.uert{margin:0 0 16px;font-size:14px;line-height:1.5}.uert b{font-weight:600}
+
+/* на сторінці лише головне, деталі в панелі */
+.pnh{cursor:pointer}.pnh:hover{color:#eb7542}.pnkv{font-size:32px;font-weight:700;margin-bottom:14px}.pnd{font-size:14px;line-height:1.5}.pnd+.pnd{margin-top:10px}.rk .kv{margin-bottom:12px}
+.pill.or{background:rgba(249,115,22,.2);color:#f59a5b}.card>h3{margin-bottom:12px}.prh{margin-left:auto}.cttop .prh+.pill{margin-left:0}
+.pms{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}.pms button{width:38px;height:36px;border:0;background:transparent;color:var(--fg);font:inherit;font-size:20px;line-height:1;cursor:pointer}.pms button:hover:not([disabled]){background:var(--panel2);color:#eb7542}.pms button[disabled]{opacity:.3;cursor:default}.pms b{min-width:64px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.pmall{display:flex;align-items:center;gap:14px;margin-bottom:14px;font-size:15px}.pmt td{vertical-align:middle}.pmr{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.5}
+.prt .pill.wa,.pmr .pill.wa,.pnt .pill.wa{background:rgba(222,190,70,.18);color:#e3c65a}
