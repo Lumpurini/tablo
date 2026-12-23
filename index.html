@@ -678,6 +678,13 @@ tr.pnr{cursor:pointer}tr.pnr:hover td{background:var(--panel2)}.pnt tr.on td{fon
 .cbb[disabled]{opacity:.5;cursor:default}
 .prt td .pill,.pnt td .pill{vertical-align:middle;position:static;top:auto;transform:none;margin-top:0;margin-bottom:0}.cttop .seg+.seg{margin-left:0;margin-right:auto}
 
+/* вкладка «Акції» дії «Ціни» */
+.cttop .seg+.seg{margin-right:0}.cttop .seg:last-of-type{margin-right:auto}
+.pmf{margin-bottom:0}.pmc{width:34px}.pmc input{width:18px;height:18px;accent-color:#eb7542;cursor:pointer;vertical-align:middle}.pmon td{background:var(--panel2)}.prt .pmc{text-align:left}
+.pmv{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:112px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:transparent;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}.pmv b{font-size:16px}.pmv span:last-child{color:var(--mute)}.pmv:hover{border-color:var(--mute)}.pmv.on{border-color:#eb7542;box-shadow:0 0 0 1px #eb7542 inset}.pmv.lo:not(.on){opacity:.6}.pmt td{vertical-align:middle}
+.pmq{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;font-size:14px}.pmq li{padding-left:18px;position:relative}.pmq li:before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--mute)}.pmq .up:before{background:var(--ok)}.pmq .wa:before{background:#d9a441}
+.prt th.pmh{text-align:left}.pmf input::-webkit-calendar-picker-indicator,.prd::-webkit-calendar-picker-indicator{filter:invert(.6)}
+
 /* фірмовий стиль Lumpurini */
 h1{font-weight:800;letter-spacing:-.01em}
 .kv{font-weight:800}
@@ -2945,7 +2952,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t.hasAttribute
   else return;clearTimeout(CNtm);CNtm=setTimeout(function(){if(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.matches('[data-cnf],[data-cnq],[data-cnp],[data-cna],[data-cnw]')){var a=document.activeElement,q=['data-cnf','data-cnq','data-cnp','data-cna','data-cnw'].filter(function(n){return a.hasAttribute(n)})[0],v=a.getAttribute(q),val=a.value;render();var n=Array.prototype.filter.call(document.querySelectorAll('['+q+']'),function(z){return z.getAttribute(q)===v})[0];if(n){n.value=val;n.focus()}}else render()},250)});
 /* Дія «Ціни», чернетка екрана (22.12): лише пробна сторінка. Нічого не пише в базу й нікуди не відправляє; правки живуть у браузері людини.
    Логіка: /mnt/project-files/arkhitektor-systemy/diia-tsiny-lohika-2026-12-22.md, методика: /mnt/project-files/yunit-ekonomika/systema-rozrakhunku-tsin-chernetka-2026-12-22.md */
-var PRc='allegro',PRv='adv',PRT=null,PRtm=0,PRm=null;
+var PRmo='price',PRc='allegro',PRv='adv',PRT=null,PRtm=0,PRm=null;
 var PRCH=[['allegro','Allegro'],['shop','Сайт PL'],['eu','ЄС']],PRV={PL:.23,DE:.19,AT:.20,NL:.21,BE:.21,CZ:.21,SK:.23,HU:.27},PRN={DE:'Німеччина',AT:'Австрія',NL:'Нідерланди',BE:'Бельгія',CZ:'Чехія',SK:'Словаччина',HU:'Угорщина'};
 var PRA={fx:4.4,pay:.0195,payFix:1.2,tariff:151.83,amz:.15,amzAds:.2,amzRet:5,step:.05,min:.5,promo:.4,base:.65,mass:5,jump:.2};
 function prT(){if(!PRT){try{PRT=JSON.parse(localStorage.getItem('tabloPrTry')||'{}')||{}}catch(e){PRT={}}}return PRT}
@@ -3036,9 +3043,9 @@ function pagePrices(){if(!window.__tabloPricesTest||!(window.TABLO_USER&&TABLO_U
   ueLoad();costLoad();dtLoad();if(typeof stLoad==='function')stLoad();
   if(UEerr||DTerr||COST&&COST.err)return '<div class="card"><div class="mut">Не вдалося отримати дані. Оновіть сторінку за хвилину.</div></div>';
   if(!UE||!COST||!DT||!ST)return '<div class="card"><div class="mut">Завантаження даних…</div></div>';
-  var n=prPack().length,pk=PRv==='pack',h='<div class="mtop cttop"><div class="seg">'+[['adv','Поради'],['all','Усі товари'],['pack','Пакет змін'+(n?' · '+n:'')]].map(function(v){return '<button type="button" data-pr="v:'+v[0]+'" class="'+(PRv===v[0]?'on':'')+'">'+v[1]+'</button>'}).join('')+'</div>'+
-    (pk?'':'<div class="seg">'+PRCH.map(function(c){return '<button type="button" data-pr="c:'+c[0]+'" class="'+(PRc===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>')+'<span class="pill na">тест, ціни нікуди не йдуть</span></div>';
-  return h+(pk?prPackHtml():'<div class="card">'+prTable()+'<div class="note">'+prNote()+'</div></div>')}
+  var n=prPack().length,pk=PRv==='pack',pr=PRmo==='promo',h='<div class="mtop cttop"><div class="seg">'+[['price','Ціни'],['promo','Акції']].map(function(v){return '<button type="button" data-pr="t:'+v[0]+'" class="'+(PRmo===v[0]?'on':'')+'">'+v[1]+'</button>'}).join('')+'</div>'+(pr?pmSteps():'<div class="seg">'+[['adv','Поради'],['all','Усі товари'],['pack','Пакет змін'+(n?' · '+n:'')]].map(function(v){return '<button type="button" data-pr="v:'+v[0]+'" class="'+(PRv===v[0]?'on':'')+'">'+v[1]+'</button>'}).join('')+'</div>')+
+    (pk||pr?'':'<div class="seg">'+PRCH.map(function(c){return '<button type="button" data-pr="c:'+c[0]+'" class="'+(PRc===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')+'</div>')+'<span class="pill na">тест, ціни нікуди не йдуть</span></div>';
+  return h+(pr?pagePromo():pk?prPackHtml():'<div class="card">'+prTable()+'<div class="note">'+prNote()+'</div></div>')}
 function prTitle(k){return esc(pname(k.slice(k.indexOf('|')+1)))}
 function prBody(k){var w=prBy(k);if(!w)return '<div class="card"><div class="mut">Немає даних.</div></div>';var t=prT()[k]||{},np=!t.rej&&+t.p>0?+t.p:null,c=w.ch,a=w.adv,s=w.st,gap='<div style="height:16px"></div>';
   function f(l,v,x){return '<div class="opf"><span>'+l+'</span><b>'+v+'</b>'+(x?'<small>'+x+'</small>':'')+'</div>'}
@@ -3057,7 +3064,7 @@ function prBody(k){var w=prBy(k);if(!w)return '<div class="card"><div class="mut
   h+='<div class="card"><h3>Прогноз на місяць <span class="pill na">попередньо</span></h3><div class="opg">'+f('Продано за '+mName(shownM().slice(-1)[0]),num(w.pace)+' шт')+f(prCh(w)==null?'За середньої ціни':'Заробіток зараз',m(ea*w.pace))+(np?f('За нової ціни',m(eb*w.pace)):'')+'</div><div class="note">Якщо темп продажів не зміниться. Як ціна впливає на продажі, порахуємо, коли назбирається історія цін.</div></div>';
   return h}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pr]');if(!b||b.disabled)return;var v=b.getAttribute('data-pr'),i=v.indexOf(':'),k=i<0?v:v.slice(0,i),x=i<0?'':v.slice(i+1),T=prT(),w;clearTimeout(PRtm);
-  if(k==='v')PRv=x;else if(k==='c')PRc=x;else if(k==='ok'){w=prBy(x);if(w&&w.adv)T[x]={p:w.adv.p}}else if(k==='rej')T[x]={rej:1};else if(k==='del')delete T[x];
+  if(k==='t')PRmo=x;else if(k==='v')PRv=x;else if(k==='c')PRc=x;else if(k==='ok'){w=prBy(x);if(w&&w.adv)T[x]={p:w.adv.p}}else if(k==='rej')T[x]={rej:1};else if(k==='del')delete T[x];
   else if(k==='wipe'){orAsk('Очистити пакет?','Усі ваші зміни цін на цій сторінці зникнуть.','','Очистити',function(){Object.keys(T).forEach(function(q){if(q.charAt(0)!=='@')delete T[q]});prSave();render()});return}
   else if(k==='send'){orAsk('На тестовій сторінці ціни не відправляються','Перше відправлення планується на сайті PL: там Платформа сама прочитає ціну до й після. Allegro й Amazon вона не читає, тому ці рядки після відправлення матимуть стан «не перевірено».','','Зрозуміло',function(){});return}
   prSave();render()});
@@ -3068,6 +3075,103 @@ document.addEventListener('change',function(e){var t=e.target,T=prT(),k,Q=['data
   else if(q==='data-prp'){if(+t.value>0)T[k]=Object.assign({},T[k],{p:+t.value,rej:0,big:0});else delete T[k]}else{T[k]=T[k]||{};if(q==='data-prw')T[k].why=t.value;else if(q==='data-pre')T[k].end=t.value;else T[k].big=t.checked?1:0}
   prSave();clearTimeout(PRtm);PRtm=setTimeout(function(){var a=document.activeElement,n=a&&a.hasAttribute&&Q.filter(function(z){return a.hasAttribute(z)})[0],y=n&&a.getAttribute(n),val=n&&a.value,inP=n&&!!a.closest('#pnl');render();if(n){var g=Array.prototype.filter.call(document.querySelectorAll('['+n+']'),function(z){return z.getAttribute(n)===y&&!!z.closest('#pnl')===inP})[0];if(g){if(g.type!=='checkbox')g.value=val;g.focus()}}},250)});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('.prr td[data-pn]'))e.target.click()});
+/* Вкладка «Акції» (23.12): кроки 1–6 з розділу 11 логіки, розрахунок за розділом 12 методики. Лише пробна сторінка: нічого не пише й не відправляє.
+   PMA.clear: нижня межа розпродажу (частка від собівартості). null, доки Ігор її не затвердив; тоді діє звичайна акційна межа. */
+var PMA={clear:null,steps:[.1,.2,.3],floor:-1},PMS=null,PMst='goods',PMtm=0;
+var PMCH=[['allegro','Allegro'],['shop','Сайт PL'],['amz','Amazon DE'],['eus','Сайт ЄС']],PMG=[['traffic','Продаж і трафік'],['clear','Розпродаж']],PMM=[['disc','Знижка'],['gift','Подарунок'],['set','Комплект'],['ship','Безкоштовна доставка']],PMF=[['own','Ми'],['mkt','Майданчик'],['co','Спільно']];
+function pm(){if(!PMS){try{PMS=JSON.parse(localStorage.getItem('tabloPrPromo')||'null')}catch(e){}if(!PMS||!PMS.sel)PMS={goal:'traffic',ch:'allegro',cc:'DE',mech:'disc',fund:'own',sel:{}}}return PMS}
+function pmSave(){try{localStorage.setItem('tabloPrPromo',JSON.stringify(PMS))}catch(e){}}
+function pmN(L,k){return (L.filter(function(x){return x[0]===k})[0]||['',''])[1]}
+function pmLow(){var P=pm();return P.goal==='clear'&&PMA.clear!=null?PMA.clear:PRA.promo}
+/* рядки обраного каналу в одному вигляді: звичайна ціна, складові заробітку, валюта */
+function pmRows(){var P=pm(),R=prBuild().rows,eu=P.ch==='amz'||P.ch==='eus',cc=P.ch==='amz'?'DE':P.cc,wh=P.ch==='amz'?'Amazon':'Сайт';
+  if(!eu)return R[P.ch].filter(function(w){return w.L}).map(function(w){return {sku:w.sku,key:w.key,c:'',cur:w.cur,real:prCh(w)!=null,o:w.o,vat:w.vat,fx:1,pace:w.pace,st:w.st}});
+  return R.eu.map(function(w){var e=w.E.filter(function(x){return x.cc===cc&&x.w===wh})[0],k=(P.ch==='amz'?'eu|':'eus|'+cc+'|')+w.sku,v=prCh({ch:'eu',key:k});return e&&{sku:w.sku,key:k,c:'eu',cur:v,real:v!=null,o:e.o,vat:e.vat,fx:PRA.fx,pace:null,st:w.st}}).filter(Boolean)}
+/* економіка рядка разом із механікою. null, доки бракує подарунка чи доплати за доставку */
+function pmE(w){var P=pm(),o=Object.assign({},w.o),ref=w.cur;
+  if(P.mech==='gift'||P.mech==='set'){if(!P.item||P.extra==null||P.extra==='')return null;var x=pmRows().filter(function(q){return q.sku===P.item})[0],c=x&&x.o.cost;if(!c)return null;o.cost+=c;o.del+=+P.extra*w.fx;if(P.mech==='set'){if(!x.cur||!w.cur)return null;ref=w.cur+x.cur}}
+  if(P.mech==='ship')o.paid=0;
+  var L=prLine(o),nv=function(p){return p*w.fx/(1+w.vat)},sh=P.mech!=='disc'||P.fund==='own'?0:P.fund==='mkt'?1:(+P.share||0)/100,base=prLine(w.o),L0=prLine(Object.assign({},o,{cost:0}));
+  /* доплата майданчика: частина різниці між звичайною й акційною ціною */
+  if(sh&&ref){[L,L0].forEach(function(z){z.a-=sh;z.b+=sh*nv(ref)})}
+  var set=P.mech==='set'&&x,earn0=ref?base.a*nv(w.cur)+base.b+(set?(function(){var b=prLine(x.o);return b.a*nv(x.cur)+b.b})():0):null;
+  return {ref:ref,cost:o.cost,earn0:earn0,earn:function(p){return L.a*nv(p)+L.b},min:function(s){var m=prMin(L,o.cost,s,w.vat);return m>0?m/w.fx:null},floor:Math.max(0,prMin(L0,0,0,w.vat)||0)/w.fx}}
+function pmNear(x){var u=pr89(x),d=pr89(x,1);return x-d<u-x?d:u}
+function pmUp(x){return x>0?pr89(x):null}
+function pmVars(w,e){var P=pm();if(!e||!e.ref)return [];if(P.mech==='gift'||P.mech==='ship')return [{id:'same',p:e.ref}];
+  var V=PMA.steps.map(function(s){return {id:'d'+Math.round(s*100),p:pmNear(e.ref*(1-s))}});V.push({id:'low',p:pmUp(e.min(pmLow()))});if(P.goal==='clear')V.push({id:'zero',p:pmUp(e.min(0))});
+  V.forEach(function(v){if(!(v.p>0)||v.p>=e.ref)v.no=1});return V}
+function pmHead(){var P=pm();if(P.mech==='gift'||P.mech==='ship')return [['same',P.mech==='gift'?'З подарунком':'Доставка за наш рахунок']];
+  var H=PMA.steps.map(function(s){return ['d'+Math.round(s*100),'−'+nf(s*100,0)+' %']});H.push(['low','До межі '+nf(pmLow()*100,0)+' %']);if(P.goal==='clear')H.push(['zero','Без прибутку']);return H}
+function pmPick(w,e){var s=pm().sel[w.sku],v;if(!s||!e||!s.v)return null;if(s.v==='own')return +s.p>0?+s.p:null;v=pmVars(w,e).filter(function(x){return x.id===s.v&&!x.no})[0];return v?v.p:null}
+function pmX(e,p){var b=e.earn(p);return e.earn0>0&&b>0?e.earn0/b:null}
+function pmXt(e,p){var x=pmX(e,p);return x!=null?'×'+nf(x,x<10?1:0):e.earn(p)<=0?'не окупиться':'—'}
+function pmDays(){var P=pm();return P.from&&P.to&&P.to>=P.from?Math.round((Date.parse(P.to)-Date.parse(P.from))/864e5)+1:0}
+function pmStock(w){var s=w.st;return s?num(+s.stock||0)+' шт'+(s.monthsOfStock!=null?'<span class="tlbs">'+(+s.monthsOfStock<2?nf(s.monthsOfStock*30,0)+' дн.':nf(s.monthsOfStock,0)+' міс.')+'</span>':''):'—'}
+function pmLies(w){return !!(w.st&&(w.st.zone==='surplus'||w.st.zone==='clearance'))}
+function pmScarce(w){return !!(w.st&&(w.st.action==='raise_price'||w.st.endsBeforeArrival)&&+w.st.stock>0)}
+function pmSel(){var S0=pm().sel;return pmRows().filter(function(w){return S0[w.sku]})}
+function pmCheck(w,e,p){var o={bad:[],need:[],appr:0,warn:[]},P=pm(),pc;if(!w.cur){o.need.push('Впишіть звичайну ціну');return o}if(!e){o.need.push('Заповніть умови');return o}if(p==null){o.need.push('Виберіть варіант');return o}
+  pc=e.earn(p)/e.cost;if(p<e.floor-.005)o.bad.push('Нижче грошового дна '+prM(e.floor,w.c));else if(pc<pmLow()-.0005){if(P.goal==='clear')o.bad.push(PMA.clear==null?'Нижче '+nf(PRA.promo*100,0)+' %: межу розпродажу ще не затверджено':'Нижче межі розпродажу');else o.appr=1}
+  if(P.mech==='disc'&&p>=e.ref)o.bad.push('Це не знижка');if(pmScarce(w))o.warn.push('Товару бракує: закінчиться '+dm(w.st.endsOn));if(P.mech==='disc'&&[8,9].indexOf(Math.round(p)%10)<0)o.warn.push('Закінчення не на 8 або 9');return o}
+/* колір від межі мети: нижче межі, до 50 %, вище */
+function pmPill(pc){return pc==null?'':'<span class="pill '+(pc<pmLow()-.0005?'down':pc<PRA.min-.0005?'wa':'up')+'">'+nf(pc*100,0)+' %</span>'}
+function pmOpt(L,v){return L.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===v?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')}
+function pmFl(l,h){return '<label class="cnf"><span>'+l+'</span>'+h+'</label>'}
+function pmS(k,L){return '<select class="orin cni" data-pmf="'+k+'">'+pmOpt(L,pm()[k])+'</select>'}
+function pmI(k,t,x){var v=pm()[k];return '<input class="orin cni" type="'+t+'" data-pmf="'+k+'" value="'+esc(v==null?'':v)+'"'+(x||'')+'>'}
+function pmHin(w){return '<input class="orin prin" type="number" min="0" step="1" inputmode="numeric" data-prh="'+esc(w.key)+'" aria-label="Звичайна ціна: '+esc(pname(w.sku))+'" value="'+(w.real?w.cur:'')+'">'}
+function pmCond(){var P=pm(),h='<div class="card"><div class="cnfg pmf">'+pmFl('Мета',pmS('goal',PMG))+pmFl('Канал',pmS('ch',PMCH))+(P.ch==='eus'?pmFl('Країна',pmS('cc',Object.keys(PRN).map(function(c){return [c,PRN[c]]}))):'')+pmFl('Механіка',pmS('mech',PMM))+
+    (P.mech==='gift'||P.mech==='set'?pmFl(P.mech==='gift'?'Що даруємо':'Другий товар','<select class="orin cni" data-pmf="item">'+pmOpt([['','Виберіть']].concat(pmRows().map(function(w){return [w.sku,pname(w.sku)]})),P.item||'')+'</select>')+pmFl('Доплата за доставку, '+(pmEu()?'€':'zł'),pmI('extra','number',' min="0" step="1"')):'')+
+    (P.mech==='disc'?pmFl('Хто платить за знижку',pmS('fund',PMF))+(P.fund==='co'?pmFl('Частка майданчика, %',pmI('share','number',' min="0" max="100" step="5"')):''):'')+pmFl('Від',pmI('from','date'))+pmFl('До',pmI('to','date',P.from?' min="'+esc(P.from)+'"':''))+'</div></div>';return h+'<div style="height:16px"></div>'}
+function pmEu(){return pm().ch==='amz'||pm().ch==='eus'}
+function pmGoods(){var P=pm(),L=pmRows(),cl=P.goal==='clear';
+  L.sort(function(a,b){var x=cl?(pmLies(b)-pmLies(a))||((b.st&&+b.st.monthsOfStock)||0)-((a.st&&+a.st.monthsOfStock)||0):(b.pace||0)-(a.pace||0);return x||(a.sku<b.sku?-1:1)});
+  var G=cl?[['Лежить на складі',L.filter(pmLies)],['Решта',L.filter(function(w){return !pmLies(w)})]]:[['',L]],eu=pmEu();
+  return pmCond()+'<div class="card"><div class="tw"><table class="ort prt"><tr><th></th><th class="pmh">Товар</th><th>На складі</th><th>Звичайна ціна'+(eu?', €':'')+'</th><th>Заробіток зі штуки</th><th>Межа '+nf(PRA.min*100,0)+' %</th><th>Межа '+nf(pmLow()*100,0)+' %</th></tr>'+(G.map(function(g){return g[1].length?(g[0]?'<tr class="orgz"><td colspan="7">'+g[0]+' · '+num(g[1].length)+'</td></tr>':'')+g[1].map(function(w){var L1=prLine(w.o),e=w.cur?L1.a*w.cur*w.fx/(1+w.vat)+L1.b:null,q=function(s){return prM(prMin(L1,w.o.cost,s,w.vat)/w.fx,w.c)};
+      return '<tr class="prr'+(P.sel[w.sku]?' pmon':'')+'"><td class="pmc"><input type="checkbox" data-pmk="'+esc(w.sku)+'"'+(P.sel[w.sku]?' checked':'')+' aria-label="'+esc(pname(w.sku))+'"></td><td class="orn"><b>'+esc(pname(w.sku))+'</b>'+(pmScarce(w)?'<span class="mut">Бракує: закінчиться '+dm(w.st.endsOn)+'</span>':'')+'</td><td>'+pmStock(w)+'</td><td>'+(eu?pmHin(w):prM(w.cur)+(w.real?'':'<span class="tlbs">середня</span>'))+'</td><td>'+(e==null?'—':prM(e)+' '+pmPill(e/w.o.cost))+'</td><td>'+q(PRA.min)+'</td><td>'+q(pmLow())+'</td></tr>'}).join(''):''}).join('')||'<tr><td colspan="7" class="mut">Немає товарів із даними для цього каналу.</td></tr>')+'</table></div>'+
+    '<div class="note">'+(eu?'Звичайну ціну впишіть самі: ціни в євро на цю сторінку ще не приходять. Вона діє один день.':'Звичайна ціна поки середня за останній місяць продажів'+(P.ch==='allegro'?'; точну впишіть у вкладці «Ціни».':': ціна із сайту на цю сторінку ще не приходить.'))+'</div>'+
+    '<div class="ctnx prn"><span class="mut">Вибрано: '+num(pmSel().length)+'</span><button type="button" class="cbb" data-pm="st:vars"'+(pmSel().length?'':' disabled')+'>Варіанти →</button></div></div>'}
+function pmF(l,v,s){return '<div class="opf"><span>'+l+'</span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'}
+function pmSum(){var L=pmSel(),d=pmDays(),a=0,b=0,n=0,tied=0,k=0,un=0,seen=1;L.forEach(function(w){var e=pmE(w),p=e&&pmPick(w,e);if(w.st)tied+=(+w.st.stock||0)*w.o.cost;if(p==null)return;n++;if(w.pace==null){seen=0;return}var q=w.pace/30*(d||30);a+=e.earn0*q;b+=e.earn(p)*q;k+=q;var x=pmX(e,p);if(x!=null)un+=q*x;else if(q)seen=0});
+  var per=d?'за '+num(d)+' '+plur(d,['день','дні','днів']):'за 30 днів',P=pm(),ok=n&&seen;
+  return '<div class="card"><div class="opg" style="margin-top:0">'+pmF('Вибрано варіант',num(n)+' із '+num(L.length))+pmF('Заробіток без акції',ok?prM(a):'—',ok?per:'')+pmF('З акцією, темп той самий',ok?(b<0?'−':'')+prM(Math.abs(b)):'—',ok?per:'')+pmF('Щоб не втратити',ok?num(Math.ceil(un-1e-6))+' шт':'—',ok?'замість '+nf(k,0)+' '+per:n?'немає темпу або варіант не окупиться':'')+(P.goal==='clear'?pmF('Гроші в залишку',prM(tied),'за собівартістю')+pmF('Зберігання','—','даних ще немає'):'')+'</div></div><div style="height:16px"></div>'}
+function plur(n,F){var a=n%10,b=n%100;return a===1&&b!==11?F[0]:a>1&&a<5&&(b<12||b>14)?F[1]:F[2]}
+function pmCell(w,e,v,on){if(v.no)return '<td><span class="mut">'+(v.p>0?'вище ціни':'—')+'</span></td>';var x=e.earn(v.p),pc=x/e.cost,low=pc<pmLow()-.0005;
+  return '<td><button type="button" class="pmv'+(on?' on':'')+(low?' lo':'')+'" data-pm="v:'+v.id+':'+esc(w.sku)+'" aria-pressed="'+!!on+'"><b>'+prM(v.p,w.c)+'</b><span>'+(x<-.5?'−':'')+prM(Math.abs(x))+' '+pmPill(pc)+'</span><span>'+pmXt(e,v.p)+'</span></button></td>'}
+function pmVarsHtml(){var P=pm(),L=pmSel(),H=pmHead(),one=H.length===1,own=!one||P.mech==='set';if(!L.length)return pmNone();
+  return pmSum()+'<div class="card"><div class="tw"><table class="ort prt pmt"><tr><th>Товар</th><th>'+(P.mech==='set'?'Обидва<br>окремо':'Звичайна<br>ціна')+'</th>'+H.map(function(h){return '<th><button type="button" class="orh" data-pm="all:'+h[0]+'" title="Вибрати для всіх товарів">'+h[1]+'</button></th>'}).join('')+(own?'<th>Своя ціна'+(pmEu()?', €':'')+'</th>':'')+'</tr>'+L.map(function(w){var e=pmE(w),s=P.sel[w.sku]||{},V=pmVars(w,e),op=s.v==='own'&&+s.p>0?+s.p:null;
+    return '<tr class="prr"><td class="orn"><b>'+esc(pname(w.sku))+'</b>'+(e?'<span class="mut">безбитково '+prM(e.min(0),w.c)+(e.floor>0?', дно '+prM(e.floor,w.c):'')+'</span>':'')+(pmScarce(w)?'<span class="mut">бракує: закінчиться '+dm(w.st.endsOn)+'</span>':'')+'</td>'+
+      (e&&e.ref?'<td>'+prM(e.ref,w.c)+'<span class="tlbs">'+prM(e.earn0)+'</span></td>'+V.map(function(v){return pmCell(w,e,v,s.v===v.id)}).join(''):'<td colspan="'+(H.length+1)+'" class="mut">'+(w.cur?'Заповніть умови: товар і доплату за доставку':'Впишіть звичайну ціну на кроці «Товари»')+'</td>')+
+      (own?'<td><input class="orin prin" type="number" min="0" step="1" inputmode="numeric" data-pmo="'+esc(w.sku)+'" aria-label="Своя ціна: '+esc(pname(w.sku))+'" value="'+(s.v==='own'&&s.p?esc(s.p):'')+'"><span class="tlbs" id="pmo_'+esc(w.sku)+'">'+pmOwn(w,e,op)+'</span></td>':'')+'</tr>'}).join('')+'</table></div>'+
+    '<div class="note"><span class="pill na">оцінка</span> ×N: у скільки разів мають зрости продажі, щоб заробити стільки ж. Нижче дна ціна не покриває навіть доставку, комісію й рекламу. Собівартість середня, не останньої партії.'+(P.ch==='shop'?' Поріг безкоштовної доставки 300 zł ще не враховано.':'')+(P.mech==='disc'&&P.fund!=='own'?' Доплату майданчика рахуємо без його комісії.':'')+(P.goal==='clear'&&PMA.clear==null?' Межу розпродажу ще не затверджено, тому нижче '+nf(PRA.promo*100,0)+' % можна подивитись, але не підтвердити.':'')+'</div>'+
+    '<div class="ctnx prn"><button type="button" class="cbtn" data-pm="st:goods">← Товари</button><button type="button" class="cbb" data-pm="st:check">Перевірка →</button></div></div>'}
+function pmOwn(w,e,p){return e&&p?prM(e.earn(p))+' '+pmPill(e.earn(p)/e.cost)+' '+pmXt(e,p):''}
+function pmNone(){return '<div class="card"><h3>Товари ще не вибрано</h3><button type="button" class="cbtn" data-pm="st:goods">← Товари</button></div>'}
+function pmCheckHtml(){var P=pm(),L=pmSel(),bad=0,need=0,ap=0,D=pmDays();if(!L.length)return pmNone();
+  var rows=L.map(function(w){var e=pmE(w),p=e?pmPick(w,e):null,c=pmCheck(w,e,p);if(c.bad.length)bad++;else if(c.need.length)need++;else if(c.appr)ap++;
+    return '<tr class="prr"><td class="orn"><b>'+esc(pname(w.sku))+'</b>'+(c.bad.concat(c.need,c.warn).length?'<span class="mut">'+c.bad.concat(c.need,c.warn).map(esc).join('. ')+'</span>':'')+'</td><td>'+(e&&e.ref?prM(e.ref,w.c):'—')+'</td><td><b>'+(p?prM(p,w.c):'—')+'</b></td><td>'+(p?(e.earn(p)<-.5?'−':'')+prM(Math.abs(e.earn(p)))+' '+pmPill(e.earn(p)/e.cost):'—')+'</td><td>'+(p?pmXt(e,p):'—')+'</td><td>'+(c.bad.length?'<span class="pill down">не можна</span>':c.need.length?'<span class="pill wa">заповніть</span>':c.appr?'<span class="pill wa">на погодження</span>':'<span class="pill up">готово</span>')+'</td><td><button type="button" class="cbtn sm" data-pm="un:'+esc(w.sku)+'">Прибрати</button></td></tr>'}).join('');
+  var disc=P.mech==='disc',Q=[[D?'up':'wa',D?'Дати: '+dm(P.from)+' – '+dm(P.to)+', '+num(D)+' '+plur(D,['день','дні','днів']):'Впишіть дати акції'],['na','Перетин з іншими акціями не перевірено: база акцій на цю сторінку ще не приходить']];
+  if(disc)Q.push(['na','Немає даних за 30 днів: відсоток знижки в канал не передаємо'],['na','Після завершення повернеться ціна, яка діє за планом на той день']);else Q.push(['up',P.mech==='set'?'Ціни товарів не змінюються: комплект лише рахуємо й записуємо':'Ціна в каналі не змінюється']);
+  if(P.mech==='gift'){var g=pmRows().filter(function(w){return w.sku===P.item})[0];if(g)Q.push([g.st&&+g.st.stock>0&&!pmScarce(g)?'up':'wa','Подарунка на складі: '+(g.st?num(+g.st.stock||0)+' шт':'невідомо')])}
+  if(disc&&(P.ch==='allegro'||P.ch==='shop'))Q.push(['na','Акція Allegro може змінити й ціну сайту: спільну групу цін ще з’ясовуємо']);
+  return pmSum()+'<div class="card"><h3>'+pmN(PMM,P.mech)+' · '+pmN(PMCH,P.ch)+(P.ch==='eus'?', '+PRN[P.cc]:'')+'</h3><div class="desc">'+pmN(PMG,P.goal)+(disc?'. Знижку оплачує: '+pmN(PMF,P.fund).toLowerCase():'')+'</div><div class="tw"><table class="ort prt"><tr><th>Товар</th><th>'+(P.mech==='set'?'Обидва окремо':'Звичайна ціна')+'</th><th>В акції</th><th>Заробіток</th><th>Продажі мають зрости</th><th>Стан</th><th></th></tr>'+rows+'</table></div>'+
+    '<ul class="pmq">'+Q.map(function(q){return '<li class="'+q[0]+'">'+esc(q[1])+'</li>'}).join('')+'</ul>'+
+    '<div class="ctnx prn"><button type="button" class="cbtn" data-pm="st:vars">← Варіанти</button><button type="button" class="cbb" data-pm="go"'+(bad||need||!D?' disabled':'')+'>'+(ap?'Передати на погодження':'Підтвердити акцію')+'</button></div></div>'}
+function pagePromo(){return PMst==='goods'?pmGoods():PMst==='vars'?pmVarsHtml():pmCheckHtml()}
+function pmSteps(){var n=pmSel().length;return '<div class="seg">'+[['goods','Товари'+(n?' · '+n:'')],['vars','Варіанти'],['check','Перевірка']].map(function(v){return '<button type="button" data-pm="st:'+v[0]+'" class="'+(PMst===v[0]?'on':'')+'">'+v[1]+'</button>'}).join('')+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pm]');if(!b||b.disabled)return;var a=b.getAttribute('data-pm').split(':'),P=pm();clearTimeout(PMtm);
+  if(a[0]==='st'){PMst=a[1];render();window.scrollTo(0,0);return}
+  if(a[0]==='v')P.sel[a[2]]={v:a[1]};else if(a[0]==='un')delete P.sel[a[1]];
+  else if(a[0]==='all')pmSel().forEach(function(w){var v=pmVars(w,pmE(w)).filter(function(x){return x.id===a[1]&&!x.no})[0];if(v)P.sel[w.sku]={v:a[1]}});
+  else if(a[0]==='go'){orAsk('На тестовій сторінці акції не запускаються','У робочій версії ви одним підтвердженням погоджуєте і початок, і повернення звичайної ціни. Акція запишеться в базу акцій, а Тетяна отримає коротке повідомлення в Slack.','','Зрозуміло',function(){});return}
+  pmSave();render()});
+document.addEventListener('input',function(e){var t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-pmo'))return;var k=t.getAttribute('data-pmo'),w=pmSel().filter(function(x){return x.sku===k})[0],c=document.getElementById('pmo_'+k);if(w&&c)c.innerHTML=pmOwn(w,pmE(w),+t.value>0?+t.value:null)});
+document.addEventListener('change',function(e){var t=e.target,P=pm(),A=['data-pmf','data-pmk','data-pmo'],k;if(!t.hasAttribute)return;var q=A.filter(function(n){return t.hasAttribute(n)})[0];if(!q)return;k=t.getAttribute(q);
+  if(q==='data-pmf'){P[k]=t.value;if(k==='mech'){Object.keys(P.sel).forEach(function(s){P.sel[s]=k==='mech'&&(t.value==='gift'||t.value==='ship')?{v:'same'}:{}})}}
+  else if(q==='data-pmk'){if(t.checked)P.sel[k]=P.mech==='gift'||P.mech==='ship'?{v:'same'}:{};else delete P.sel[k]}
+  else if(+t.value>0)P.sel[k]={v:'own',p:+t.value};else P.sel[k]={};
+  pmSave();clearTimeout(PMtm);PMtm=setTimeout(function(){var f=document.activeElement,n=f&&f.hasAttribute&&A.filter(function(z){return f.hasAttribute(z)})[0],y=n&&f.getAttribute(n);render();if(n){var g=document.querySelector('['+n+'="'+y+'"]');if(g)g.focus()}},150)});
 var _pageStockO=pageStock;pageStock=function(){var h=_pageStockO.apply(this,arguments);if(S.tab==='stock'&&myaHas('order'))h='<div class="cbar orgo"><span></span><div class="cbtns"><button class="cbtn pri" data-go="tab=order">Замовлення товару →</button></div></div>'+h;return h};
 
 /* Патерн «Підняти ціну» на «Скоро закінчиться» (Ігор 11.12): товари з tablo_alerts rule_code = price_raise; на скільки піднімати, платформа не радить */
