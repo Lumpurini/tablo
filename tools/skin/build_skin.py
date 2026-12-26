@@ -1,8 +1,9 @@
 # Проба нового вигляду: справжній код Платформи (teal/index) + знімок даних + skin.css/skin.js → один приватний артефакт з двома темами
 import re,io,base64,sys
-PROBA=len(sys.argv)>1 and sys.argv[1]=='proba'
+LIVE=sys.argv[1:2]==['live']  # жива Платформа: тема за часом доби, як і раніше
+PROBA=LIVE or sys.argv[1:2]==['proba']
 R='/home/user/tablo/';rd=lambda f:io.open(f,encoding='utf-8').read()
-A=rd(R+'teal.html').split('\n');B=rd(R+'index.html').split('\n')
+A=rd(R+'tools/skin/src-teal.html').split('\n');B=rd(R+'tools/skin/src-index.html').split('\n')
 tok=re.compile(r'(#[0-9a-fA-F]{3,8}\b|rgba?\([0-9., %]*\))');N=lambda s:tok.sub('#',s)
 import difflib
 V={};out=[]
@@ -21,6 +22,15 @@ def sub(a,b):
     t=t.replace(a,b,1)
 i=t.index("<script>(function(){var ME='teal'");j=t.index('</script>',i)+9
 t=t[:i]+"<script>try{document.documentElement.setAttribute('data-rt',localStorage.getItem('rt2')==='light'?'light':'teal')}catch(e){}</script>"+t[j:]
+if LIVE:
+    a="<script>try{document.documentElement.setAttribute('data-rt',localStorage.getItem('rt2')==='light'?'light':'teal')}catch(e){}</script>";assert a in t
+    t=t.replace(a,'''<script>(function(){var H=document.documentElement;
+function hour(){var z=['Europe/Kyiv','Europe/Kiev'];for(var i=0;i<z.length;i++){try{return +new Intl.DateTimeFormat('en-GB',{timeZone:z[i],hour:'2-digit',hour12:false}).format(new Date())%24}catch(e){}}return new Date().getHours()}
+function byTime(){var h=hour();return (h>=16||h<7)?'night':'day'}
+function want(){var w=byTime(),r=w;try{var o=JSON.parse(localStorage.getItem('tabloTheme')||'null');if(o&&o.per===w&&Date.now()-o.t<13*36e5&&o.v)r=o.v}catch(e){}return r==='day'?'light':'teal'}
+function put(){var v=want();if(H.getAttribute('data-rt')===v)return;H.setAttribute('data-rt',v);Array.prototype.forEach.call(document.querySelectorAll('.rsw button'),function(q){q.classList.toggle('on',q.getAttribute('data-rt')===v)})}
+put();setInterval(put,60000);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-rt]');if(!b)return;try{localStorage.setItem('tabloTheme',JSON.stringify({v:b.getAttribute('data-rt')==='light'?'day':'teal',per:byTime(),t:Date.now()}))}catch(x){}},true)})();</script>''',1)
 for f in() if PROBA else('scrooge.png','scrooge-w1.png','scrooge-w2.png'): t=t.replace('src="%s"'%f,'src="data:image/png;base64,%s"'%base64.b64encode(open(R+f,'rb').read()).decode())
 if not PROBA: t=re.sub(r'<link rel="(icon|apple-touch-icon)"[^>]*>','',t)
 if not PROBA: t=re.sub(r'<script src="\./data\.js[^"]*"></script>',lambda m:'<script>'+rd('snap.js')+'</script>',t)
@@ -33,11 +43,13 @@ q=':root{'+''.join('%s:%s;'%(v,k[0]) for v,k in V2.items())+'}:root[data-rt=ligh
 k=t.rindex('</style>');t=t[:k]+q+rd('skin.css')+rd('els.css')+t[k:]
 if not PROBA: sub('{cab:pageCab,','{el1:pageEl1,el2:pageEl2,cab:pageCab,')
 i=t.index('/* ПРОБА 2 (Ігор 18.12): анімація');j=t.index('</script>',i);t=t[:i]+rd(R+'tools/anim.js').rstrip()+'\n\n})();\n'+t[j:]
+i=t.index("function cabLook(){");j=t.index("return '<div class=\"card\"><h3>Тема</h3>",i);k=t.index('</a>\'}).join',j)
+t=t[:i]+"function cabLook(){var me=document.documentElement.getAttribute('data-rt');var T=[['light','Світла','#fdfaf7','#2b9a91'],['teal','Бірюзова','#172526','#6fbdb6']];"+t[j:k].replace('<a href="#" data-theme=','<button type="button" data-rt=')+"</button>'}).join"+t[k+len("</a>'}).join"):]
 sub('window.__tabloDebug=function()',rd('skin.js')+('' if PROBA else rd('demo.js'))+rd('els.js')+rd('all.js')+rd('alr.js')+'\nwindow.__tabloDebug=function()')
 t,nn=re.subn(r'<span class="sclg"><img class="scd" src="([^"]*)" alt="">.*?</span></span></span>',lambda m:'<span class="sclg"><span class="scb"><img src="%s" alt=""></span><span class="sct">Scrooge<em>McDuck</em></span></span></span>'%m.group(1),t);assert nn>=1
 t=t.replace('</title>','</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">',1) if PROBA else re.sub(r'<title>.*?</title>','<title>Платформа, новий вигляд</title><meta name="claude:search" content="Проба нового вигляду сторінок продажів і юніт-економіки: ті самі показники й фільтри, стовпчики порівняння за місяцями, теплова карта днів тижня, бірюзова й світла теми."><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">',t,1)
 t=t.replace("var a=document.getElementById('app');if(!a||!D)return;sw(a)","var a=document.getElementById('app');if(!a||!D)return;a.toggleAttribute('data-g',S.tab==='goods');sw(a)")
-io.open('proba.html' if PROBA else 'index.html','w',encoding='utf-8').write(t);print(len(t),len(V),re.findall(r'(?:src|href)="(?!data:|#|https://fonts)[^"\']{3,60}"',t)[:6])
+io.open('live.html' if LIVE else 'proba.html' if PROBA else 'index.html','w',encoding='utf-8').write(t);print(len(t),len(V),re.findall(r'(?:src|href)="(?!data:|#|https://fonts)[^"\']{3,60}"',t)[:6])
 
 import os
 if PROBA: sys.exit()

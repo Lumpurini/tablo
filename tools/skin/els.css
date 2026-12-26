@@ -199,3 +199,5 @@ body.min .side .br{display:block}body.min .sct{display:none}body.min .side .sh{f
 :root{--row:#c9dbd9;--thb:#294445}:root[data-rt=light]{--row:#574c45;--thb:#efe8e0}
 #app .card table th.stk,#pnl .card table th.stk{position:relative;z-index:6;background:var(--thb);box-shadow:0 8px 14px -8px #0008}#app .card table th.stk:first-child,#pnl .card table th.stk:first-child{border-radius:0 0 0 14px}#app .card table th.stk:last-child,#pnl .card table th.stk:last-child{border-radius:0 0 14px 0}
 .a9n small{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.3}
+.lkb{font-size:14px;background:none;cursor:pointer}.lkb.on{border-color:var(--c-sales)}
+#lg-mail button[type=submit],#lg-code button[type=submit],form[id^=lg-] button[style*="c-sales"]{color:var(--onM)!important}
