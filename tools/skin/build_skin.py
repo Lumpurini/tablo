@@ -32,7 +32,7 @@ for x,y in(('#5a9a94','var(--c-sales)'),('#e0a43a','var(--h2)'),('#e07a5f','var(
 q=':root{'+''.join('%s:%s;'%(v,k[0]) for v,k in V2.items())+'}:root[data-rt=light]{'+''.join('%s:%s;'%(v,k[1]) for v,k in V2.items())+'}\n'
 k=t.rindex('</style>');t=t[:k]+q+rd('skin.css')+rd('els.css')+t[k:]
 if not PROBA: sub('{cab:pageCab,','{el1:pageEl1,el2:pageEl2,cab:pageCab,')
-i=t.index('/* ПРОБА 2 (Ігор 18.12): анімація');j=t.index('</script>',i);t=t[:i]+rd(R+'tools/anim.js').rstrip()+'\n'+t[j:]
+i=t.index('/* ПРОБА 2 (Ігор 18.12): анімація');j=t.index('</script>',i);t=t[:i]+rd(R+'tools/anim.js').rstrip()+'\n\n})();\n'+t[j:]
 sub('window.__tabloDebug=function()',rd('skin.js')+('' if PROBA else rd('demo.js'))+rd('els.js')+rd('all.js')+rd('alr.js')+'\nwindow.__tabloDebug=function()')
 t,nn=re.subn(r'<span class="sclg"><img class="scd" src="([^"]*)" alt="">.*?</span></span></span>',lambda m:'<span class="sclg"><span class="scb"><img src="%s" alt=""></span><span class="sct">Scrooge<em>McDuck</em></span></span></span>'%m.group(1),t);assert nn>=1
 t=t.replace('</title>','</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">',1) if PROBA else re.sub(r'<title>.*?</title>','<title>Платформа, новий вигляд</title><meta name="claude:search" content="Проба нового вигляду сторінок продажів і юніт-економіки: ті самі показники й фільтри, стовпчики порівняння за місяцями, теплова карта днів тижня, бірюзова й світла теми."><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">',t,1)
