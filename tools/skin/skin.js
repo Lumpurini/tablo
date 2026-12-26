@@ -47,8 +47,6 @@ var RK=null;
     for(k=0;k<W;k++){var m=ym(A[k*7+3]),lb=m!==pm&&k<W-1&&!(k===0&&A[14+3]&&ym(A[14+3])!==m)?ml(m):'';pm=m;h+='<em>'+lb+'</em>'}
     ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].forEach(function(n,j){h+='<b>'+n+'</b>';for(k=0;k<W;k++){var dd1=A[k*7+j],o=dd1<D.meta.dataFrom||dd1>D.meta.current.to,x=by[dd1]||0;h+=o?'<i class="no"></i>':'<i class="'+(inR(dd1,r)?'in':'')+'" style="--v:'+(x>0?(18+82*Math.pow(x/mx,.7)).toFixed(0):0)+'%"'+tipAttr(dmy(dd1),[['Продажі',money(x),'']])+'></i>'}});
     return E('<div class="card hcard"><h3>Дні тижня</h3>'+h+'</div></div></div>')}
-  function share(c){var K=c.querySelectorAll('.socp>.kb'),L=Array.prototype.map.call(K,function(k){var i=k.querySelector('.kbt i');return {w:parseFloat(i.style.width),c:i.style.background,k:k}}).filter(function(x){return x.w>1.5});if(L.length<2)return;
-    var p=c.querySelector('.socp');p.parentNode.insertBefore(E('<div class="seg100">'+L.map(function(x){return '<i style="flex:'+x.w+';background:'+x.c+'"></i>'}).join('')+'</div>'),p)}
   function pairs(c){var P=c.querySelector('.socp');if(!P)return;c.classList.add('pair');P.className="rpr";var X=Array.prototype.filter.call(P.children,function(x){return x.hasAttribute('data-pn')||x.querySelector('.kbt')}),V=X.map(function(x){return Array.prototype.map.call(x.querySelectorAll('.kbh b'),function(b){return parseFloat(b.textContent.replace(/[−–]/g,'-').replace(/\s/g,'').replace(',','.'))})}),mx=Math.max.apply(null,V.reduce(function(a,b){return a.concat(b)},[1]).map(function(x){return x||0}));
     Array.prototype.forEach.call(P.children,function(x){if(X.indexOf(x)<0)x.style.display='none'});
     /* рядки, а не стовпчики: третій і четвертий канал просто стають нижче (Ігор 27.12) */
@@ -59,13 +57,13 @@ var RK=null;
     Array.prototype.forEach.call(U,function(u){var n=u.querySelector('.u1h b').textContent.trim(),o=full[n],b=u.querySelector('.u1b');if(!o||!b)return;b.innerHTML=PT.map(function(p){var x=100*(+o[p[1]]||0)/o.sale_net_pln;if(!(x>0))return '';used[p[0]]=1;return '<i style="flex:'+x.toFixed(2)+' 0 0;background:'+p[2]+'"'+tipAttr(p[0],[[n,nf(x,1)+' zł','']])+'></i>'}).join('')});
     c.appendChild(E('<div class="legend">'+PT.filter(function(p){return used[p[0]]}).map(function(p){return '<span><i style="background:'+p[2]+'"></i>'+p[0]+'</span>'}).join('')+'</div>'))}
   function th(){return document.documentElement.getAttribute('data-rt')||'teal'}
-  function sw(a){var t=a.querySelector('.top');if(!t||t.querySelector('.rsw'))return;t.appendChild(E('<div class="rsw">'+[['teal','Бірюзова'],['light','Світла']].map(function(x){return '<button type="button" data-rt="'+x[0]+'" class="'+(th()===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'))}
+  function sw(a){var t=a.querySelector('.top');if(!t||t.querySelector('.rsw'))return;t.appendChild(E('<div class="rsw">'+[['light','Світла тема','<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>'],['teal','Темна тема','<path d="M20 14.2A8 8 0 0 1 9.8 4 8 8 0 1 0 20 14.2z"/>']].map(function(x){return '<button type="button" data-rt="'+x[0]+'" title="'+x[1]+'" aria-label="'+x[1]+'"><svg viewBox="0 0 24 24">'+x[2]+'</svg></button>'}).join('')+'</div>'))}
   function skin(){var a=document.getElementById('app');if(!a||!D)return;sw(a);a.classList.remove('rgr');
     Array.prototype.forEach.call(document.querySelectorAll('#side [data-go]'),function(b){if(typeof pageEl1!=='function')return;var ok=['tab=sales','tab=goods','tab=el1','tab=el2'].indexOf(b.getAttribute('data-go'))>=0;b.classList.toggle('off',!ok);if(!ok)b.title='У пробі працюють «Продажі» і «Юніт-економіка»'});
     if(S.card||['sales','goods'].indexOf(S.tab)<0||(S.tab==='goods'&&!UE))return;a.classList.add('rgr');
     Array.prototype.forEach.call(a.querySelectorAll(':scope>div[style*="height"]'),function(x){x.remove()});tiles(a);
     if(S.tab==='sales'){var C=Array.prototype.slice.call(a.querySelectorAll(':scope>.card')),ch=C[0],kan=C.filter(function(x){var h=x.querySelector(':scope>h3');return h&&/^(Канали|Джерела)/.test(h.textContent)})[0],fo=a.querySelector(':scope>details'),hm=heat();
-      if(ch)ch.classList.add(kan?'s8':'s12');if(kan){kan.classList.add('s4');share(kan)}
+      if(ch)ch.classList.add(kan?'s8':'s12');if(kan){kan.classList.add('s4','kan')}
       if(hm&&fo){hm.classList.add('s5');a.insertBefore(hm,fo);fo.classList.add('s7')}else if(fo)fo.classList.add('s12')}
     else{Array.prototype.forEach.call(a.querySelectorAll('.card'),function(c){var h=c.querySelector(':scope>h3');if(!h)return;if(/Скільки лишається/.test(h.textContent))pairs(c);if(/Куди йдуть/.test(h.textContent))hundred(c)})}}
   if(typeof FOLD!=='undefined'&&FOLD.sales_goods==null)FOLD.sales_goods=true;
