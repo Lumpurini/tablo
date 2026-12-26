@@ -20,7 +20,7 @@
     
     'svg rect:not(.hit){transition:filter .15s}svg rect:not(.hit):hover{filter:brightness(1.15)}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  var KEY=null,HAD=false,IO=null,LAST=0,NUM='.kv, .atb, .ckp b, .crtb>b, .crbig, .crn>b, .aqv>b, .orbig';
+  var KEY=null,HAD=false,IO=null,NUM='.kv, .atb, .ckp b, .crtb>b, .crbig, .crn>b, .aqv>b, .orbig';
   function q(r,s){return Array.prototype.slice.call(r.querySelectorAll(s))}
   function mark(el,c,d){el.style.animationDelay=d+'ms';el.classList.add(c)}
   /* хвиля з проміжками, що скорочуються: рівні затримки виглядають як метроном */
@@ -71,8 +71,15 @@
     /* дуже високі картки ніколи не наберуть 20 % у вікні: для них поріг нижчий */
     var IO2=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting&&e.target.classList.contains('anw')&&e.intersectionRect.height>innerHeight*0.25){IO.unobserve(e.target);IO2.unobserve(e.target);play(e.target)}})},{threshold:[0.02,0.05,0.1]});
     cards.forEach(function(c){if(c.getBoundingClientRect().height>innerHeight*1.2)IO2.observe(c)})}
-  function hook(){var R0=render;render=function(){var r=R0.apply(this,arguments);try{var a=document.getElementById('app');if(a){var k=location.hash.replace(/&?(alx|igall|sgall|patx)=[^&]*/g,''),has=!!a.querySelector('svg, i[style*="width"], .kv, .crtb, .aqr');
-      /* якщо сторінку перемалювало одразу після старту (дозавантажились дані), граємо знову, інакше анімація обривається */
-      var now=Date.now();if(has&&(k!==KEY||!HAD||now-LAST<700)){run(a);LAST=now}KEY=k;HAD=has}}catch(e){}return r}}
+  /* Ігор 27.12: перше відкриття не блимає. Дані доходять частинами, і кожна частина перемальовує сторінку. Тому чекаємо, поки
+     перемальовування вщухне (0,35 с, щонайбільше 1,1 с), граємо появу один раз, а пізніші порції даних стають на місце без анімації. */
+  var WT=0,T0=0,PLAYED=0;
+  function tops(root){return q(root,'.card').filter(function(c){return !c.parentNode.closest('.card')})}
+  function hold(root){tops(root).forEach(function(c){c.classList.add('anw')});clearTimeout(WT);
+    WT=setTimeout(function(){WT=0;PLAYED=Date.now();var a=document.getElementById('app');if(a)run(a)},Math.max(0,Math.min(350,T0+1100-Date.now())))}
+  function rest(root){if(!window.IntersectionObserver)return;if(IO)IO.disconnect();IO=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){IO.unobserve(e.target);play(e.target)}})},{threshold:0.05});
+    tops(root).forEach(function(c){if(c.getBoundingClientRect().top>innerHeight){c.classList.add('anw');IO.observe(c)}})}
+  function hook(){var R0=render;render=function(){var r=R0.apply(this,arguments);try{var a=document.getElementById('app');if(a){var k=location.hash.replace(/&?(alx|igall|sgall|patx)=[^&]*/g,''),has=!!a.querySelector('svg, i[style*="width"], .kv, .crtb, .aqr'),now=Date.now();
+      if(has&&(k!==KEY||!HAD)){if(!WT)T0=now;hold(a)}else if(has&&WT)hold(a);else if(has&&now-PLAYED<4000)rest(a);KEY=k;HAD=has}}catch(e){}return r}}
   hook();
 })();

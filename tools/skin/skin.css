@@ -1,12 +1,12 @@
 /* ===== новий вигляд ===== */
 :root{--bg:#0c1718;--panel:#182a2b;--panel2:#243c3d;--line:#ffffff14;--grid:#ffffff12;--fg:#f1f8f7;--mute:#a3bfbd;--dim:#7f9f9d;--ca:#253f40;--cb:#142425;--edge:#ffffff2b;
---c-allegro:#ff8552;--c-site:#6fa8ff;--c-sales:#62ddcf;--c-profit:#b7e264;--c-units:#b79bff;--c-prev:#4f7371;--ok:#b7e264;--okbg:#b7e26422;--bad:#ff9c8f;--badbg:#ff7f6f26;
---hA:#7be8db;--hB:#37b3a7;--hI:#06201e;--gA:#c4ec74;--gB:#86bd3c;--gI:#17240a;--off:#ffffff17;--heat:#5fe6d6;--heat0:#1c3132;--sh:0 18px 40px #0005;
---h1:#7f9c9a;--h2:#ffc857;--h3:#ff86b3;--h4:#ff7f6f;--h5:#b79bff;--h6:#6fa8ff;--h7:#4f7371;--h8:#b7e264;color-scheme:dark}
+--c-allegro:#ff8552;--c-site:#6fa8ff;--c-sales:#6fbdb6;--c-profit:#a9c97a;--c-units:#b79bff;--c-prev:#4f7371;--ok:#a9c97a;--okbg:#a9c97a22;--bad:#ff9c8f;--badbg:#ff7f6f26;
+--hA:#5d9f98;--hB:#356d68;--hI:#fff;--onM:#0b2221;--gA:#8aa65f;--gB:#566f33;--gI:#fff;--off:#ffffff17;--heat:#74c7bf;--heat0:#1c3132;--sh:0 18px 40px #0005;
+--h1:#7f9c9a;--h2:#ffc857;--h3:#ff86b3;--h4:#ff7f6f;--h5:#b79bff;--h6:#6fa8ff;--h7:#4f7371;--h8:#a9c97a;color-scheme:dark}
 :root[data-rt=light]{--bg:#f1ece5;--panel:#fff;--panel2:#f0e9e1;--line:#3f342e17;--grid:#3f342e14;--fg:#2e2622;--mute:#6f625a;--dim:#7d7067;--ca:#fff;--cb:#faf6f1;--edge:#fff;
---c-allegro:#f0703a;--c-site:#3f7be0;--c-sales:#2b9a91;--c-profit:#76a834;--c-units:#8360d6;--c-prev:#c9beb4;--ok:#4a7d1c;--okbg:#76a83426;--bad:#c23c33;--badbg:#d9534a1f;
---hA:#38a39a;--hB:#1b6f69;--hI:#fff;--gA:#7fae3c;--gB:#547f20;--gI:#fff;--off:#3f342e14;--heat:#12857c;--heat0:#ece4db;--sh:0 14px 34px #5a453414;
---h1:#a99c91;--h2:#e0a62e;--h3:#d9608f;--h4:#dc5a4c;--h5:#8360d6;--h6:#3f7be0;--h7:#cdc2b8;--h8:#76a834;color-scheme:light}
+--c-allegro:#f0703a;--c-site:#3f7be0;--c-sales:#2b9a91;--c-profit:#83a356;--c-units:#8360d6;--c-prev:#c9beb4;--ok:#4a7d1c;--okbg:#83a35626;--bad:#c23c33;--badbg:#d9534a1f;
+--hA:#38a39a;--hB:#1b6f69;--hI:#fff;--onM:#fff;--gA:#87a55f;--gB:#566f33;--gI:#fff;--off:#3f342e14;--heat:#12857c;--heat0:#ece4db;--sh:0 14px 34px #5a453414;
+--h1:#a99c91;--h2:#e0a62e;--h3:#d9608f;--h4:#dc5a4c;--h5:#8360d6;--h6:#3f7be0;--h7:#cdc2b8;--h8:#83a356;color-scheme:light}
 html,body{font-family:Onest,Inter,system-ui,sans-serif!important;background:var(--bg)}
 .wrap{max-width:1360px;padding:26px 26px 60px}
 h1{font-weight:500!important;font-size:34px;letter-spacing:-.03em}.bcp{font-weight:400}
@@ -22,14 +22,14 @@ svg text{font-size:15px}svg .gl{stroke:var(--grid)}
 /* меню */
 .side{margin:16px 0 16px 16px;height:calc(100vh - 32px);top:16px;border:0!important;border-radius:28px;background:linear-gradient(160deg,var(--ca),var(--cb) 60%)!important;box-shadow:inset 1px 1px 1px -1px var(--edge),var(--sh);padding:18px 12px}
 .sb{border-radius:16px;padding:12px;font-weight:500}.sb.on{background:var(--off);color:var(--fg)}.sb.on svg{color:var(--c-sales)}
-.subs{border-left:0;padding-left:14px;gap:3px}.subs .tab{border-radius:12px;padding:9px 12px}.subs .tab.now.on{background:var(--c-sales);color:var(--hI)}
+.subs{border-left:0;padding-left:14px;gap:3px}.subs .tab{border-radius:12px;padding:9px 12px}.subs .tab.now.on{background:var(--c-sales);color:var(--onM)}
 #side .off{opacity:.42}#side .abadge{display:none}.side .tg{border:0;background:var(--off);border-radius:12px}
 .agb{display:none!important}
 /* фільтри */
 .ddb{border:0;border-radius:99px;padding:11px 18px;background:var(--panel);box-shadow:inset 1px 1px 1px -1px var(--edge)}
 :root[data-rt=light] .ddb{box-shadow:0 2px 8px #5a453412}
 .ddm{border:0;border-radius:20px;padding:8px;box-shadow:0 20px 50px #0006}.ddi{border-radius:12px}
-.top{align-items:center;margin-bottom:20px}.rsw{display:flex;gap:3px;padding:4px;border-radius:99px;background:var(--panel)}.rsw button{border:0;background:none;padding:8px 15px;border-radius:99px;color:var(--mute);font-size:14px;min-height:36px}.rsw .on{background:var(--c-sales);color:var(--hI)}
+.top{align-items:center;margin-bottom:20px}.rsw{display:flex;gap:3px;padding:4px;border-radius:99px;background:var(--panel)}.rsw button{border:0;background:none;padding:8px 15px;border-radius:99px;color:var(--mute);font-size:14px;min-height:36px}.rsw .on{background:var(--c-sales);color:var(--onM)}
 /* сітка сторінки */
 .rgr .top,.rgr .gsum,.rgr .gbar{grid-column:1/-1;margin:0}.rgr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-content:start}
 .rgr>.top{margin-bottom:2px}.rgr>*{grid-column:1/-1;margin:0;min-width:0}.rgr>.s8{grid-column:span 8}.rgr>.s4{grid-column:span 4}.rgr>.s5{grid-column:span 5}.rgr>.s7{grid-column:span 7}
