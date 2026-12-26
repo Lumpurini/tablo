@@ -38,6 +38,14 @@ function decor(a){var Q=function(s,f){Array.prototype.forEach.call(a.querySelect
   /* головна плитка залучення: місяці стовпчиками */
   var H=a.querySelector('.crtop');if(H&&!H.dataset.h&&!S.card){H.dataset.h=1;var col=S.tab==='adsm'?'var(--h4)':S.tab==='free'?'var(--c-profit)':S.tab==='cre'?srcCol('Meta'):S.tab==='crt'?srcCol('TikTok'):'var(--hB0)';H.style.setProperty('--hc',col);
     var g={acq:function(G){return G.tot},adsm:function(G){return G.adv.spend},free:function(G){return G.free.net}}[S.tab],p=gEff();if(g&&RK&&(p==='cur'||p==='prev')){var r=gRange(),q=gPrev(),m=ym(r.from),qm=q?ym(q.from):'',nd=+r.to.slice(8),L=RK.m6(m,ym(D.meta.dataFrom)).map(function(x){var R=mRange(x);if(p==='cur'){var e=x+'-'+('0'+Math.min(nd,+R.to.slice(8))).slice(-2);R={from:R.from,to:e}}var v0=g(aqCalc(R));return {l:RK.ml(x),t:p==='cur'?dm(R.from)+' – '+dm(R.to):cap(mName(x)),v:v0,f:money(v0),k:x===m?2:x===qm?1:0}});H.appendChild(EL(RK.cols(L,(H.querySelector('.crtb span')||{firstChild:{}}).firstChild.textContent||'')))}}}
+/* у меню лише реклама, яка вже працює (Ігор 27.12) */
+TABS.forEach(function(t){if(/^(gads|aalg|aamz|agpt)$/.test(t[0]))t[4]=1});
+/* Шапка таблиці завжди видна під час прокрутки, на сторінці й у панелі (Ігор 27.12). Зсув рахуємо самі: так працює і в таблицях з прокруткою вбік */
+function headFix(){Array.prototype.forEach.call(document.querySelectorAll('#app table,#pnl table'),function(t){var H=t.tHead?Array.prototype.slice.call(t.tHead.rows):t.rows[0]&&t.rows[0].cells[0]&&t.rows[0].cells[0].tagName==='TH'?[t.rows[0]]:[];
+  if(!H.length||!H[0].getBoundingClientRect().height||(!t.tHead&&t.matches('#app .tw>table')))return;
+  var P=t.closest('.pnlb'),mb=document.getElementById('mbar'),mr=mb&&mb.getBoundingClientRect(),top=P?P.getBoundingClientRect().top:mr&&mr.height&&mr.top<=1?mr.bottom:0,r=t.getBoundingClientRect(),h0=H.reduce(function(s,q){return s+q.getBoundingClientRect().height},0),d=Math.round(Math.max(0,Math.min(top-r.top,r.height-h0-44)));
+  if(t._hd===d)return;t._hd=d;H.forEach(function(q){Array.prototype.forEach.call(q.cells,function(c){c.style.transform=d?'translateY('+d+'px)':'';c.classList.toggle('stk',!!d)})})})}
+document.addEventListener('scroll',function(){headFix()},{capture:true,passive:true});window.addEventListener('resize',function(){headFix()});
 (function(){var R0=render;render=function(){var r=R0.apply(this,arguments);try{var a=document.getElementById('app');if(a&&D)decor(a);var p=document.querySelector('#pnl .pnlb');if(p)decor(p)}catch(e){console.error('skin',e)}return r};
   document.addEventListener('click',function(){setTimeout(function(){var p=document.querySelector('#pnl .pnlb');if(p&&D)try{decor(p)}catch(e){console.error('skin',e)}},0)})})();
 var RKP0=ringKpi;ringKpi=function(o){return RKP0(o).replace('<div class="card rk"','<div class="card rk" data-f0="'+esc(o.fmt(o.a))+'" data-f1="'+(o.b!=null?esc(o.fmt(o.b)):'')+'"')};
