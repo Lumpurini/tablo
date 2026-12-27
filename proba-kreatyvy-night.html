@@ -1810,9 +1810,11 @@ function pageFunnel(){fnLoad();
 
 var SOC={},SOCbusy={};
 function socLoad(p,r){r=r||pRange(p);if(SOC[p]||SOCbusy[p]||!window.__tabloSocial)return;SOCbusy[p]=1;window.__tabloSocial(r.from,r.to).then(function(b){SOC[p]=b;SOCbusy[p]=0;render()}).catch(function(){SOCbusy[p]=0;SOC[p]={err:1};render()})}
+/* сторінка про безплатний трафік: усе рекламне відкидаємо одразу */
+function socFree(B){if(!B||B.err)return B;var F=function(L){return (L||[]).filter(function(x){return x.paid!=='платно'})},o={};Object.keys(B).forEach(function(k){o[k]=B[k]});o.sales=F(B.sales);o.months=F(B.months);o.visits=F(B.visits);o.ad_spend=[];return o}
 function socSum(B){var o={tot:0,free:0,paid:0,orders:0,spend:0,gp:0};if(!B||B.err)return o;(B.sales||[]).forEach(function(x){var v0=+x.sales_net_pln||0;o.tot+=v0;o.orders+=+x.orders||0;o.gp+=+x.gross_profit_pln||0;if(x.paid==='платно')o.paid+=v0;else o.free+=v0});(B.ad_spend||[]).forEach(function(a){o.spend+=+a.spend_net_pln||0});return o}
-function pageSocial(){var okP=shownM().concat(['q3','y']);if(okP.indexOf(S.sp)<0)S.sp=closed().slice(-1)[0];var p=S.sp;socLoad(p);var B=SOC[p],h=periodSeg('sp',p);
-  var qr=pPrev(p),pk=qr?'prev:'+qr.from:null;if(pk&&qr.from>='2026-09-01')socLoad(pk,qr);else pk=null;var PB=pk?SOC[pk]:null;
+function pageSocial(){var okP=shownM().concat(['q3','y']);if(okP.indexOf(S.sp)<0)S.sp=closed().slice(-1)[0];var p=S.sp;socLoad(p);var B=socFree(SOC[p]),h=periodSeg('sp',p);
+  var qr=pPrev(p),pk=qr?'prev:'+qr.from:null;if(pk&&qr.from>='2026-09-01')socLoad(pk,qr);else pk=null;var PB=pk?socFree(SOC[pk]):null;
   if(!B)return h+'<div class="card"><div class="mut">Завантаження даних…</div></div>';
   if(B.err)return h+'<div class="card"><div class="mut">Не вдалося отримати дані. Оновіть сторінку за хвилину.</div></div>';
   var M=B.meta||{},sales=B.sales||[],sp={};(B.ad_spend||[]).forEach(function(a){sp[a.origin]=+a.spend_net_pln||0});
@@ -1822,23 +1824,17 @@ function pageSocial(){var okP=shownM().concat(['q3','y']);if(okP.indexOf(S.sp)<0
   var a=socSum(B),b=PB&&!PB.err?socSum(PB):null,st=B.site_total||{},an=isP(p)?(p==='q3'?'3 місяці':'Рік'):cap(mName(p)),bn=qr?(p==='q3'?'Попередні':cap(mName(prevOf(p)))):'';
   function rk(l,k,col,sub){return ringKpi({l:l,a:a[k],b:b?b[k]:null,fmt:zl,col:col,an:an,bn:bn,sub:sub})}
   h+='<div class="grid rks">'+rk('Продажі із соцмереж','tot','var(--q2)',st.sales_net_pln?pct(a.tot/st.sales_net_pln)+' від усіх продажів сайту':'')+
-    rk('З реклами в соцмережах','paid','var(--q4)','витрати на рекламу '+zl(a.spend))+rk('Без реклами','free','var(--q37)','перехід із профілю, сторіс, поста')+'</div>';
+    ringKpi({l:'Замовлення із соцмереж',a:a.orders,b:b?b.orders:null,fmt:num,col:'var(--q37)',an:an,bn:bn,sub:''})+'</div>';
   // частка в продажах сайту + реклама: витрати проти результату
-  var PAL={'Meta, платно':'var(--q2)','Meta, безплатно':'var(--q37)','TikTok, платно':'var(--q38)','TikTok, безплатно':'var(--q45)'},it=[];
-  sales.forEach(function(x){var k=x.origin+', '+x.paid;it.push({name:(x.origin==='Meta'?'Meta':x.origin)+(x.paid==='платно'?': реклама':': без реклами'),value:+x.sales_net_pln||0,color:PAL[k]||'var(--q41)',tv:zl(+x.sales_net_pln||0)})});
+  var PAL={'Meta, безплатно':'var(--q2)','TikTok, безплатно':'var(--q38)'},it=[];
+  sales.forEach(function(x){var k=x.origin+', '+x.paid;it.push({name:nm(x.origin),value:+x.sales_net_pln||0,color:PAL[k]||'var(--q41)',tv:zl(+x.sales_net_pln||0)})});
   if(st.sales_net_pln>a.tot)it.push({name:'Решта продажів сайту',value:st.sales_net_pln-a.tot,color:'var(--c-prev)',tv:zl(st.sales_net_pln-a.tot)});
   var share=card('Яку частку продажів сайту дають соцмережі',pName(p)+', продажі без ПДВ',ring(it,pct(st.sales_net_pln?a.tot/st.sales_net_pln:0),'із соцмереж'));
-  var ad=nets.filter(function(o){return sp[o]||row(o,'платно').orders});
-  var adc=card('Реклама в соцмережах: вклали і отримали','Витрати, продажі й валовий прибуток після реклами',ad.length?bars({cats:ad.map(nm),stacked:false,fmt:zl,w:640,h:280,
-      series:[{name:'Витрати на рекламу',color:'var(--q24)',values:ad.map(function(o){return sp[o]||0})},{name:'Продажі',color:'var(--q2)',values:ad.map(function(o){return +row(o,'платно').sales_net_pln||0})},{name:'Валовий після реклами',color:'var(--q37)',values:ad.map(function(o){var q=row(o,'платно');return sales.some(function(x){return x.origin===o&&x.paid==='платно'})?+q.gross_profit_pln||0:-(sp[o]||0)})}],
-      top:function(i){var o=ad[i];return sp[o]?'×'+nf((+row(o,'платно').sales_net_pln||0)/sp[o],1):''},
-      tipExtra:function(i){var o=ad[i];return [['Замовлень',num(row(o,'платно').orders),'transparent']]}}):'<div class="mut">Реклами в соцмережах за період не було.</div>',
-    'Над стовпчиками — коефіцієнт: скільки продажів приніс 1 zł реклами. Прибуток — продажі мінус собівартість і витрати на рекламу.');
-  h+='<div class="row">'+share+adc+'</div>';
+  h+=share;
   // по місяцях — широко
   var mo=(B.months||[]),ms=[];mo.forEach(function(x){if(ms.indexOf(x.month)<0)ms.push(x.month)});ms.sort();
   if(ms.length>1){var keys=[];['Meta, платно','Meta, безплатно','TikTok, платно','TikTok, безплатно'].forEach(function(k){if(mo.some(function(x){return x.origin+', '+x.paid===k}))keys.push(k)});mo.forEach(function(x){var k=x.origin+', '+x.paid;if(keys.indexOf(k)<0)keys.push(k)});
-    function lab(k){var q=k.split(', ');return q[0]+(q[1]==='платно'?': реклама':': без реклами')}
+    function lab(k){return k.split(', ')[0]}
     var wide=window.innerWidth<820?640:1200;
     h+='<div style="height:16px"></div>'+card('Продажі із соцмереж по місяцях','Без ПДВ; над стовпчиком — кількість замовлень',bars({w:wide,h:window.innerWidth<820?300:280,cats:ms.map(function(m){return cap(mName(m))}),fmt:zl,
       series:keys.map(function(k){return {name:lab(k),color:PAL[k]||'var(--q41)',values:ms.map(function(m){var x=mo.filter(function(y){return y.month===m&&y.origin+', '+y.paid===k})[0];return x?+x.sales_net_pln||0:0})}}),
@@ -1847,10 +1843,10 @@ function pageSocial(){var okP=shownM().concat(['q3','y']);if(okP.indexOf(S.sp)<0
   var vs=(B.visits||[]).filter(function(x){return +x.sessions>0});if(vs.length){
     var fc=vs.map(function(x){var u=+x.sessions||0,stp=[['Зайшли на сайт',u],['Додали в кошик',+x.cart_sessions||0],['Почали оформлення',+x.checkout_sessions||0],['Купили',+x.purchase_sessions||0]],prev=u;
       var steps=stp.map(function(z,i){var o={step_name:z[0],users:z[1],pct_of_prev_step:i&&prev?z[1]/prev*100:null,pct_of_first_step:u?z[1]/u*100:null};prev=z[1]||prev;return o});
-      return '<div><div style="font-weight:600;margin:0 0 8px">'+esc(x.network)+' <span class="mut" style="font-weight:400">· '+(x.paid==='платно'?'реклама':'без реклами')+'</span></div>'+fnDiagram(steps,true)+'</div>'}).join('');
+      return '<div><div style="font-weight:600;margin:0 0 8px">'+esc(x.network)+'</div>'+fnDiagram(steps,true)+'</div>'}).join('');
     h+='<div style="height:16px"></div>'+card('Від переходу до покупки','Візити з мітками в посиланні'+(M.sessions_data_from?', дані з '+dmy(M.sessions_data_from):''),'<div class="socf">'+fc+'</div>')}
   var fp=(B.free_placements||[]).filter(function(x){return +x.sessions>0});if(fp.length){var mxp=Math.max.apply(null,fp.map(function(x){return +x.sessions||0}))||1;
-    h+='<div style="height:16px"></div>'+card('Безплатні переходи: звідки саме','Де стоїть посилання в соцмережі','<div class="socp">'+fp.map(function(x){return '<div class="kb"><div class="kbh"><span class="kbl">'+esc(x.network)+': '+esc(x.placement)+'</span><b>'+num(x.sessions)+' візитів · '+num(x.cart_sessions)+' в кошик · '+num(x.purchase_sessions)+' купили</b></div><span class="kbt"><i style="width:'+Math.max(1.5,(+x.sessions||0)/mxp*100).toFixed(1)+'%;background:var(--q37)"></i></span></div>'}).join('')+'</div>')}
+    h+='<div style="height:16px"></div>'+card('Звідки саме переходять','Де стоїть посилання в соцмережі','<div class="socp">'+fp.map(function(x){return '<div class="kb"><div class="kbh"><span class="kbl">'+esc(x.network)+': '+esc(x.placement)+'</span><b>'+num(x.sessions)+' візитів · '+num(x.cart_sessions)+' в кошик · '+num(x.purchase_sessions)+' купили</b></div><span class="kbt"><i style="width:'+Math.max(1.5,(+x.sessions||0)/mxp*100).toFixed(1)+'%;background:var(--q37)"></i></span></div>'}).join('')+'</div>')}
 
   return h}
 var TABS=[['alr','Тривоги','alr',0],['sales','Продажі','sal',0],
