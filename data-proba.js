@@ -215,6 +215,15 @@
     });
   };
 
+  // «Ціни й націнка»: звичайні ціни з BaseLinker по каналах і собівартість останньої партії (tablo_prices, лише читання).
+  window.__tabloPriceList = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_prices', {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('prices'); });
+    });
+  };
+
   window.__tabloSocial = function (from, to) {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_social', {
       method: 'POST',
