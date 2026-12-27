@@ -54,7 +54,7 @@ function go(s){TOK=s.access_token;
   req('POST','/rest/v1/rpc/access_me',{},TOK).then(function(u){
     if(!u||!u.enabled){msg('Для пошти <b>'+esc(u&&u.email)+'</b> доступ до Платформи не відкрито. Зверніться до Ігоря.',1);return}
     return req('GET','/auth/v1/oauth/authorizations/'+encodeURIComponent(AID),null,TOK).then(function(d){
-      if(d&&d.redirect_url&&!d.authorization_id){location.replace(d.redirect_url);return}
+      if(d&&d.redirect_url&&!d.authorization_id){leave(d.redirect_url);return}
       var cl=(d&&d.client)||{},to=dest(d&&d.redirect_uri),kn=KNOWN[cl.id];if(kn&&!(to&&to.host===kn.host))kn=null;
       if(!to){msg('Застосунок не вказав безпечної адреси повернення. Доступ не надано.');return}
       var who=kn?kn.name:plain(cl.name,60)||'Застосунок без назви';
@@ -64,9 +64,10 @@ function go(s){TOK=s.access_token;
         '<div class="e"></div><button class="b" data-a="ok">Дозволити</button><button class="b2" data-a="no">Відхилити</button>'+
         '<div style="margin-top:14px"><button class="l" data-a="out">Це не я, увійти з іншою поштою</button></div>')})
   }).catch(function(er){msg('Не вдалося отримати запит на доступ ('+esc(er.message)+'). Почніть підключення у своєму застосунку ще раз.',1)})}
+function leave(u){if(dest(u))location.replace(u);else msg('Застосунок указав небезпечну адресу повернення. Перехід зупинено.')}
 function consent(action){var e=app.querySelector('.e');app.querySelectorAll('button').forEach(function(b){b.disabled=true});
   req('POST','/auth/v1/oauth/authorizations/'+encodeURIComponent(AID)+'/consent',{action:action},TOK).then(function(r){
-    if(r&&r.redirect_url){location.replace(r.redirect_url);return}msg(action==='approve'?'Доступ дозволено. Можна повертатися у свій застосунок.':'Доступ відхилено.')
+    if(r&&r.redirect_url){leave(r.redirect_url);return}msg(action==='approve'?'Доступ дозволено. Можна повертатися у свій застосунок.':'Доступ відхилено.')
   }).catch(function(er){if(e)e.textContent='Не вдалося: '+er.message;app.querySelectorAll('button').forEach(function(b){b.disabled=false})})}
 app.addEventListener('submit',function(ev){ev.preventDefault();var v=(ev.target.querySelector('input')||{}).value||'';v=v.trim();
   if(ev.target.id==='fm'&&v){mail=v.toLowerCase();send()}if(ev.target.id==='fc'&&v)check(v.replace(/\D/g,''))});
