@@ -2197,13 +2197,15 @@ function mpBuild(){var b=prBase();if(MPm&&MPm.b===b&&MPm.p===PL)return MPm;
         if(w.pc<PRA.min-.0005)w.adv={d:1,p:pr89(w.min),t:w.pc<0?'продаємо в збиток':'заробіток нижче 50 %'};
         else if(s&&(s.zone==='surplus'||s.zone==='clearance')&&+s.stock>0){n=pr89(p*(1-PRA.step));if(n>=w.min&&n<p)w.adv={d:-1,p:n,t:'надлишок на складі'}}}
       r.ch[c.k]=w});
+    if(mpDiff(r)){r.ch.shop.adv=null;r.ch.shop.diff=1}/* ціна сайту інша, ніж у BaseLinker: спершу вирівняти, поради не даємо */
     R.push(r)});
   return MPm={b:b,p:PL,R:R}}
 function mpZ(pc){return pc==null?'n':pc<0?'r':pc<PRA.min-.0005?'y':'g'}
 function mpPill(pc){return pc==null?'':'<span class="pill '+({r:'down',y:'wa',g:'up'})[mpZ(pc)]+'">'+(pc<0?'−':'')+nf(Math.abs(pc)*100,0)+' %</span>'}
-function mpAdv(w,full){if(!w.cur)return '';if(w.c.no)return full?'<span class="mut">'+w.c.no+'</span>':'';if(w.pc==null)return full?'<span class="mut">немає даних</span>':'';var a=w.adv;
+function mpAdv(w,full){if(!w.cur)return '';if(w.c.no)return full?'<span class="mut">'+w.c.no+'</span>':'';if(w.pc==null)return full?'<span class="mut">немає даних</span>':'';if(w.diff)return full?'<span class="mut">на сайті інша ціна</span>':'';var a=w.adv;
   return a?'<span class="mqa '+(a.d>0?'u':'d')+'" title="'+esc(a.t)+'">'+(a.d>0?'↑ ':'↓ ')+(full?(a.d>0?'Підняти до ':'Знизити до '):'')+mpM(a.p,w.c)+'</span>'+(full?'<div class="mut">'+a.t+'</div>':''):full?'<span class="mut">ціна в нормі</span>':''}
-function mpSite(r,k){return k==='shop'&&r.site&&r.ch.shop.cur&&Math.abs(r.site/r.ch.shop.cur-1)>.01?'<div class="mut">'+(r.site<r.ch.shop.cur?'акція ':'на сайті ')+prM(r.site)+'</div>':''}
+function mpDiff(r){return !!(r.site&&r.ch.shop.cur&&Math.abs(r.site/r.ch.shop.cur-1)>.01)}
+function mpSite(r,k){return k==='shop'&&mpDiff(r)?'<div class="mut">на сайті '+prM(r.site)+'</div>':''}
 function mpOk(){return UE&&COST&&!COST.err&&DT&&ST&&PL}
 function mpDot(c){return '<i class="mqd'+(c.ring?' o':'')+'" style="--k:'+CH_COLOR[c.c]+'"></i>'}
 function mpTile(c,R){var n={r:0,y:0,g:0,n:0};R.forEach(function(r){var w=r.ch[c.k];if(w.cur)n[mpZ(w.pc)]++});var T=n.r+n.y+n.g+n.n,k=n.r+n.y+n.g,up=R.filter(function(r){var a=r.ch[c.k].adv;return a&&a.d>0}).length;
