@@ -215,6 +215,13 @@
     });
   };
 
+  // Короткі назви каналів із єдиного довідника (platform_channels, лише читання).
+  window.__tabloChannels = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_channels', { method: 'POST', headers: hdr(), body: '{}' }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.channels) return body; throw new Error('channels'); });
+    });
+  };
+
   // «Ціни й націнка»: звичайні ціни з BaseLinker по каналах і собівартість останньої партії (tablo_prices, лише читання).
   window.__tabloPriceList = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_prices', {
