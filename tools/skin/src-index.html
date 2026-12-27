@@ -1941,11 +1941,11 @@ function crRk(c,k){return (c.ranking&&c.ranking[k||'period'])||null}
 function crPl(v){return v==null?'—':money(S.cur==='eur'&&D.fx?+v/D.fx:+v)}
 function crSig(c){var k=c.ranking||{};return k.signal?'<span class="st '+(k.signal==='leader'||k.signal==='profit_low_sales'?'on':'wa')+'">'+esc(k.signalUa||'')+'</span>':''}
 function crSee(c,x){var v=+(x||{}).views3s||0,st=/^(ST|KR)-/.test(c.code||'')||!v;return st?num(+(x||{}).impressions||0)+' показів':num(v)+' переглядів'}
-function crRkRow(c,mon,both){var x=c.period||{},R=crRk(c),so=+R.orders>0?R.rankSales:null,p=mon?R.rankProfit:so,q=mon?so:R.rankProfit,o=+R.orders||0,kat=crKat(c),hk=crHook(c);
+function crRkRow(c,mon,both){var x=c.period||{},R=crRk(c),z=!(+R.orders>0),so=z?null:R.rankSales,rp=z?null:R.rankProfit,p=mon?rp:so,q=mon?so:rp,o=+R.orders||0,kat=crKat(c),hk=crHook(c);
   return '<div class="crw rkd'+(mon?' mon':'')+'"'+(kat?'':' data-go="card=c:'+esc(c.key)+'@'+esc(c.platform)+'"')+'><span class="crp'+(p!=null&&p<=3&&(mon?R.profit>0:o>0)?' t3':'')+'">'+(p==null?'—':num(p))+'</span>'+
     (mon?'<span class="crn'+(R.profit<0?' neg':'')+'"><b>'+crPl(R.profit)+'</b><small>'+(R.estimate?'оцінка':'прибуток')+'</small></span>':'<span class="crn'+(o?'':' zero')+'"><b>'+num(o)+'</b><small>замовл.</small></span>')+
     '<span class="crm"><b>'+(kat?CRKAT:esc(crName(c)))+'</b>'+(crTypeUa(c)?' <span class="crpl">'+crTypeUa(c)+'</span>':'')+crTags(c)+'<small>'+(kat?'товари підставляє '+esc(c.platform):esc(c.product||'товар не визначено'))+(hk?' · «'+esc(hk)+'»':'')+(mon?'':' '+crWeak(c))+'</small></span>'+
-    '<span class="crs"><b>'+(mon?num(o)+' '+plu(o,'замовлення','замовлення','замовлень'):crSee(c,x))+'</b>'+(both&&q!=null?'<span>№ '+num(q)+(mon?' за продажами':' за прибутком')+'</span>':'')+'</span></div>'}
+    '<span class="crs"><b>'+(mon&&!z?num(o)+' '+plu(o,'замовлення','замовлення','замовлень'):crSee(c,x))+'</b>'+(both&&q!=null?'<span>№ '+num(q)+(mon?' за продажами':' за прибутком')+'</span>':z&&!mon?'<span>витрачено '+crPl(R.spend)+'</span>':'')+'</span></div>'}
 function crRkCard(c,mode){var K=c.ranking,T=K&&K.total;if(!T||T.of==null||K.catalog)return '';var o=+T.orders||0,H=K.priceHint,b=function(l,p,v,neg,n){return '<div class="crb"><span>'+l+'</span><b>'+(p==null?'—':'№ '+num(p))+(p==null?'':' <small>із '+num(n||T.of)+'</small>')+'</b><em'+(neg?' class="neg"':'')+'>'+v+'</em></div>'};
   return '<div class="card crrk"><h3>Місце серед роликів '+esc(c.platform)+' із запуску</h3><div class="crbs">'+
     (mode!=='profit'?b('Чемпіонат продажів',T.rankSales,num(o)+' '+plu(o,'замовлення','замовлення','замовлень')+' · '+crSee(c,c.total),0,T.ofSales):'')+
@@ -1986,7 +1986,7 @@ function pageCre2(){if(!CRUNTIL)cr2Load(null);
   var ty=S.cty||'',have={};ALL.forEach(function(c){have[crType(c)]=1});
   var L2=ALL.filter(function(c){return !ty||crType(c)===ty});
   var sortF=mon?function(x,y){return (+(y.period.profit||{}).pln||0)-(+(x.period.profit||{}).pln||0)}:function(x,y){return (+y.period.orders||0)-(+x.period.orders||0)||(+(y.period.spend||{}).pln||0)-(+(x.period.spend||{}).pln||0)};
-  if(hasR){var sort0=sortF,rkk=mon?'rankProfit':'rankSales';sortF=function(x,y){var f=function(c){var R=crRk(c)||{};return R[rkk]==null||!mon&&!(+R.orders>0)?1e6:+R[rkk]},v=function(c){return +(c.period||{}).views3s||0},p=f(x),q=f(y);return p-q||(mon?sort0(x,y):v(y)-v(x)||(+(y.period||{}).impressions||0)-(+(x.period||{}).impressions||0))}}
+  if(hasR){var sort0=sortF,rkk=mon?'rankProfit':'rankSales';sortF=function(x,y){var f=function(c){var R=crRk(c)||{};return R[rkk]==null||!(+R.orders>0)?1e6:+R[rkk]},v=function(c){return +(crRk(c)||{}).spend||0},p=f(x),q=f(y);return p-q||v(y)-v(x)||sort0(x,y)}}
   var hasK={};ALL.forEach(function(c){(c.card?[c.card]:c.cards||[]).forEach(function(K){['hookType','scenario','delivery'].forEach(function(k){if(K[k])hasK[k]=1})})});
   function grV(c,f){if(c.pair&&c.cards&&c.cards.length){var a=c.cards.map(function(K){return K[f]||''}),same=a.every(function(z){return z===a[0]});return same?a[0]:'Пари з різним значенням'}return (c.card&&c.card[f])||''}
   var gr=S.cgr||'',GD=CGR.filter(function(g){return g[0]===gr})[0]||CGR[0];if(GD[2]&&!hasK[GD[2]]){gr='';GD=CGR[0]}var byP=gr!=='',isP=gr==='p',TOP=10;
@@ -2000,8 +2000,8 @@ function pageCre2(){if(!CRUNTIL)cr2Load(null);
       return '<div class="crpg'+(open?' opn':'')+'"><div class="crw" data-set="cpx='+(open?'':esc(g.sku||'—'))+'">'+big+'<span class="crm"><b>'+esc(g.name)+'</b><small>'+num(g.A.length)+' '+plu(g.A.length,'креатив','креативи','креативів')+(isP&&g.sku?' · '+esc(g.sku):!isP?', із замовленнями '+num(g.A.filter(function(c){return +c.period.orders>0}).length):'')+'</small></span><span class="crs">витрачено '+money(g.sp)+' <i class="crch"></i></span></div>'+
         (open?'<div class="crsub">'+g.A.sort(sortF).map(function(c){return crRk(c)?crRkRow(c,mon,RM==='both'):crRow(c,mon)}).join('')+'</div>':'')+'</div>'}).join('')}
   else{L2.sort(sortF);var open2=S.cx==='all',sh=open2?L2:L2.slice(0,TOP);
-    var z0=hasR&&!mon&&sh.some(function(c){return +c.period.orders>0})?sh.filter(function(c){return !(+c.period.orders>0)})[0]:null;
-    body=sh.map(function(c){return (c===z0?'<div class="crz">Без замовлень</div>':'')+(crRk(c)?crRkRow(c,mon,RM==='both'):crRow(c,mon))}).join('')+(L2.length>TOP?'<button class="crmore" data-set="cx='+(open2?'':'all')+'">'+(open2?'Згорнути':'Показати всі ('+num(L2.length)+')')+'</button>':'')}
+    var z0=hasR?sh.filter(function(c){return !(+(crRk(c)||{}).orders>0)})[0]:null;
+    body=sh.map(function(c){return (c===z0?'<div class="crz">Ще без продажів</div>':'')+(crRk(c)?crRkRow(c,mon,RM==='both'):crRow(c,mon))}).join('')+(L2.length>TOP?'<button class="crmore" data-set="cx='+(open2?'':'all')+'">'+(open2?'Згорнути':'Показати всі ('+num(L2.length)+')')+'</button>':'')}
   if(KAT.length&&!ty){var ko=0,ks=0,kp=0;KAT.forEach(function(c){ko+=+c.period.orders||0;ks+=+(c.period.spend||{})[S.cur]||0;kp+=crRk(c)?+crRk(c).profit||0:+(c.period.profit||{})[S.cur]||0});
     body+='<div class="crw crkat">'+(mon?'<span class="crn'+(kp<0?' neg':'')+'"><b>'+(hasR?crPl(kp):money(kp))+'</b><small>'+(hasR?'прибуток':'валовий')+'</small></span>':'<span class="crn'+(ko?'':' zero')+'"><b>'+num(ko)+'</b><small>замовл.</small></span>')+'<span class="crm"><b>Каталог</b><small>Каталожні оголошення: товари підставляє '+esc(S.cpl)+', креативу й картки в них немає</small></span><span class="crs"><span>витрачено '+money(ks)+'</span></span></div>'}
   var anp=(X.meta&&X.meta.adNameProblems||[]).length;if(anp&&!ty)body+='<div class="mut" style="margin-top:10px">Оголошень із порушенням назви: '+num(anp)+'. Їх цифри можуть не потрапити до свого креативу.</div>';
