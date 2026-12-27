@@ -230,3 +230,4 @@ body.min .side .br{display:block}body.min .sct{display:none}body.min .side .sh{f
 .crz{color:var(--mute);font-size:14px;padding:12px 4px 2px}
 .rk .mc:not(.many) .mcc em{white-space:normal;line-height:1.2}
 #app .crls.mon .crw .crn b{white-space:nowrap}
+@media(max-width:820px){#app .rk .kl:has(>span+.pill){flex-wrap:wrap;row-gap:2px}#app .rk .kl:has(>span+.pill)>span:first-child{flex:1 1 0;min-width:min-content}}
