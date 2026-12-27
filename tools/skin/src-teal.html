@@ -3073,12 +3073,17 @@ function prNet(w,p){return p*(w.ch==='eu'?PRA.fx:1)/(1+w.vat)}
 function prEarn(w,p){return w.L&&p>0?w.L.a*prNet(w,p)+w.L.b:null}
 function prPc(w,p){var e=prEarn(w,p);return e==null?null:e/w.o.cost}
 /* Застосунок «Ціни й ціноутворення», крок 1 (Ігор 27.12): спершу канал, далі його товари з однією сумою комерційних витрат,
-   підказка, симулятор на товарі, чернетка змін, акт переоцінки й журнал. Лише пробна сторінка: чернетка й акти живуть у цьому браузері,
+   рекомендована ціна (лише від собівартості й витрат), симулятор на товарі, чернетка змін, акт переоцінки й журнал. Чернетка (спільна на канал), акти й журнал у базі (action_prices*); поки тестовий режим,
    назовні нічого не йде. Рахує база (tablo_price_calc): заробіток = a × ціна покупця + b; сторінка лише множить. */
-var PC=null,PCbusy=0,PCerr=0,PZ=null,PZsel={},PZsim=null,PZtm=0,PZgo=0;
-function pzGet(){if(!PZ){try{PZ=JSON.parse(localStorage.getItem('tabloPrAct')||'null')}catch(e){}if(!PZ||!PZ.d)PZ={ch:'',d:{},acts:[]}}return PZ}
-function pzSave(){try{localStorage.setItem('tabloPrAct',JSON.stringify(PZ))}catch(e){}}
-function pcLoad(){if(PC||PCbusy||PCerr||!window.__tabloPriceCalc)return;PCbusy=1;window.__tabloPriceCalc().then(function(b){PC=b;PCbusy=0;render()}).catch(function(){PCbusy=0;PCerr=1;render()})}
+var PC=null,PCbusy=0,PCerr=0,PZ=null,PZsel={},PZsim=null,PZtm=0,PZbusy=0,PZerr='',PZq=Promise.resolve(),PZa={};
+function pzGet(){if(!PZ){PZ={ch:'',d:{},acts:[],why:''};try{PZ.ch=localStorage.getItem('tabloPrCh')||''}catch(e){}}return PZ}
+function pzCall(n,a){return window[n]?window[n](a):Promise.reject(new Error('Немає зв’язку з базою'))}
+function pzTake(b){var z=pzGet();z.d={};(b.draft||[]).forEach(function(r){pzD(r.channel)[r.sku]=+r.new_price});z.acts=b.acts||[];z.ok=1}
+function pzLoad(force){if(PZbusy||(!force&&(pzGet().ok||PCerr)))return;PZbusy=1;pzCall('__tabloPrices').then(function(b){PZbusy=0;pzTake(b);render()}).catch(function(e){PZbusy=0;PCerr=/права|42501/.test((e&&e.message||'')+(e&&e.code||''))?2:1;render()})}
+/* зміни чернетки: одразу на екрані, у базу по черзі; не записалося — показуємо чому й читаємо чернетку з бази наново */
+function pzSet(ch,o){var D=pzD(ch),s={},n=0;Object.keys(o).forEach(function(k){var x=pzBy(ch+'|'+k),v=o[k]>0&&!(x&&o[k]===x.w.cur)?o[k]:null;if((D[k]||null)===v)return;if(v)D[k]=v;else delete D[k];s[k]=v;n++});if(n)pzPut({channel:ch,prices:s})}
+function pzPut(p){PZerr='';PZq=PZq.then(function(){return pzCall('__tabloPricesSave',p)}).catch(function(e){PZerr='Зміну не збережено. '+(e&&e.message||'');pzLoad(1)})}
+function pcLoad(){if(PC||PCbusy||PCerr||!window.__tabloPriceCalc)return;PCbusy=1;window.__tabloPriceCalc().then(function(b){PC=b;PCbusy=0;render()}).catch(function(e){PCbusy=0;PCerr=PCerr||(/права|42501/.test((e&&e.message||'')+(e&&e.code||''))?2:1);render()})}
 /* порядок і кольори каналів; назви дає база */
 var PZC=[{k:'allegro',c:'Allegro'},{k:'shop_pl',c:SHOP},{k:'tiktok',c:'TikTok Shop'},{k:'amazon_de',c:'Amazon'},{k:'shop_eu',c:SHOP,ring:1}];
 function pzChs(){return PZC.map(function(c){var r=((PC&&PC.rows)||[]).filter(function(x){return x.channel===c.k})[0];return {k:c.k,c:c.c,ring:c.ring,n:r?r.channel_name:c.k,eu:!!r&&r.currency==='EUR',eye:!!r&&r.price_set_by_eye}})}
@@ -3087,8 +3092,8 @@ function pzLim(){return PC.meta.params.min_earn_share}
 function pzZ(pc){return pc==null?'n':pc<0?'r':pc<pzLim()-.0005?'y':'g'}
 function pzPill(pc){return pc==null?'':'<span class="pill '+({r:'down',y:'wa',g:'up'})[pzZ(pc)]+'">'+(pc<0?'−':'')+nf(Math.abs(pc)*100,0)+' %</span>'}
 function pzD(ch){var z=pzGet();return z.d[ch]||(z.d[ch]={})}
-/* підказка бази: нижче межі підняти до неї; де ціну ставили на око, показуємо найнижчу допустиму */
-function pzHint(w){if(!(w.min>0))return null;var p=pr89(w.min);return w.code==='loss'||w.code==='raise'||!w.cur?{d:1,p:p,t:'щоб лишалося '+nf(pzLim()*100,0)+' % собівартості'}:w.eye?{d:0,p:p,t:'найнижча ціна, за якої лишається '+nf(pzLim()*100,0)+' % собівартості'}:null}
+/* рекомендована ціна: лише від собівартості й комерційних витрат (min_price бази), вгору до 8 чи 9; чинна ціна на неї не впливає */
+function pzHint(w){if(!(w.min>0))return null;var p=pr89(w.min),i=0,a;while(i++<40&&(a=pzAt(w,p))&&a.pc<pzLim()-.0005)p=pr89(p+1);return {d:!w.cur||w.code==='loss'||w.code==='raise'?1:0,p:p}}
 function pzRows(ch){var c=pzCh(ch);return PC.rows.filter(function(r){return r.channel===ch}).map(function(r){var N=function(v){return v==null?null:+v},w={c:c,r:r,cur:N(r.buyer_price),cost:N(r.cost_pln),min:N(r.min_price),code:r.hint_code,eye:r.price_set_by_eye,est:r.buyer_price_is_estimate};return {k:ch+'|'+r.sku,sku:r.sku,nm:r.name||pname(r.sku),cost:w.cost,bl:N(r.list_price),w:w,h:pzHint(w)}})
   .sort(function(a,b){var q=function(x){return x.h&&x.h.d>0?0:1};return q(a)-q(b)||a.nm.localeCompare(b.nm,'uk')})}
 function pzBy(k){var i=k.indexOf('|'),ch=k.slice(0,i);return pzRows(ch).filter(function(x){return x.k===k})[0]}
@@ -3097,27 +3102,27 @@ function pzAt(w,p){var r=w.r,b=+r.b;if(r.a==null||r.b==null||!w.cost||!(p>0))ret
   var e=+r.a*p+b,n=p*(w.c.eu?+PC.meta.eur_rate:1)/(1+r.vat_pct/100);return {n:n,e:e,com:n-w.cost-e,pc:e/w.cost}}
 function pzP(w){return w.cur?(w.est?'<span title="'+esc(w.r.buyer_price_source)+'">≈ ':'<span>')+mpM(w.cur,w.c)+'</span>':'—'}
 function pzE(a){return a?prM(a.e)+' '+pzPill(a.pc):'<span class="mut">немає даних</span>'}
-function pzNew(x){var v=+pzD(x.w.c.k)[x.sku];return v>0&&v!==x.w.cur?v:null}
+function pzNew(x){var v=+pzD(x.w.c.k)[x.sku];return v>0?v:null}
 function pzPack(ch){return pzRows(ch).filter(pzNew)}
 function pzInp(x){return '<input class="orin prin" type="number" min="0" step="1" inputmode="numeric" data-pzp="'+esc(x.k)+'" aria-label="Нова ціна: '+esc(x.nm)+'" value="'+(pzNew(x)||'')+'">'}
 function pzRow(x){var w=x.w,c=w.c,pn=' data-pn="m:'+esc(x.k)+'"',a=pzAt(w,w.cur),n=pzNew(x),h=x.h;
   return '<tr class="prr'+(PZsel[x.k]?' pmon':'')+'"><td class="pmc"><input type="checkbox" data-pzs="'+esc(x.k)+'" aria-label="Вибрати: '+esc(x.nm)+'"'+(PZsel[x.k]?' checked':'')+'></td><td class="orn"'+pn+' tabindex="0"><b>'+esc(x.nm)+'</b></td><td'+pn+'><b>'+pzP(w)+'</b></td><td'+pn+'>'+prM(x.cost)+'</td><td'+pn+'>'+(a?prM(a.com):'—')+'</td><td'+pn+'>'+pzE(a)+'</td>'+
-    '<td>'+(h?'<button type="button" class="orh'+(h.d?'':' z')+'" data-pz="h:'+esc(x.k)+'" title="'+esc(h.t)+'">'+(h.d>0?'↑ ':h.d<0?'↓ ':'від ')+mpM(h.p,c)+'</button>':'<span class="mut">—</span>')+'</td><td>'+pzInp(x)+'</td><td id="pzw_'+esc(x.k)+'">'+(n?pzE(pzAt(w,n)):'<span class="mut">—</span>')+'</td></tr>'}
+    '<td>'+(h?'<button type="button" class="orh'+(h.d?'':' z')+'" data-pz="h:'+esc(x.k)+'" title="Поставити як нову ціну">'+(h.d?'↑ ':'')+mpM(h.p,c)+'</button>':'<span class="mut">—</span>')+'</td><td>'+pzInp(x)+'</td><td id="pzw_'+esc(x.k)+'">'+(n?pzE(pzAt(w,n)):'<span class="mut">—</span>')+'</td></tr>'}
 function pzTable(ch){var c=pzCh(ch),L=pzRows(ch),n=L.filter(function(x){return PZsel[x.k]}).length,b=function(k,t){return '<button type="button" class="cbtn sm" data-pz="'+k+'">'+t+'</button>'};
-  return '<div class="card pzt"><div class="pzb">'+(n?'<b>Вибрано '+num(n)+'</b>'+b('mh','Взяти підказки')+b('m:-5','−5 %')+b('m:5','+5 %')+b('mx','Прибрати зміни'):'<span class="mut">'+(c.eye?'Ціни тут ставили на око, орієнтуйтеся на підказку. ':'')+'Позначте товари, щоб змінити ціни разом, або відкрийте товар і спробуйте свою ціну.</span>')+'</div>'+
-    '<div class="tw"><table class="ort prt"><tr><th class="pmc"><input type="checkbox" data-pzs="*" aria-label="Вибрати всі"'+(n&&n===L.length?' checked':'')+'></th><th>Товар</th><th>Ціна</th><th>Собівартість</th><th>Комерційні<br>витрати</th><th>Заробіток</th><th>Підказка</th><th>Нова ціна, '+(c.eu?'€':'zł')+'</th><th>Стане</th></tr>'+L.map(pzRow).join('')+'</table></div></div>'}
+  return (PZerr?'<div class="pzw" role="alert">'+esc(PZerr)+'</div>':'')+'<div class="card pzt"><div class="pzb">'+(n?'<b>Вибрано '+num(n)+'</b>'+b('mh','Взяти рекомендовані')+b('m:-5','−5 %')+b('m:5','+5 %')+b('mx','Прибрати зміни'):'<span class="mut">'+(c.eye?'Ціни тут ставили на око, дивіться на рекомендовану. ':'')+'Позначте товари, щоб змінити ціни разом, або відкрийте товар і спробуйте свою ціну.</span>')+'</div>'+
+    '<div class="tw"><table class="ort prt"><tr><th class="pmc"><input type="checkbox" data-pzs="*" aria-label="Вибрати всі"'+(n&&n===L.length?' checked':'')+'></th><th>Товар</th><th>Ціна</th><th>Собівартість</th><th>Комерційні<br>витрати</th><th>Заробіток</th><th>Рекомендована</th><th>Нова ціна, '+(c.eu?'€':'zł')+'</th><th>Стане</th></tr>'+L.map(pzRow).join('')+'</table></div></div>'}
 function pzBar(ch){var P=pzPack(ch);return P.length?'<div class="pzf"><span>'+num(P.length)+' '+plu(P.length,'зміна','зміни','змін')+' у чернетці</span><button type="button" class="cbtn" data-pz="wipe">Очистити</button><button type="button" class="cbb" data-pn="m:act">Переглянути зміни</button></div>':''}
-function pagePrices(){if(!window.__tabloPricesTest||!(window.TABLO_USER&&TABLO_USER.admin))return '<div class="card"><h3>Немає доступу до цін</h3><div class="mut">Доступ до цієї дії дає Ігор.</div></div>';
+function pagePrices(){if(!window.__tabloPricesTest||PCerr===2)return '<div class="card"><h3>Немає доступу до цін</h3><div class="mut">Доступ до цієї дії дає Ігор.</div></div>';
   if(PRmo==='promo'){ueLoad();costLoad();dtLoad();stLoad();if(!UE||!COST||!DT||!ST)return '<div class="card"><div class="mut">Завантаження даних…</div></div>'}
-  pcLoad();if(PCerr)return '<div class="card"><div class="mut">Не вдалося отримати дані. Оновіть сторінку за хвилину.</div></div>';
-  if(!PC)return '<div class="card"><div class="mut">Завантаження даних…</div></div>';
+  pcLoad();pzLoad();if(PCerr)return '<div class="card"><div class="mut">Не вдалося отримати дані. Оновіть сторінку за хвилину.</div></div>';
+  if(!PC||!pzGet().ok)return '<div class="card"><div class="mut">Завантаження даних…</div></div>';
   if(PRmo==='promo')return '<div class="mtop cttop"><button type="button" class="cbtn" data-pz="back">‹ Ціни</button>'+pmSteps()+'<span class="pill na">тест</span></div>'+pagePromo();
   var z=pzGet(),right='<button type="button" class="cbtn" data-pn="m:log">Журнал'+(z.acts.length?' · '+num(z.acts.length):'')+'</button><button type="button" class="cbtn" data-pn="m:all">Усі ціни</button><button type="button" class="cbtn" data-pz="promo">Акції</button>';
   if(!z.ch)return '<div class="pzh"><h3>З яким каналом працюємо?</h3><div class="pzr">'+right+'</div></div><div class="pzc">'+pzChs().map(function(c){var L=pzRows(c.k),u=L.filter(function(x){return x.h&&x.h.d}).length,n=pzPack(c.k).length;
-    return '<button type="button" class="card" data-pz="c:'+c.k+'"><b>'+mpDot(c)+c.n+'</b><span>'+num(L.length)+' '+plu(L.length,'товар','товари','товарів')+(u?', підказок '+num(u):'')+(n?', у чернетці '+num(n):'')+'</span></button>'}).join('')+'</div>';
+    return '<button type="button" class="card" data-pz="c:'+c.k+'"><b>'+mpDot(c)+c.n+'</b><span>'+num(L.length)+' '+plu(L.length,'товар','товари','товарів')+(u?', нижче рекомендованої '+num(u):'')+(n?', у чернетці '+num(n):'')+'</span></button>'}).join('')+'</div>';
   return '<div class="pzh"><div class="seg">'+pzChs().map(function(c){return '<button type="button" data-pz="c:'+c.k+'" class="'+(z.ch===c.k?'on':'')+'">'+mpDot(c)+c.n+'</button>'}).join('')+'</div><div class="pzr">'+right+'</div></div>'+pzTable(z.ch)+pzBar(z.ch)}
 /* ---- панель праворуч: товар із симулятором, перегляд чернетки, журнал ---- */
-function prTitle(k){if(k==='act')return 'Акт переоцінки, '+pzCh(pzGet().ch).n;if(k==='log')return 'Журнал переоцінок';if(k==='all')return 'Ціни по всіх каналах';if(k.slice(0,2)==='a|'){var a=pzGet().acts.filter(function(x){return String(x.n)===k.slice(2)})[0];return a?'Акт № '+a.n:'Акт'}return esc(pname(k.slice(k.indexOf('|')+1)))}
+function prTitle(k){if(k==='act')return 'Акт переоцінки, '+pzCh(pzGet().ch).n;if(k==='log')return 'Журнал переоцінок';if(k==='all')return 'Ціни по всіх каналах';if(k.slice(0,2)==='a|')return 'Акт № '+k.slice(2);return esc(pname(k.slice(k.indexOf('|')+1)))}
 function pzRange(x){var w=x.w,L=[w.cur,w.min,pzNew(x)].filter(function(v){return v>0});return [Math.max(1,Math.floor(Math.min.apply(null,L)*.7)),Math.ceil(Math.max.apply(null,L)*1.3)]}
 function pzSimOut(x,p){var w=x.w,c=w.c,a=pzAt(w,p),b=pzAt(w,w.cur);if(!a)return '<div class="mut">Не вистачає даних про витрати цього товару.</div>';
   var g=[['Собівартість',w.cost,'var(--h1)'],['Комерційні витрати',a.com,'var(--h2)'],['Заробіток',a.e,'var(--h8)']];
@@ -3127,43 +3132,47 @@ function pzSimOut(x,p){var w=x.w,c=w.c,a=pzAt(w,p),b=pzAt(w,w.cur);if(!a)return 
 function pzBody(x){var w=x.w,c=w.c,R=pzRange(x),n=pzNew(x),p=PZsim&&PZsim.k===x.k?PZsim.p:n||w.cur||(x.h&&x.h.p),pos=function(v){return ((v-R[0])/(R[1]-R[0])*100).toFixed(1)},mk=[[w.cur,'зараз']];if(w.min>0)mk.push([Math.ceil(w.min),'50 %']);
   return '<div class="card pzs"><div class="pzp"><label>Ціна, '+(c.eu?'€':'zł')+'<input class="orin" type="number" min="1" step="1" inputmode="numeric" data-pzv="'+esc(x.k)+'" value="'+p+'"></label><span id="pzd">'+pzDelta(x,p)+'</span></div>'+
     '<div class="simsl"><button type="button" class="simst" data-simst="-1" title="Мінус 1" aria-label="Мінус 1">−</button><div class="pzg"><input type="range" min="'+R[0]+'" max="'+R[1]+'" step="1" value="'+p+'" data-pzr="'+esc(x.k)+'" aria-label="Нова ціна"><div class="pzm">'+mk.filter(function(q){return q[0]>0}).map(function(q){return '<span class="'+(q[1]==='зараз'?'':'t')+'" style="left:'+pos(q[0])+'%">'+q[1]+'</span>'}).join('')+'</div></div><button type="button" class="simst" data-simst="1" title="Плюс 1" aria-label="Плюс 1">+</button></div>'+
-    '<div id="pzo">'+pzSimOut(x,p)+'</div><div class="pzn"><button type="button" class="cbb" data-pz="set:'+esc(x.k)+'">Додати до чернетки</button>'+(x.h&&x.h.p!==p?'<button type="button" class="cbtn" data-pz="try:'+esc(x.k)+'">Підказка: '+(x.h.d?'':'від ')+mpM(x.h.p,c)+'</button>':'')+(n?'<button type="button" class="cbtn" data-pz="del:'+esc(x.k)+'">Прибрати з чернетки</button>':'')+'</div>'+
-    (x.h?'<div class="mut">Підказка: '+esc(x.h.t)+'.</div>':'')+(w.est?'<div class="mut">Поточна ціна покупця приблизна: '+esc(w.r.buyer_price_source)+'.</div>':x.bl&&Math.abs(x.bl/w.cur-1)>.01?'<div class="mut">Закреслена ціна на сайті '+mpM(x.bl,c)+', рахуємо від чинної '+mpM(w.cur,c)+'.</div>':'')+'</div>'}
+    '<div id="pzo">'+pzSimOut(x,p)+'</div><div class="pzn"><button type="button" class="cbb" data-pz="set:'+esc(x.k)+'">Додати до чернетки</button>'+(x.h&&x.h.p!==p?'<button type="button" class="cbtn" data-pz="try:'+esc(x.k)+'">Рекомендована: '+mpM(x.h.p,c)+'</button>':'')+(n?'<button type="button" class="cbtn" data-pz="del:'+esc(x.k)+'">Прибрати з чернетки</button>':'')+'</div>'+
+    (x.h?'<div class="mut">Рекомендована ціна: собівартість, комерційні витрати й '+nf(pzLim()*100,0)+' % заробітку.</div>':'')+(w.est?'<div class="mut">Поточна ціна покупця приблизна: '+esc(w.r.buyer_price_source)+'.</div>':x.bl&&Math.abs(x.bl/w.cur-1)>.01?'<div class="mut">Закреслена ціна на сайті '+mpM(x.bl,c)+', рахуємо від чинної '+mpM(w.cur,c)+'.</div>':'')+'</div>'}
 function pzDelta(x,p){var c=x.w.cur,d=c&&p?(p/c-1)*100:0;return !c?'':Math.abs(d)<.5?'як зараз':'зараз '+mpM(c,x.w.c)+', '+(d>0?'+':'−')+nf(Math.abs(d),0)+' %'}
 function pzLines(L,ch,ed){var c=pzCh(ch);return '<div class="tw"><table class="ort prt"><tr><th>Товар</th><th>Було</th><th>Стало</th><th>Зміна</th><th>Заробіток</th>'+(ed?'<th></th>':'')+'</tr>'+L.map(function(q){var d=q.was?(q.now/q.was-1)*100:null;
   return '<tr class="prr"><td class="orn"><b>'+esc(q.nm)+'</b></td><td>'+(q.was?mpM(q.was,c):'—')+'</td><td><b>'+mpM(q.now,c)+'</b></td><td>'+(d==null?'—':(d>0?'+':'−')+nf(Math.abs(d),0)+' %')+'</td><td>'+(q.e==null?'—':prM(q.e)+' '+pzPill(q.pc))+'</td>'+(ed?'<td><button type="button" class="cbtn sm" data-pz="del:'+esc(ch+'|'+q.sku)+'">Прибрати</button></td>':'')+'</tr>'}).join('')+'</table></div>'}
-function pzAct(ch){return pzPack(ch).map(function(x){var n=pzNew(x),a=pzAt(x.w,n);return {sku:x.sku,nm:x.nm,was:x.w.cur,now:n,hint:x.h?x.h.p:null,cost:x.cost,e:a?a.e:null,pc:a?a.pc:null}})}
+function pzAct(ch){return pzPack(ch).map(function(x){var n=pzNew(x),a=pzAt(x.w,n);return {sku:x.sku,nm:x.nm,was:x.w.cur,now:n,cost:x.cost,e:a?a.e:null,pc:a?a.pc:null}})}
 function pzWhen(t){var d=new Date(t),z=function(n){return (n<10?'0':'')+n};return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+', '+z(d.getHours())+':'+z(d.getMinutes())}
 function pzAll(){var C=pzChs(),M={},K=[];C.forEach(function(c){pzRows(c.k).forEach(function(x){if(!M[x.sku]){M[x.sku]={nm:x.nm,c:{}};K.push(x.sku)}M[x.sku].c[c.k]=x.w})});K.sort(function(a,b){return M[a].nm.localeCompare(M[b].nm,'uk')});var g=function(k,c){var w=M[k].c[c.k];return w?pzP(w):'—'};
   return '<div class="card mqw"><div class="mqm">'+K.map(function(k){return '<div><h4>'+esc(M[k].nm)+'</h4>'+C.map(function(c){return '<p><span>'+mpDot(c)+' '+c.n+'</span><b>'+g(k,c)+'</b></p>'}).join('')+'</div>'}).join('')+'</div><div class="tw"><table class="mqtb mqp"><tr><th>Товар</th>'+C.map(function(c){return '<th>'+mpDot(c)+' '+c.n+'</th>'}).join('')+'</tr>'+K.map(function(k){return '<tr><td>'+esc(M[k].nm)+'</td>'+C.map(function(c){return '<td><b>'+g(k,c)+'</b></td>'}).join('')+'</tr>'}).join('')+'</table></div></div>'}
 function prBody(k){var z=pzGet(),none='<div class="card"><div class="mut">Немає даних.</div></div>',L,a,low;if(!PC)return none;
   if(k==='all')return pzAll();
-  if(k==='log')return z.acts.length?'<div class="pzj">'+z.acts.map(function(a){return '<button type="button" class="card" data-pn="m:a|'+a.n+'"><b>№ '+a.n+', '+pzCh(a.ch).n+'</b><span>'+num(a.rows.length)+' '+plu(a.rows.length,'товар','товари','товарів')+'</span><small>'+pzWhen(a.at)+', '+esc(a.who)+'</small></button>'}).join('')+'</div>':'<div class="card"><div class="mut">Актів ще немає.</div></div>';
-  if(k.slice(0,2)==='a|'){a=z.acts.filter(function(x){return String(x.n)===k.slice(2)})[0];if(!a)return none;
-    return '<div class="card"><div class="pzo"><div><span>Канал</span><b>'+pzCh(a.ch).n+'</b></div><div><span>Коли</span><b>'+pzWhen(a.at)+'</b></div><div><span>Підписує</span><b>'+esc(a.who)+'</b></div></div>'+(a.why?'<p>Причина ціни нижче 50 %: '+esc(a.why)+'</p>':'')+'<div class="pzw n">Тестовий акт: у BaseLinker нічого не надіслано.</div></div><div style="height:16px"></div><div class="card">'+pzLines(a.rows,a.ch)+'</div>'}
+  if(k==='log')return z.acts.length?'<div class="pzj">'+z.acts.map(function(a){return '<button type="button" class="card" data-pn="m:a|'+a.act_id+'"><b>№ '+a.act_id+', '+pzCh(a.channel).n+'</b><span>'+num(a.lines_count)+' '+plu(a.lines_count,'товар','товари','товарів')+'</span><small>'+pzWhen(a.signed_at)+', '+esc(a.signed_name||'')+'</small></button>'}).join('')+'</div>':'<div class="card"><div class="mut">Актів ще немає.</div></div>';
+  if(k.slice(0,2)==='a|'){var id=k.slice(2);a=PZa[id];if(!a){PZa[id]={wait:1};pzCall('__tabloPricesAct',+id).then(function(b){PZa[id]=b||{err:1};render()}).catch(function(){PZa[id]={err:1};render()});a=PZa[id]}
+    if(a.wait)return '<div class="card"><div class="mut">Завантаження даних…</div></div>';if(a.err)return none;
+    var rs=a.reason||(a.lines||[]).map(function(l){return l.reason}).filter(Boolean)[0];
+    return '<div class="card"><div class="pzo"><div><span>Канал</span><b>'+pzCh(a.channel).n+'</b></div><div><span>Коли</span><b>'+pzWhen(a.signed_at)+'</b></div><div><span>Підписує</span><b>'+esc(a.signed_name||'')+'</b></div></div>'+(rs?'<p>Причина ціни нижче 50 %: '+esc(rs)+'</p>':'')+(a.mode==='тест'?'<div class="pzw n">Тестовий акт: у BaseLinker нічого не надіслано.</div>':'')+'</div><div style="height:16px"></div><div class="card">'+pzLines((a.lines||[]).map(function(l){return {sku:l.sku,nm:l.name||pname(l.sku),was:+l.price_before||null,now:+l.price_after,e:l.earn_after_pln==null?null:+l.earn_after_pln,pc:l.earn_after_pct==null?null:l.earn_after_pct/100}}),a.channel)+'</div>'}
   if(k==='act'){L=z.ch?pzAct(z.ch):[];if(!L.length)return '<div class="card"><div class="mut">Змін у чернетці немає.</div></div>';low=L.some(function(q){return q.pc!=null&&q.pc<pzLim()-.0005});
-    return '<div class="card">'+pzLines(L,z.ch,1)+(low?'<label class="pzy">Чому ціна нижче 50 %?<input class="orin" type="text" data-pzy="1" value="'+esc(z.why||'')+'"></label>':'')+'<div class="pzn"><button type="button" class="cbb" data-pz="send"'+(low&&!String(z.why||'').trim()?' disabled':'')+'>Відправити в BaseLinker</button><span class="mut">Тестовий режим: створиться акт, ціни в каналі не зміняться.</span></div></div>'}
+    return (z.err?'<div class="pzw" role="alert">'+esc(z.err)+'</div>':'')+'<div class="card">'+pzLines(L,z.ch,1)+(low?'<label class="pzy">Чому ціна нижче 50 %?<input class="orin" type="text" data-pzy="1" value="'+esc(z.why||'')+'"></label>':'')+'<div class="pzn"><button type="button" class="cbb" data-pz="send"'+(z.go||low&&!String(z.why||'').trim()?' disabled':'')+'>Відправити в BaseLinker</button><span class="mut">Тестовий режим: створиться акт, ціни в каналі не зміняться.</span></div></div>'}
   a=pzBy(k);return a?pzBody(a):none}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pz]');if(!b||b.disabled)return;var v=b.getAttribute('data-pz'),i=v.indexOf(':'),k=i<0?v:v.slice(0,i),q=i<0?'':v.slice(i+1),z=pzGet(),x,D;clearTimeout(PZtm);
-  if(k==='promo')PRmo='promo';else if(k==='back')PRmo='price';else if(k==='c'){z.ch=q;PZsel={}}
-  else if(k==='h'){x=pzBy(q);pzD(x.w.c.k)[x.sku]=x.h.p}
+  var O={},one=function(x,p){O[x.sku]=p;pzSet(x.w.c.k,O)};
+  if(k==='promo')PRmo='promo';else if(k==='back')PRmo='price';else if(k==='c'){z.ch=q;PZsel={};PZerr='';z.err='';z.why='';try{localStorage.setItem('tabloPrCh',q)}catch(e){}}
+  else if(k==='h'){x=pzBy(q);one(x,x.h.p)}
   else if(k==='try'){x=pzBy(q);PZsim={k:q,p:x.h.p}}
-  else if(k==='set'){x=pzBy(q);D=+document.querySelector('[data-pzv]').value;if(!(D>0))return;if(D===x.w.cur)delete pzD(x.w.c.k)[x.sku];else pzD(x.w.c.k)[x.sku]=D;PZsim=null}
-  else if(k==='del'){x=pzBy(q);delete pzD(x.w.c.k)[x.sku];PZsim=null}
-  else if(k==='mh'||k==='m'||k==='mx'){pzRows(z.ch).forEach(function(x){if(!PZsel[x.k])return;D=pzD(z.ch);if(k==='mx')delete D[x.sku];else if(k==='mh'){if(x.h&&(x.h.d||!x.w.cur))D[x.sku]=x.h.p}else{var p=pzNew(x)||x.w.cur;if(p)D[x.sku]=pr89(p*(1+q/100),q<0)}})}
-  else if(k==='wipe'){orAsk('Очистити чернетку?','Усі нові ціни каналу '+pzCh(z.ch).n+' зникнуть.','','Очистити',function(){z.d[z.ch]={};pzSave();render()});return}
-  else if(k==='send'){var L=pzAct(z.ch);if(!L.length)return;var U=window.TABLO_USER||{},a={n:(z.acts[0]?z.acts[0].n:0)+1,at:Date.now(),who:U.name||U.full_name||'Ви',ch:z.ch,why:z.why||'',rows:L};z.acts.unshift(a);z.d[z.ch]={};z.why='';PZsel={};pzSave();render();
-    var g=document.createElement('button');g.setAttribute('data-pn','m:a|'+a.n);g.hidden=true;(document.querySelector('#pnl .pnlb')||document.body).appendChild(g);g.click();return}
-  pzSave();render()});
+  else if(k==='set'){x=pzBy(q);D=+document.querySelector('[data-pzv]').value;if(!(D>0))return;one(x,D);PZsim=null}
+  else if(k==='del'){x=pzBy(q);one(x,null);PZsim=null}
+  else if(k==='mh'||k==='m'||k==='mx'){pzRows(z.ch).forEach(function(x){if(!PZsel[x.k])return;var p=pzNew(x)||x.w.cur;if(k==='mx')O[x.sku]=null;else if(k==='mh'){if(x.h)O[x.sku]=x.h.p}else if(p)O[x.sku]=pr89(p*(1+q/100),q<0)});pzSet(z.ch,O)}
+  else if(k==='wipe'){orAsk('Очистити чернетку?','Усі нові ціни каналу '+pzCh(z.ch).n+' зникнуть.','','Очистити',function(){z.d[z.ch]={};pzPut({channel:z.ch,clear:true});render()});return}
+  else if(k==='send'){if(z.go||!pzPack(z.ch).length)return;z.go=1;z.err='';PZerr='';var ch=z.ch,why=String(z.why||'').trim();render();
+    PZq.then(function(){if(PZerr)throw new Error(PZerr);return pzCall('__tabloPricesSign',{channel:ch,reason:why||null})}).then(function(r){z.go=0;z.why='';PZsel={};z.d[ch]={};pzLoad(1);render();
+      var g=document.createElement('button');g.setAttribute('data-pn','m:a|'+r.act_id);g.hidden=true;(document.querySelector('#pnl .pnlb')||document.body).appendChild(g);g.click()}).catch(function(e){z.go=0;z.err=e&&e.message||'Акт не створено. Спробуйте ще раз.';pzLoad(1);render()});return}
+  render()});
 function pzMove(k,p,from){var x=pzBy(k),o=document.getElementById('pzo'),v=document.querySelector('[data-pzv]'),r=document.querySelector('[data-pzr]');if(!x||!o)return;PZsim={k:k,p:p};if(from!=='v'&&v)v.value=p;if(from!=='r'&&r)r.value=p;o.innerHTML=p>0?pzSimOut(x,p):'';document.getElementById('pzd').textContent=pzDelta(x,p)}
 document.addEventListener('input',function(e){var t=e.target,k;if(!t.getAttribute)return;
   if(k=t.getAttribute('data-pzr'))pzMove(k,+t.value,'r');else if(k=t.getAttribute('data-pzv'))pzMove(k,+t.value,'v');
   else if(k=t.getAttribute('data-pzp')){var x=pzBy(k),c=document.getElementById('pzw_'+k);if(x&&c)c.innerHTML=+t.value>0?pzE(pzAt(x.w,+t.value)):'<span class="mut">—</span>'}
-  else if(t.hasAttribute('data-pzy')){pzGet().why=t.value;pzSave();var b=document.querySelector('[data-pz="send"]');if(b)b.disabled=!t.value.trim()}});
+  else if(t.hasAttribute('data-pzy')){pzGet().why=t.value;var b=document.querySelector('[data-pz="send"]');if(b)b.disabled=!t.value.trim()}});
 /* перемальовуємо трохи згодом, щоб клік по кнопці одразу після поля не загубився */
 document.addEventListener('change',function(e){var t=e.target,k;if(!t.getAttribute)return;
   if(k=t.getAttribute('data-pzs')){if(k==='*')pzRows(pzGet().ch).forEach(function(x){if(t.checked)PZsel[x.k]=1;else delete PZsel[x.k]});else if(t.checked)PZsel[k]=1;else delete PZsel[k];render();return}
-  if(!(k=t.getAttribute('data-pzp')))return;var x=pzBy(k),D=pzD(x.w.c.k);if(+t.value>0&&+t.value!==x.w.cur)D[x.sku]=+t.value;else delete D[x.sku];pzSave();
+  if(!(k=t.getAttribute('data-pzp')))return;var x=pzBy(k),O={};O[x.sku]=+t.value>0?+t.value:null;pzSet(x.w.c.k,O);
   clearTimeout(PZtm);PZtm=setTimeout(function(){var a=document.activeElement,y=a&&a.getAttribute&&a.getAttribute('data-pzp'),val=y&&a.value;render();if(y)Array.prototype.forEach.call(document.querySelectorAll('[data-pzp]'),function(g){if(g.getAttribute('data-pzp')===y){g.value=val;g.focus()}})},250)});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('.prr td[data-pn]'))e.target.click()});
 /* Вкладка «Акції» (23.12): кроки 1–6 з розділу 11 логіки, розрахунок за розділом 12 методики. Лише пробна сторінка: нічого не пише й не відправляє.
