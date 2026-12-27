@@ -42,7 +42,7 @@ function vCode(e){show('<form id="fc"><div style="font-size:14px;margin-bottom:8
 function send(){show('<div class="m">Надсилаємо код…</div>');req('POST','/auth/v1/otp',{email:mail,create_user:true}).then(function(){vCode()}).catch(function(er){vMail(er.status===429?'Забагато спроб. Зачекайте хвилину.':esc(er.message))})}
 function check(code){show('<div class="m">Перевіряємо код…</div>');req('POST','/auth/v1/verify',{type:'email',email:mail,token:code}).then(function(b){go(keep(b))}).catch(function(){vCode('Код не підійшов або застарів. Спробуйте ще раз.')})}
 var TOK=null;
-var KNOWN={'b13364a1-04fc-4d07-86dd-0cfa440e04a7':{name:'Claude',host:'claude.ai',can:'читання й чернетка замовлення товару, якщо у вас є на неї право'}};
+var KNOWN={'b13364a1-04fc-4d07-86dd-0cfa440e04a7':{name:'Claude',host:'claude.ai'}};
 /* назва без керівних і невидимих знаків, що перевертають або ховають текст */
 function plain(t,n){t=String(t==null?'':t).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t}
 function dest(uri){var u;try{u=new URL(uri)}catch(e){return null}
@@ -59,7 +59,7 @@ function go(s){TOK=s.access_token;
       if(!to){msg('Застосунок не вказав безпечної адреси повернення. Доступ не надано.');return}
       var who=kn?kn.name:plain(cl.name,60)||'Застосунок без назви';
       show('<div class="who" style="font-size:16px;margin-bottom:14px"><b>'+esc(who)+'</b> просить доступ до Платформи.</div>'+
-        '<div class="box"><div><span class="m">Доступ:</span> <b>'+(kn?kn.can:'лише читання')+'</b></div><div><span class="m">Куди підуть дані:</span> <b>'+esc(to.text)+'</b></div><div><span class="m">Ви увійшли як</span> <b>'+esc(u.email||(d.user&&d.user.email))+'</b></div></div>'+
+        '<div class="box"><div><span class="m">Доступ:</span> <b>лише читання</b></div><div><span class="m">Куди підуть дані:</span> <b>'+esc(to.text)+'</b></div><div><span class="m">Ви увійшли як</span> <b>'+esc(u.email||(d.user&&d.user.email))+'</b></div></div>'+
         (kn?'':'<div class="w">Назву застосунок указав сам, ми її не перевіряли. Підтверджуйте, лише якщо підключаєте його самі.</div>')+
         '<div class="e"></div><button class="b" data-a="ok">Дозволити</button><button class="b2" data-a="no">Відхилити</button>'+
         '<div style="margin-top:14px"><button class="l" data-a="out">Це не я, увійти з іншою поштою</button></div>')})
