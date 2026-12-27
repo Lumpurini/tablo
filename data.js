@@ -8,7 +8,7 @@
   var API = 'https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_data';
   var KEY = 'sb_publishable_9I_7JlSOJ67bfE-HgQh5yg_3px6bAft';
   var STORE = 'lumpurini_tablo_password';
-  var API_CRE = 'https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_creatives';
+  var API_CRE = 'https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_creatives_analysis';
   var lastPw = '';
   // Заголовки для функцій бази: відкритий ключ + токен людини, яка ввійшла (вхід кодом на пошту).
   function hdr() {
