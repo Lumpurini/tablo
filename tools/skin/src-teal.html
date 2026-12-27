@@ -3093,7 +3093,7 @@ function pzZ(pc){return pc==null?'n':pc<0?'r':pc<pzLim()-.0005?'y':'g'}
 function pzPill(pc){return pc==null?'':'<span class="pill '+({r:'down',y:'wa',g:'up'})[pzZ(pc)]+'">'+(pc<0?'−':'')+nf(Math.abs(pc)*100,0)+' %</span>'}
 function pzD(ch){var z=pzGet();return z.d[ch]||(z.d[ch]={})}
 /* рекомендована ціна: лише від собівартості й комерційних витрат (min_price бази), вгору до 8 чи 9; чинна ціна на неї не впливає */
-function pzHint(w){if(!(w.min>0))return null;var p=pr89(w.min),i=0,a;while(i++<40&&(a=pzAt(w,p))&&a.pc<pzLim()-.0005)p=pr89(p+1);return {d:!w.cur||w.code==='loss'||w.code==='raise'?1:0,p:p}}
+function pzHint(w){if(!(w.min>0))return null;var g=+w.r.recommended_price||0,p=g||pr89(w.min),i=0,a;while(!g&&i++<40&&(a=pzAt(w,p))&&a.pc<pzLim()-.0005)p=pr89(p+1);return {d:!w.cur||w.code==='loss'||w.code==='raise'?1:0,p:p}}
 function pzRows(ch){var c=pzCh(ch);return PC.rows.filter(function(r){return r.channel===ch}).map(function(r){var N=function(v){return v==null?null:+v},w={c:c,r:r,cur:N(r.buyer_price),cost:N(r.cost_pln),min:N(r.min_price),code:r.hint_code,eye:r.price_set_by_eye,est:r.buyer_price_is_estimate};return {k:ch+'|'+r.sku,sku:r.sku,nm:r.name||pname(r.sku),cost:w.cost,bl:N(r.list_price),w:w,h:pzHint(w)}})
   .sort(function(a,b){var q=function(x){return x.h&&x.h.d>0?0:1};return q(a)-q(b)||a.nm.localeCompare(b.nm,'uk')})}
 function pzBy(k){var i=k.indexOf('|'),ch=k.slice(0,i);return pzRows(ch).filter(function(x){return x.k===k})[0]}
