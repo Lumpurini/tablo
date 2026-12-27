@@ -217,6 +217,17 @@ body.min .side .br{display:block}body.min .sct{display:none}body.min .side .sh{f
 #app .rks .card .kl{align-items:flex-start;line-height:1.35}#app .rks .card .kl>span:first-child{white-space:normal!important;overflow:visible;text-overflow:clip}
 #app .orgz td{background:var(--panel2)!important;color:var(--fg)!important}#app .rks.g4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1100px){#app .rks.g4{grid-template-columns:1fr 1fr}}
 /* креативи, «Гроші»: сума не налазить на назву */
-#app:has([data-set="cvw=g"].on) .crw{grid-template-columns:118px minmax(0,1fr) auto}#app:has([data-set="cvw=g"].on) .crw .crn b{font-size:24px}
-@media(max-width:820px){#app:has([data-set="cvw=g"].on) .crw{grid-template-columns:84px minmax(0,1fr)}#app:has([data-set="cvw=g"].on) .crw .crn b{font-size:18px}.rk .mc:not(.many) .mcc em{white-space:normal;line-height:1.2}}
+#app .crls.mon .crw{grid-template-columns:118px minmax(0,1fr) auto}#app .crls.mon .crw .crn b{font-size:24px}
+@media(max-width:820px){#app .crls.mon .crw{grid-template-columns:84px minmax(0,1fr)}#app .crls.mon .crw .crn b{font-size:18px}.rk .mc:not(.many) .mcc em{white-space:normal;line-height:1.2}}
 @media(max-width:820px){.t1 .mcc.k1 em,.t2 .mcc.k1 em{transform:translateX(-6px)}}
+/* два чемпіонати роликів (Ігор 27.12) */
+#app .crw.rkd{grid-template-columns:38px 76px minmax(0,1fr) auto;padding-left:14px;gap:6px 14px}#app .crw.rkd.mon{grid-template-columns:38px 108px minmax(0,1fr) auto!important}.crw.rkd .crn b{font-size:24px!important}
+.crp{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:500;color:var(--mute);background:var(--panel2)}.crp.t3{background:var(--c-sales);color:var(--onM);font-weight:600}
+.crw.rkd .crs{display:grid;gap:3px;justify-items:end;text-align:right}.crw.rkd .crs b{font-weight:500;font-size:14px;color:var(--fg);white-space:nowrap}.crw.rkd .crs span{font-size:13px;color:var(--mute);white-space:nowrap}
+.crrk .crbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.crb{background:var(--off);border-radius:20px;padding:16px 20px;display:grid;gap:4px}.crb>span,.crhp>span{color:var(--mute);font-size:14px}.crb>b{font-size:34px;font-weight:500;letter-spacing:-.03em}.crb>b small{font-size:16px;color:var(--mute);letter-spacing:0;font-weight:400}.crb em{font-style:normal;font-size:15px}.crb em.neg{color:var(--bad)}
+.crsg{display:grid;gap:12px;margin-top:16px;justify-items:start}.crsg .st{font-size:14px;margin:0}.crhp{display:grid;gap:4px}.crhp b{font-size:24px;font-weight:500}.crhp small{color:var(--mute);font-size:13px}
+@media(max-width:820px){#app .crw.rkd{grid-template-columns:30px 46px minmax(0,1fr)!important;gap:4px 10px;padding:12px}#app .crw.rkd.mon{grid-template-columns:30px 76px minmax(0,1fr)!important}.crw.rkd .crn b{font-size:17px!important}.crp{width:28px;height:28px;font-size:13px}.crw.rkd .crs{grid-column:3;justify-items:start;text-align:left}}
+.crz{color:var(--mute);font-size:14px;padding:12px 4px 2px}
+.rk .mc:not(.many) .mcc em{white-space:normal;line-height:1.2}
+#app .crls.mon .crw .crn b{white-space:nowrap}
+@media(max-width:820px){#app .rk .kl:has(>span+.pill){flex-wrap:wrap;row-gap:2px}#app .rk .kl:has(>span+.pill)>span:first-child{flex:1 1 0;min-width:min-content}}
