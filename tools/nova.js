@@ -263,7 +263,7 @@ function crWeak(c){if(crFew(c))return '';var A=c.analysis||{},P=A.period||{},AS=
 function crKat(c){return c.adKind==='каталог'}
 function crTags(c,li){var a=c.analysis||{},h='';if(c.pair)h+='<span class="st"'+tipAttr('Пара',[],'Одне оголошення зібране з двох роликів'+(c.pairCodes?' ('+c.pairCodes.join(' і ')+')':'')+'. Цифри спільні, між роликами не діляться')+'>пара</span>';if(c.cardMissing)h+='<span class="st wa">без картки</span>';
   if(crStop(c))h+='<span class="st bad">'+esc(ST_UA[c.status]||'зупинено')+'</span>';
-  if(c.ranking&&c.ranking.signal&&(!li||crSigNow(c)))h+=crSig(c);else if(c.ranking&&!c.ranking.signal&&c.ranking.profitMark==='біля нуля')h+='<span class="st">біля нуля</span>';else if(crFew(c)||c.ranking&&c.ranking.smallData)h+='<span class="st">мало даних</span>';else if(a.stateUa)h+='<span class="st'+(/winner|sells/.test(a.state||'')?' on':'')+'">'+esc(a.stateUa)+'</span>';
+  if(c.ranking&&c.ranking.signal&&(!li||crSigNow(c)))h+=crSig(c);else if(c.ranking&&!c.ranking.signal&&c.ranking.profitMark==='біля нуля')h+='<span class="st">біля нуля</span>';else if(crFew(c)||c.ranking&&c.ranking.smallData)h+='<span class="st">мало даних</span>';else if(a.stateUa&&!(li&&/^(sells_3plus|winner_candidate)$/.test(a.state||'')&&!(+(crRk(c)||{}).orders>=3)))h+='<span class="st'+(/winner|sells/.test(a.state||'')?' on':'')+'">'+esc(a.stateUa)+'</span>';
   return h}
 function crDays(c,from,to){return (c.days||[]).filter(function(d){return (!from||d.day>=from)&&(!to||d.day<=to)})}
 function crSpark(c,r){var D0=crDays(c,r.from,r.to);if(D0.length<14)return '';var B=[];
