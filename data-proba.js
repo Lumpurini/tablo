@@ -222,6 +222,11 @@
     });
   };
 
+  // Застосунок «Ціни й ціноутворення»: чернетка, підпис тестового акта, журнал (назовні нічого не йде).
+  window.__tabloPrices = function () { return rpcJ('action_prices', {}); };
+  window.__tabloPricesSave = function (p) { return rpcJ('action_prices_draft_save', { p: p }); };
+  window.__tabloPricesSign = function (p) { return rpcJ('action_prices_sign', { p: p }); };
+  window.__tabloPricesAct = function (id) { return rpcJ('action_prices_act', { p_act_id: id }); };
   // Застосунок «Ціни й ціноутворення»: розрахунок по товару й каналу (tablo_price_calc, лише читання).
   window.__tabloPriceCalc = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_price_calc', {
