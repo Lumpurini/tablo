@@ -222,6 +222,15 @@
     });
   };
 
+  // Застосунок «Ціни й ціноутворення»: розрахунок по товару й каналу (tablo_price_calc, лише читання).
+  window.__tabloPriceCalc = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_price_calc', {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('price_calc'); });
+    });
+  };
+
   // «Ціни й націнка»: звичайні ціни з BaseLinker по каналах і собівартість останньої партії (tablo_prices, лише читання).
   window.__tabloPriceList = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_prices', {
