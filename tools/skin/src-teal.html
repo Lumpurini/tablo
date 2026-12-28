@@ -2141,7 +2141,7 @@ function abcCur(all,RW,p){ABCCUR=null;var cm=curM();if(p===cm)return;
   var t=L.reduce(function(s,o){return s+o.e},0);if(!(t>0))return;L.sort(function(a,b){return b.e-a.e});var c=0,Z={};
   L.forEach(function(o){var sh=c/t*100;Z[o.k]=(!o.sold||o.e<=0)?'C':sh<70?'A':sh<90?'B':'C';c+=o.e});ABCCUR=Z}
 function abcArr(o){if(!ABCCUR||S.tab!=='abc'||!o.z)return '';var z=ABCCUR[o.k];if(!z||z===o.z)return '';var up=z<o.z;
-  return ' <span class="abar '+(up?'abu':'abd')+'"'+tipAttr('Цей місяць',[['Зона за вибраний період',o.z,''],['Зона цього місяця',z,'']])+'>'+'<i class="abat"></i>цього місяця '+z+'</span>'}
+  return ' <span class="abar"'+tipAttr('Цей місяць',[['Зона за вибраний період',o.z,''],['Зона цього місяця',z,'']])+'>'+'<i class="z'+z+'"></i>зараз зона '+z+'</span>'}
 /* ---------- Тривоги: дані бота тривог (tablo_alerts, Архітектор 2, 09.12) ---------- */
 var AL3=null,AL3busy=0,AL3err=0;
 function al3Load(){if(AL3||AL3busy||AL3err||!window.__tabloAlertsBot)return;AL3busy=1;window.__tabloAlertsBot().then(function(b){AL3=b;AL3busy=0;render()}).catch(function(){AL3busy=0;AL3err=1;render()})}
@@ -2168,7 +2168,7 @@ function al3Row(a){var f=a.facts||{},r=a.rule_code,x='',v='',vs='',go=null,g='';
   return '<div class="alr"'+(go?' data-go="'+go+'"':'')+'><div class="alx"><b><span class="atp'+(a.closed_at?' cls':a.level==='горить'?' hot':'')+'">'+(a.closed_at?'Закрилась':a.level==='горить'?'Горить':'Увага')+'</span> '+esc(a.object_name)+(/^ad_/.test(r)&&(f.channel||f.platform)&&String(a.object_name).indexOf(f.channel||f.platform)<0?' <span class="crpl">'+esc(f.channel||f.platform)+'</span>':'')+'</b><span>'+esc(x)+'</span><span class="alw">'+esc(when)+'</span></div><div class="alm">'+esc(v)+'<small>'+esc(vs)+'</small></div>'+(g?'<span class="alg">'+g+' →</span>':'')+'</div>'}
 function al3Stones(R){var A=(AL3.abc||{}),f=((AL3.active||[]).filter(function(a){return a.rule_code==='abc_stones'})[0]||{}).facts||A,L=f.stones||(A.items||[]).filter(function(x){return x.zone==='C'&&!x.excluded}),ex=f.excluded||(A.items||[]).filter(function(x){return x.excluded});
   var h='<div class="mut" style="margin-bottom:6px">'+num(f.c_count)+' із '+num(f.counted)+' товарів у зоні C за '+(f.period?gSpan(f.period):'3 закриті місяці')+'. Увага, коли більше '+num(f.warn_share_pct||20)+' %, горить, коли більше '+num(f.fire_share_pct||35)+' %.</div><div class="alst">';
-  h+=L.map(function(o){var tr=o.trend==='вище'?' <span class="abar abu"><i class="abat"></i>цього місяця '+o.zone_now+'</span>':o.trend==='нижче'?' <span class="abar abd"><i class="abat"></i>цього місяця '+o.zone_now+'</span>':'';
+  h+=L.map(function(o){var tr=o.trend==='вище'||o.trend==='нижче'?' <span class="abar"><i class="z'+o.zone_now+'"></i>зараз зона '+o.zone_now+'</span>':'';
     return '<div class="alr" data-go="card=p:'+esc(o.sku)+'"><div class="alx"><b>'+esc(o.name)+tr+'</b><span>'+num(o.units)+' шт за 3 місяці · цього місяця '+num(o.units_now)+' шт</span></div><div class="alm">'+zl(o.earn_pln)+'<small>заробіток за 3 місяці</small></div><span class="alg">Картка товару →</span></div>'}).join('')+'</div>';
   if(ex.length)h+='<div class="mut" style="margin-top:10px">Не рахуємо, бо товару більшу частину часу не було на складі: '+ex.map(function(o){return esc(o.name)}).join(', ')+'.</div>';
   return h}
