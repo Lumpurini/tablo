@@ -176,8 +176,7 @@ body.min .side .br{display:block}body.min .sct{display:none}body.min .side .sh{f
 @container (max-width:760px){.a9w{grid-template-columns:minmax(0,1fr)}.a9g{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.a9t{grid-column:span 2}.a9g>:nth-last-child(2):nth-child(4),.a9g>:nth-last-child(1):nth-child(5),.a9g>:nth-last-child(4):first-child,.a9g>:nth-last-child(4):first-child~*{grid-column:span 3}.a9t{padding:15px 16px!important}.a9t .kv{font-size:23px}}
 @container (max-width:420px){.a9g .a9t{grid-column:span 3!important}.a9g>:nth-last-child(odd):first-child{grid-column:1/-1!important}.a9b{padding:18px 16px 12px!important}.a9v b{font-size:15px}.a9n{flex-wrap:wrap;gap:4px 8px}}
 /* позначка зони в ABC */
-.abar,body.dark .abar{font-size:13px;font-weight:500;padding:3px 10px}.abar.abd,body.dark .abar.abd{background:#ffb4a8;color:#4a120b}.abar.abu,body.dark .abar.abu{background:#c5dc9f;color:#20310a}
-:root[data-rt=light] .abar.abd{background:#f6cfc8;color:#7c1f14}:root[data-rt=light] .abar.abu{background:#dbe9c3;color:#2f5010}
+.abar,body.dark .abar{display:inline-flex;align-items:center;gap:6px;margin-left:12px;padding:0;background:none;color:var(--fg);font-size:13px;font-weight:400}.abar i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--c-prev) 55%,var(--fg))}.abar .zA{background:var(--h8)}.abar .zB{background:var(--h2)}
 /* логотип у головному кольорі */
 .scb{background:linear-gradient(150deg,var(--hA),var(--hB))!important}
 .per{font-size:15px;margin:0 0 14px}.per span{color:var(--mute);margin-left:10px}.ph .per{margin:4px 0 0;font-size:14.5px;opacity:.9}.ph .per span{color:inherit;opacity:.8}
