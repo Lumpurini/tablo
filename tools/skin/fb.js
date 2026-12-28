@@ -1,0 +1,55 @@
+/* «Зауваження»: спільна кнопка на кожному екрані. Текст, скриншоти, листування й статус. Дані: window.__tabloFeedback (data.js) */
+var FB={open:false,view:'list',rows:null,err:'',files:[],text:'',busy:0,bad:0,app:''};
+try{FB.text=sessionStorage.getItem('fbText')||''}catch(e){}
+var FBS={'прийнято':['na','Прийнято'],'в роботі':['na','В роботі'],'потрібне підтвердження Ігоря':['wa','Чекає рішення Ігоря'],'виправлено':['up','Виправлено'],'закрито':['','Закрито']};
+function fbOn(){return !!window.__tabloFeedback}
+function fbApp(){return S.tab}
+function fbCtx(){var a=document.getElementById('app'),h=a&&a.querySelector('.top h1,.top h2'),p=document.querySelector('#pnl.on .pnlh b'),c={url:location.href.replace(/([?&#](?:access_token|refresh_token|code)=)[^&]*/g,'$1…'),version:document.lastModified,width:innerWidth,screen:h?h.textContent.trim():fbApp()};
+  if(p){c.panel=p.textContent.trim();if(FB.pn)c.item=FB.pn}
+  if(S.tab==='prices'&&typeof pzGet==='function'){var ch=pzGet().ch;if(FB.pn&&p&&/^m:[a-z_]+\|/.test(FB.pn)){ch=FB.pn.slice(2).split('|')[0];c.sku=FB.pn.split('|')[1]}if(ch&&PC){var q=pzCh(ch);c.channel=q?q.n:ch}}
+  return c}
+function fbWhere(c){return [c.screen,c.channel,c.panel].filter(function(v,i,L){return v&&L.indexOf(v)===i}).join(' · ')}
+function fbWait(){return (FB.rows||[]).filter(function(r){return r.status==='виправлено'}).length}
+function fbBtnH(){var n=fbWait();return '<button type="button" class="fbb" data-fb="open" title="Написати зауваження"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Зауваження</span>'+(n?'<i>'+n+'</i>':'')+'</button>'}
+function fbTop(a){if(!fbOn())return;var t=a.querySelector('.top');if(t&&!t.querySelector('.fbb')){var r=t.querySelector('.rsw'),w=document.createElement('div');w.className='fbw';w.innerHTML=fbBtnH();t.insertBefore(w,r)}}
+function fbMarks(){document.querySelectorAll('.fbw').forEach(function(w){w.innerHTML=fbBtnH()})}
+function fbWhen(t){var d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}
+function fbFiles(ed){return FB.files.length?'<div class="fbf">'+FB.files.map(function(f,i){return '<span><img src="data:'+f.type+';base64,'+f.data+'" alt="Скриншот '+(i+1)+'"><button type="button" data-fb="rm:'+i+'" aria-label="Прибрати скриншот '+(i+1)+'">×</button></span>'}).join('')+'</div>':''}
+function fbForm(){return '<div class="fbn"><textarea id="fbt" rows="4" maxlength="4000" placeholder="Що заважає або що покращити?" aria-label="Зауваження">'+esc(FB.text)+'</textarea>'+fbFiles()+'<small id="fbc">'+esc(fbWhere(fbCtx()))+'</small>'+(FB.err?'<p class="fbe" role="alert">'+esc(FB.err)+'</p>':'')+
+  '<div class="fbr"><label class="cbtn"><input type="file" accept="image/*" multiple data-fbf>Скриншот</label><button type="button" class="cbb" data-fb="send"'+(FB.busy||!FB.text.trim()?' disabled':'')+'>'+(FB.busy?'Надсилаємо…':'Надіслати')+'</button></div></div>'}
+function fbRow(r){var s=FBS[r.status]||['na',r.status],M=(r.messages||[]).filter(function(m,i){return !(i===0&&m.text===r.text)}),no=FB.no===r.id;
+  return '<div class="fbi"><div class="fbh"><span class="pill '+s[0]+'">'+esc(s[1])+'</span><small>№ '+esc(r.id)+', '+fbWhen(r.created_at)+'</small></div><p>'+esc(r.text)+'</p>'+
+    ((r.files||[]).length?'<small>Скриншотів: '+r.files.length+'</small>':'')+
+    M.map(function(m){return '<div class="fbm'+(m.who==='людина'?' me':'')+'"><small>'+esc(m.who==='людина'?'Ви':m.name||m.who)+', '+fbWhen(m.at)+'</small>'+esc(m.text)+'</div>'}).join('')+
+    (no||FB.re===r.id?'<textarea id="fbq" rows="2" maxlength="4000" placeholder="'+(no?'Що лишилося не так?':'Відповідь')+'" aria-label="'+(no?'Що лишилося не так?':'Відповідь')+'">'+esc(FB.q||'')+'</textarea><div class="fbr"><button type="button" class="cbtn" data-fb="x">Скасувати</button><button type="button" class="cbb" data-fb="'+(no?'nosend:':'resend:')+esc(r.id)+'"'+(FB.busy?' disabled':'')+'>Надіслати</button></div>':
+      r.status==='виправлено'?'<div class="fbr"><button type="button" class="cbb" data-fb="ok:'+esc(r.id)+'"'+(FB.busy?' disabled':'')+'>Усе добре</button><button type="button" class="cbtn" data-fb="no:'+esc(r.id)+'">Не виправлено</button></div>':
+      r.status!=='закрито'?'<div class="fbr"><button type="button" class="cbtn" data-fb="re:'+esc(r.id)+'">Відповісти</button></div>':'')+'</div>'}
+function fbDraw(){var e=document.getElementById('fbk');if(!FB.open){if(e)e.remove();return}
+  var act=e&&document.activeElement&&e.contains(document.activeElement)?document.activeElement.id:'',sel=act?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:0,sc=e?e.querySelector('.fbl').scrollTop:0;
+  if(!e){e=document.createElement('section');e.id='fbk';e.setAttribute('role','dialog');e.setAttribute('aria-label','Зауваження');e.addEventListener('click',function(x){x.stopPropagation()});document.body.appendChild(e)}
+  e.innerHTML='<header><b>Зауваження</b><button type="button" data-fb="close" aria-label="Закрити">×</button></header><div class="fbl">'+fbForm()+(FB.ok?'<p class="fbk" role="status">Дякуємо, надіслано. Відповідь з’явиться тут.</p>':'')+
+    (FB.rows===null?(FB.bad?'<p class="mut">Не вдалося отримати ваші зауваження.</p>':'<p class="mut">Завантаження…</p>'):FB.rows.map(fbRow).join(''))+'</div>';
+  e.querySelector('.fbl').scrollTop=sc;if(act){var n=document.getElementById(act);if(n){n.focus();if(sel)try{n.setSelectionRange(sel[0],sel[1])}catch(x){}}}}
+function fbLoad(){if(!fbOn())return;if(FB.app!==fbApp()){FB.app=fbApp();FB.rows=null}var k=FB.k=(FB.k||0)+1;return window.__tabloFeedback.list(fbApp()).then(function(b){if(k!==FB.k)return;var o=JSON.stringify(FB.rows);FB.rows=(b&&b.rows)||[];FB.bad=0;fbMarks();if(o!==JSON.stringify(FB.rows))fbDraw()}).catch(function(){if(k!==FB.k)return;FB.bad=1;if(FB.rows===null)fbDraw()})}
+/* список живий, доки вікно відкрите й вкладка видима */
+setInterval(function(){if(FB.open&&!document.hidden&&!FB.busy)fbLoad()},20000);
+function fbPic(f){return new Promise(function(ok,no){if(!/^image\//.test(f.type))return no();var u=URL.createObjectURL(f),i=new Image();i.onload=function(){var m=1600,q=.85,c=document.createElement('canvas'),d;do{var k=Math.min(1,m/Math.max(i.width,i.height));c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q).split(',')[1];m*=.8;q=Math.max(.6,q-.1)}while(d.length>7e5&&m>500);URL.revokeObjectURL(u);ok({name:(f.name||'skrinshot').replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data:d})};i.onerror=function(){URL.revokeObjectURL(u);no()};i.src=u})}
+function fbAdd(L){L=[].slice.call(L);var free=3-FB.files.length;FB.err=L.length>free?'Можна додати до трьох скриншотів.':'';Promise.all(L.slice(0,Math.max(0,free)).map(function(f){return fbPic(f).then(function(x){FB.files.push(x)},function(){FB.err='Цей файл не схожий на зображення.'})})).then(fbDraw)}
+function fbErr(e){var m=e&&e.message||'';return 'Не надіслано, текст збережено. '+(/^[А-ЯІЇЄҐ]/.test(m)?m:'Спробуйте ще раз.')}
+function fbSend(){if(FB.busy||!FB.text.trim())return;FB.busy=1;FB.err='';FB.ok=0;var c=fbCtx();fbDraw();window.__tabloFeedback.create({app:fbApp(),screen:c.screen,context:c,text:FB.text.trim(),files:FB.files}).then(function(){FB.busy=0;FB.text='';FB.files=[];FB.ok=1;try{sessionStorage.removeItem('fbText')}catch(e){}fbDraw();return fbLoad()}).catch(function(e){FB.busy=0;FB.err=fbErr(e);fbDraw()})}
+function fbReply(id,text,res){if(FB.busy)return;if(res!=='добре'&&!(text||'').trim()){var q=document.getElementById('fbq');if(q)q.focus();return}FB.busy=1;FB.err='';fbDraw();window.__tabloFeedback.reply({id:id,text:(text||'').trim()||null,result:res}).then(function(){FB.busy=0;FB.no=FB.re=null;FB.q='';fbDraw();return fbLoad()}).catch(function(e){FB.busy=0;FB.err=fbErr(e);fbDraw()})}
+document.addEventListener('click',function(e){var x=e.target.closest;if(!x)return;var p=e.target.closest('[data-pn]');if(p&&!/^(close|full|back)$/.test(p.getAttribute('data-pn')))FB.pn=p.getAttribute('data-pn');
+  if(FB.open)setTimeout(function(){var c=document.getElementById('fbc');if(!c)return;c.textContent=fbWhere(fbCtx());if(FB.app!==fbApp()){fbLoad();fbDraw()}},350);
+  var b=e.target.closest('[data-fb]');if(!b||b.disabled)return;e.stopPropagation();var v=b.getAttribute('data-fb'),i=v.indexOf(':'),k=i<0?v:v.slice(0,i),q=i<0?'':v.slice(i+1),id=/^\d+$/.test(q)?+q:q;
+  if(k==='open'){if(FB.open){FB.open=false}else{FB.open=true;FB.ok=0;FB.err='';fbLoad()}fbDraw();var t=document.getElementById('fbt');if(t)t.focus();return}
+  if(k==='close')FB.open=false;else if(k==='rm')FB.files.splice(+q,1);else if(k==='send')return fbSend();
+  else if(k==='ok')return fbReply(id,'','добре');else if(k==='no'){FB.no=id;FB.re=null;FB.q=''}else if(k==='re'){FB.re=id;FB.no=null;FB.q=''}else if(k==='x'){FB.no=FB.re=null;FB.q=''}
+  else if(k==='nosend')return fbReply(id,FB.q,'не виправлено');else if(k==='resend')return fbReply(id,FB.q,null);
+  fbDraw();var n=document.getElementById('fbq');if(n&&(k==='no'||k==='re'))n.focus()},true);
+document.addEventListener('input',function(e){if(e.target.id==='fbt'){FB.text=e.target.value;try{sessionStorage.setItem('fbText',FB.text)}catch(x){}var b=document.querySelector('#fbk [data-fb="send"]');if(b)b.disabled=!!FB.busy||!FB.text.trim()}else if(e.target.id==='fbq')FB.q=e.target.value});
+document.addEventListener('change',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-fbf'))fbAdd(e.target.files)});
+document.addEventListener('paste',function(e){if(!FB.open||!e.clipboardData)return;var L=[].filter.call(e.clipboardData.files||[],function(f){return /^image\//.test(f.type)});if(L.length){e.preventDefault();fbAdd(L)}});
+window.addEventListener('keydown',function(e){if(e.key==='Escape'&&FB.open){e.stopPropagation();FB.open=false;fbDraw()}},true);
+/* один запит на старті: чи є виправлене, що чекає перевірки людини */
+setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTimeout(t,3000);if(S.tab==='prices')fbLoad()},3000);
+window.__tabloFbB=function(){return fbOn()?'<span class="fbw" style="display:block">'+fbBtnH()+'</span>':''};
