@@ -211,11 +211,16 @@
     });
   };
 
-  // Застосунок «Ціноутворення»: чернетка, підпис тестового акта, журнал (назовні нічого не йде).
+  // Застосунок «Ціноутворення»: чернетка, підпис тестового акта, журнал (без окремого дозволу в базі назовні нічого не йде).
   window.__tabloPrices = function () { return rpcJ('action_prices', {}); };
   window.__tabloPricesSave = function (p) { return rpcJ('action_prices_draft_save', { p: p }); };
   window.__tabloPricesSign = function (p) { return rpcJ('action_prices_sign', { p: p }); };
   window.__tabloPricesAct = function (id) { return rpcJ('action_prices_act', { p_act_id: id }); };
+  // Справжнє відправлення цін у BaseLinker: програма bl-price-send, право й дозвіл перевіряє база.
+  window.__tabloPricesSend = function (id) {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/functions/v1/bl-price-send', { method: 'POST', headers: hdr(), body: JSON.stringify({ act_id: id }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { if (res.ok && b && b.ok) return b; throw new Error((b && b.error) || ('BaseLinker не відповів, код ' + res.status)); }); });
+  };
   // Застосунок «Ціноутворення»: розрахунок по товару й каналу (tablo_price_calc, лише читання).
   window.__tabloPriceCalc = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_price_calc', {
