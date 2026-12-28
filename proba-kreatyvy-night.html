@@ -4420,6 +4420,7 @@ var FBS={'прийнято':['na','Прийнято'],'в роботі':['na','�
 function fbOn(){return !!window.__tabloFeedback}
 function fbApp(){return S.tab}
 function fbCtx(){var a=document.getElementById('app'),h=a&&a.querySelector('.top h1,.top h2'),p=document.querySelector('#pnl.on .pnlh b'),c={url:location.href.replace(/([?&#](?:access_token|refresh_token|code)=)[^&]*/g,'$1…'),version:document.lastModified,width:innerWidth,screen:h?h.textContent.trim():fbApp()};
+  c.is_app=(TABS.filter(function(t){return t[0]===S.tab})[0]||[])[2]==='act';
   if(p){c.panel=p.textContent.trim();if(FB.pn)c.item=FB.pn}
   if(S.tab==='prices'&&typeof pzGet==='function'){var ch=pzGet().ch;if(FB.pn&&p&&/^m:[a-z_]+\|/.test(FB.pn)){ch=FB.pn.slice(2).split('|')[0];c.sku=FB.pn.split('|')[1]}if(ch&&PC){var q=pzCh(ch);c.channel=q?q.n:ch}}
   return c}
