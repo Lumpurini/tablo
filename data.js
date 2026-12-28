@@ -211,6 +211,20 @@
     });
   };
 
+  // Застосунок «Ціноутворення»: чернетка, підпис тестового акта, журнал (назовні нічого не йде).
+  window.__tabloPrices = function () { return rpcJ('action_prices', {}); };
+  window.__tabloPricesSave = function (p) { return rpcJ('action_prices_draft_save', { p: p }); };
+  window.__tabloPricesSign = function (p) { return rpcJ('action_prices_sign', { p: p }); };
+  window.__tabloPricesAct = function (id) { return rpcJ('action_prices_act', { p_act_id: id }); };
+  // Застосунок «Ціноутворення»: розрахунок по товару й каналу (tablo_price_calc, лише читання).
+  window.__tabloPriceCalc = function () {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_price_calc', {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+    }).then(function (res) {
+      return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('price_calc'); });
+    });
+  };
+
   window.__tabloSocial = function (from, to) {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_social', {
       method: 'POST',
