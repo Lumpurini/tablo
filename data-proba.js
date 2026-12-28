@@ -316,6 +316,8 @@
   }
   function hide() { if (box) box.style.display = 'none'; }
 
+  // Збій бази чи зв'язку: людина вже ввійшла, тому пароля не просимо, лише даємо спробувати ще раз.
+  function fail(m) { if (LOGIN_ON) { hide(); lview('fail', m); } else overlay(m); }
   function load(password) {
     busy();
     fetch(API, {
@@ -330,17 +332,17 @@
         lastPw = password;
         window.LUMPURINI_SOURCE = 'db';
         window.LUMPURINI_DATA = r.body;
-        hide();
+        hide(); if (lbox) lbox.style.display = 'none';
         try { window.dispatchEvent(new Event('tablo-data')); } catch (e) {}
       } else if (r.body && r.body.code === '28P01') {
         save(null);
         if (LOGIN_ON) { sSet(null); hide(); lview('mail', 'Увійдіть, щоб побачити платформу.'); return; }
         overlay(password ? 'Невірний пароль.' : '');
       } else {
-        overlay('Не вдалося отримати дані. Спробуйте ще раз за хвилину.');
+        fail('Не вдалося отримати дані. Спробуйте ще раз за хвилину.');
       }
     }).catch(function () {
-      overlay('Немає зв’язку з базою. Перевірте інтернет і спробуйте ще раз.');
+      fail('Немає зв’язку з базою. Перевірте інтернет і спробуйте ще раз.');
     });
   }
 
@@ -387,7 +389,7 @@
       });
       lbox.addEventListener('click', function (ev) {
         var t = ev.target.closest && ev.target.closest('[data-lg]'); if (!t) return; ev.preventDefault();
-        if (t.dataset.lg === 'back') lview('mail'); if (t.dataset.lg === 'again') sendCode(lbox.dataset.mail); if (t.dataset.lg === 'out') logout();
+        if (t.dataset.lg === 'retry') { lview('busy', 'Завантаження…'); start0(); } if (t.dataset.lg === 'back') lview('mail'); if (t.dataset.lg === 'again') sendCode(lbox.dataset.mail); if (t.dataset.lg === 'out') logout();
       });
     }
     var card = 'background:var(--panel,#fff);border:1px solid var(--line,#eadfd6);border-radius:16px;padding:30px 28px 26px;width:360px;max-width:92vw;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.08)';
@@ -399,6 +401,7 @@
     var h;
     if (step === 'mail') h = '<form id="lg-mail" style="' + card + '">' + head + '<label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">Робоча пошта</label><input id="lg-in" type="email" autocomplete="email" required style="' + inp + '" value="' + (lbox.dataset.mail || '') + '">' + err + '<button type="submit" style="' + btn + '">Отримати код</button><div style="font-size:12.5px;color:var(--mute,#8a7d74);margin-top:12px">Надішлемо на пошту 6 цифр. Пароль не потрібен.</div></form>';
     else if (step === 'code') h = '<form id="lg-code" style="' + card + '">' + head + '<div style="font-size:14px;margin-bottom:8px">Код надіслано на <b>' + esc(lbox.dataset.mail) + '</b></div><label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">6 цифр із листа</label><input id="lg-in" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="' + inp + ';letter-spacing:.3em;font-size:22px;text-align:center">' + err + '<button type="submit" style="' + btn + '">Увійти</button><div style="display:flex;justify-content:space-between;margin-top:12px"><button style="' + lnk + '" data-lg="back">Інша пошта</button><button style="' + lnk + '" data-lg="again">Надіслати ще раз</button></div></form>';
+    else if (step === 'fail') h = '<div style="' + card + '">' + head + '<div role="alert" style="font-size:15px;line-height:1.5;margin-bottom:16px">' + (msg || '') + '</div><button type="button" data-lg="retry" style="' + btn + '">Спробувати ще раз</button></div>';
     else if (step === 'busy') h = '<div style="' + card + '">' + head + '<div style="color:var(--mute,#8a7d74)">' + (msg || 'Зачекайте…') + '</div></div>';
     else h = '<div style="' + card + '">' + head + '<div style="font-size:15px;line-height:1.5">' + (msg || '') + '</div><div style="margin-top:16px"><button style="' + lnk + '" data-lg="out">Увійти з іншою поштою</button></div></div>';
     lbox.innerHTML = h; lbox.style.display = 'flex';
