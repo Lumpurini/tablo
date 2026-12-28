@@ -232,6 +232,16 @@
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/functions/v1/bl-price-send', { method: 'POST', headers: hdr(), body: JSON.stringify({ act_id: id }) })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { if (res.ok && b && b.ok) return b; throw new Error((b && b.error) || ('BaseLinker не відповів, код ' + res.status)); }); });
   };
+  // «Зауваження»: людина пише про екран, бачить статус і відповіді. Права й перелік власних зауважень тримає база.
+  function fbCall(n, p) {
+    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + n, { method: 'POST', headers: hdr(), body: JSON.stringify(p) })
+      .then(function (res) { return res.json().catch(function () { return null; }).then(function (b) { if (res.ok) return b; throw new Error((b && b.message) || ''); }); });
+  }
+  window.__tabloFeedback = {
+    list: function (app) { return fbCall('action_feedback_list', { p_app: app }); },
+    create: function (o) { return fbCall('action_feedback_create', { p_app: o.app, p_screen: o.screen, p_context: o.context, p_text: o.text, p_files: o.files }); },
+    reply: function (o) { return fbCall('action_feedback_reply', { p_id: o.id, p_text: o.text, p_result: o.result }); }
+  };
   // Застосунок «Ціноутворення»: розрахунок по товару й каналу (tablo_price_calc, лише читання).
   window.__tabloPriceCalc = function () {
     return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_price_calc', {
