@@ -1,6 +1,6 @@
 /* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через ElevenLabs. Лише тестова сторінка, лише адміністратор. Ключа тут немає: агент пускає тільки з адреси Платформи */
 (function(){
-  var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',PIC='',MINI='',VID={},H={open:false,st:'off',mode:'',mute:false,me:'',she:'',err:'',txt:'',text:false},C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
+  var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',PIC='./pomichnytsia.jpg?v=2',MINI='./pomichnytsia-mini.jpg?v=2',VID={idle:'./pomichnytsia-idle.mp4?v=2',listen:'./pomichnytsia-listen.mp4?v=2',talk:'./pomichnytsia-talk.mp4?v=2'},H={open:false,st:'off',mode:'',mute:false,me:'',she:'',err:'',txt:'',text:false},C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
   try{H.open=localStorage.getItem('hlpOpen')==='1'}catch(e){}
   var PER={cur:'цей місяць',prev:'минулий місяць',q3:'3 місяці',y:'цей рік',w7:'останні 7 днів',c:'свої дати'};
   var P5=['cur','prev','q3','y','c'],P4=['cur','prev','q3','y'],SEC={sales:P5,acq:P5,cre:['w7','cur','prev','q3','c'],crt:['w7','cur','prev','q3','c'],adsm:P5,free:P5,soc:P4,funnel:P4,adal:0,abc:P4,stock:0,soon:0,surplus:0,goods:P4,price:0,whatif:0,cost:0,deliv:0,thr:0,europe:['prev','q3','y'],alr:0,order:0,calc:0,prices:0,cab:0};
