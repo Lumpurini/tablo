@@ -275,6 +275,7 @@
     });
   };
 
+  window.__tabloAudience = function (from, to) { return rpcJ('tablo_ad_audience', { p_password: lastPw, p_from: from || null, p_to: to || null }); };
   window.__tabloCreatives = function (from, to) {
     return fetch(API_CRE, {
       method: 'POST',
