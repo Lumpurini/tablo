@@ -50,3 +50,12 @@ document.addEventListener('scroll',function(){headFix()},{capture:true,passive:t
   document.addEventListener('click',function(){setTimeout(function(){var p=document.querySelector('#pnl .pnlb');if(p&&D)try{decor(p)}catch(e){console.error('skin',e)}},0)})})();
 var RKP0=ringKpi;ringKpi=function(o){return RKP0(o).replace('<div class="card rk"','<div class="card rk" data-f0="'+esc(o.fmt(o.a))+'" data-f1="'+(o.b!=null?esc(o.fmt(o.b)):'')+'"')};
 ;if(window.Calc)Calc.init({render:function(){render()}});
+
+/* Загальне правило (Ігор 29.12): велика цифра чи слово ніколи не вилазить із плитки, шрифт сам зменшується до ширини */
+(function(){var Q='.card .kv,.card .skv,.pnkv,.card .crbig,.card .aut b,.card .rtk b,.card .big',tm=0;
+  function one(e){if(!e.offsetWidth)return;var c=e.closest('.card')||e.parentElement;e.style.removeProperty('font-size');var g=document.createRange();g.selectNodeContents(e);var cs=getComputedStyle(c),cr=c.getBoundingClientRect(),L=e.getBoundingClientRect().left,room=Math.min(cr.right-parseFloat(cs.paddingRight),Math.max(e.getBoundingClientRect().right,cr.right-parseFloat(cs.paddingRight)))-L,w=g.getBoundingClientRect().right-L;
+    if(room>20&&w>room+1){var f=parseFloat(getComputedStyle(e).fontSize);e.style.setProperty('font-size',Math.max(13,Math.floor(f*room/w*10)/10-.2)+'px','important')}}
+  function fit(){Array.prototype.forEach.call(document.querySelectorAll(Q),one)}
+  function soon(){clearTimeout(tm);tm=setTimeout(fit,40)}
+  function start(){['app','pnl'].forEach(function(i){var e=document.getElementById(i);if(!e)return;if(window.MutationObserver)new MutationObserver(soon).observe(e,{childList:true,subtree:true});if(window.ResizeObserver)new ResizeObserver(soon).observe(e)});soon();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
