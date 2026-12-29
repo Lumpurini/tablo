@@ -1,7 +1,7 @@
 /* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через ElevenLabs. Лише тестова сторінка, лише адміністратор. Ключа тут немає: агент пускає тільки з адреси Платформи */
 (function(){
-  var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',PIC='./pomichnytsia.jpg?v=2',MINI='./pomichnytsia-mini.jpg?v=2',VID={idle:'./pomichnytsia-idle.mp4?v=2',listen:'./pomichnytsia-listen.mp4?v=2',talk:'./pomichnytsia-talk.mp4?v=2'},H={open:false,st:'off',mode:'',mute:false,me:'',she:'',err:'',txt:'',text:false},C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
-  try{H.open=localStorage.getItem('hlpOpen')==='1'}catch(e){}
+  var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',PIC='./pomichnytsia.jpg?v=2',MINI='./pomichnytsia-mini.jpg?v=2',VID={idle:'./pomichnytsia-idle.mp4?v=2',listen:'./pomichnytsia-listen.mp4?v=2',talk:'./pomichnytsia-talk.mp4?v=2'},H={open:false,tab:'talk',st:'off',mode:'',mute:false,log:[],wait:0,err:'',txt:'',text:false,dict:0},FIRST=true,C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
+  try{H.tab=localStorage.getItem('hlpTab')||'talk'}catch(e){}
   var PER={cur:'цей місяць',prev:'минулий місяць',q3:'3 місяці',y:'цей рік',w7:'останні 7 днів',c:'свої дати'};
   var P5=['cur','prev','q3','y','c'],P4=['cur','prev','q3','y'],SEC={sales:P5,acq:P5,cre:['w7','cur','prev','q3','c'],crt:['w7','cur','prev','q3','c'],adsm:P5,free:P5,soc:P4,funnel:P4,adal:0,abc:P4,stock:0,soon:0,surplus:0,goods:P4,price:0,whatif:0,cost:0,deliv:0,thr:0,europe:['prev','q3','y'],alr:0,order:0,calc:0,prices:0,cab:0};
   var APP={order:'order',calc:'calc',prices:'prices'},QUIET=/^(cab|admin|people|acts|ajr|aint|abot|adoc)/;
@@ -62,42 +62,123 @@
 
   function sdk(){return window.__helperSDK?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src='./pomichnytsia-sdk.js?v=1.45.0';s.onload=ok;s.onerror=function(){no(new Error('sdk'))};document.head.appendChild(s)})}
   function why(e){var n=e&&e.name||'',m=e&&e.message||'';if(/NotAllowed|Permission/i.test(n+m))return 'Немає доступу до мікрофона. Дозвольте його в браузері, значок ліворуч від адреси. Або пишіть текстом.';if(/NotFound|DevicesNotFound/i.test(n+m))return 'Мікрофон не знайдено. Можна писати текстом.';if(/quota|limit|credit/i.test(m))return 'Ліміт розмов на сьогодні вичерпано.';return 'Не вдалося з\'єднатися. Спробуйте ще раз.'}
-  async function start(text){if(H.st!=='off')return;H.st='wait';H.err='';H.me='';H.she='';H.text=!!text;H.mute=false;draw();
+  function add(w,t){t=T(t);if(!t)return;H.log.push([w,t]);if(H.log.length>80)H.log.shift()}
+  function past(){return H.log.length?'Попередня частина цієї розмови (не вітайся вдруге):\n'+H.log.slice(-14).map(function(m){return (m[0]==='me'?'Людина: ':'Помічниця: ')+m[1]}).join('\n').slice(-2000)+'\n':''}
+  var END=/^(ну |це |вот |и |і )*(усе|все|всё|готово|кінець|конец|достатньо|достаточно)( готово| все| всё)?\W*$/i;
+  async function start(text,dict){if(H.st!=='off')return;H.st='wait';H.err='';H.text=!!text;H.mute=false;H.dict=dict?2:0;var had=H.log.length>0,hi=had||text||dict;draw();
     try{if(!text){var m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(function(t){t.stop()})}
       await sdk();SIG=sig();
-      var c=await window.__helperSDK.startSession({agentId:AGENT,connectionType:'websocket',textOnly:!!text,clientTools:TOOLS,dynamicVariables:{screen:screen(false)},
-        onMessage:function(x){LASTT=Date.now();if((x.source||x.role)==='user')H.me=x.message;else{H.she=x.message}draw()},
-        onModeChange:function(x){H.mode=x.mode;LASTT=Date.now();draw()},
-        onError:function(m){H.err=why({message:String(m)});draw()},
-        onDisconnect:function(d){C=null;H.st='off';H.mode='';if(d&&d.reason==='error')H.err=why({message:d.message});draw()}});
+      var o={agentId:AGENT,connectionType:'websocket',textOnly:!!text,clientTools:TOOLS,dynamicVariables:{screen:screen(false),history:past()||'немає'},
+        onMessage:function(x){LASTT=Date.now();if((x.source||x.role)==='user'){if(H.dict)return hear(x.message);if(!H.text)add('me',x.message);if(QUIETHI&&C){QUIETHI=0;C.setVolume({volume:1})}H.wait=1}else{if(H.dict)return;if(hi){hi=false;if(/^\s*Вітаю/.test(x.message))return}add('she',x.message);H.wait=0}draw()},
+        onModeChange:function(x){H.mode=x.mode;LASTT=Date.now();if(QUIETHI&&x.mode==='speaking')QUIETHI=2;if(x.mode==='listening'&&C&&!H.dict&&QUIETHI===2){QUIETHI=0;C.setVolume({volume:1})}draw()},
+        onError:function(m){H.err=why({message:String(m)});H.wait=0;draw()},
+        onDisconnect:function(d){if(c&&C&&C!==c)return;C=null;H.st='off';H.mode='';H.wait=0;if(H.dict)dictEnd();if(d&&d.reason==='error')H.err=why({message:d.message});draw()}},c=null,QUIETHI=0;
+      if(FIRST&&hi&&!text)o.overrides={agent:{firstMessage:''}};
+      o.onConversationCreated=function(z){if(!text&&(dict||had)&&z.setVolume){QUIETHI=dict?0:1;z.setVolume({volume:0})}};
+      c=await window.__helperSDK.startSession(o);
       if(H.st!=='wait'){c.endSession();return}
-      C=c;H.st='on';LASTT=Date.now();c.sendContextualUpdate('Екран людини зараз.\n'+screen(false));draw();meter()
-    }catch(e){C=null;H.st='off';H.err=why(e);draw()}}
-  function stop(){var c=C;C=null;H.st='off';H.mode='';draw();if(c)c.endSession().catch(function(){})}
-  async function say(){var t=H.txt.trim();if(!t||H.st==='wait')return;H.txt='';if(H.st==='off')await start(true);if(!C){H.txt=t;draw();return}LASTT=Date.now();H.me=t;H.she='';C.sendUserMessage(t);draw()}
+      C=c;H.st='on';LASTT=Date.now();c.sendContextualUpdate((dict?DICT:past())+'Екран людини зараз.\n'+screen(false));draw();meter()
+    }catch(e){C=null;H.st='off';H.dict=0;H.err=why(e);draw()}}
+  function stop(){var c=C;C=null;H.st='off';H.mode='';H.wait=0;if(H.dict)dictEnd();draw();return c?c.endSession().catch(function(){}):Promise.resolve()}
+  async function say(){var t=H.txt.trim();if(!t||H.st==='wait')return;H.txt='';add('me',t);H.wait=1;if(C&&!H.text)await stop();H.wait=1;if(H.st==='off')await start(true);if(!C){H.wait=0;draw();return}H.wait=1;LASTT=Date.now();C.sendUserMessage(t);draw()}
+  /* зауваження голосом: слова людини йдуть прямо в поле, помічниця мовчить; надсилає лише людина */
+  var DICT='Людина диктує зауваження в поле на сторінці. Мовчи й не викликай інструментів, доки не скажу, що диктування закінчено.\n';
+  function fbSet(t){FB.text=t.slice(0,4000);own();FB.ok=0;try{sessionStorage.setItem('fbText',FB.text)}catch(e){}}
+  function hear(t){t=T(t);if(!t)return;var done=END.test(t),m=/^(.*[.!?…])\s*([^.!?…]+[.!?…]?)$/.exec(t);if(!done&&m&&END.test(m[2])){t=m[1];done=true}else if(done)t='';if(t)fbSet((FB.text.trim()?FB.text.trim()+' ':'')+t);if(done)dictEnd();fbDraw();draw()}
+  function turn(){if(FB.text.trim()&&DC&&DC.app!==fbApp()&&qAdd())fbDraw()}
+  async function dictStart(){H.err='';turn();if(C&&!H.text){H.dict=1;C.setVolume({volume:0});if(H.mute){H.mute=false;C.setMicMuted(false)}C.sendContextualUpdate(DICT);draw();return}if(C)await stop();return start(false,true)}
+  function dictEnd(){var k=H.dict;H.dict=0;if(k===2){if(C)stop()}else if(C){C.setVolume({volume:1});C.sendContextualUpdate('Диктування закінчено, текст у полі, людина звіряє. Нічого не кажи, доки не звернуться.')}draw();setTimeout(function(){var b=document.querySelector('#fbk [data-fb="send"]');if(b)b.focus()},50)}
+  function draftRemark(a){var t=T(a&&a.text),u=H.log.filter(function(m){return m[0]==='me'}).pop(),re=a&&a.mode==='replace_last';if(!t)return 'Немає тексту зауваження.';
+    if(re){if(!FB.text.trim()&&Q.length){var x=Q.pop();DC={app:x.app,c:x.c};FB.files=x.files||[]}}else{if(u&&u[1].length>t.length*1.4&&u[1].length>60)t=u[1];qAdd()}
+    var z=/^([\s\S]*[.!?…])\s*([^.!?…]+[.!?…]?)$/.exec(t);if(z&&END.test(z[2]))t=z[1];
+    fbSet(t);qSave();FB.view='form';H.open=true;H.tab='fb';draw();fbDraw();return 'Текст у вікні «Зауваження», людина звіряє. Надсилає вона сама, коли збере все.'+(qN()?' У черзі ще '+qN()+'.':'')}
+  function setView(a){var v=T(a&&a.view).toLowerCase();if(v==='strip'){H.open=false;setTimeout(draw,0);return 'Вікно згорнуто, розмова триває.'}if(v==='chat'){setTimeout(function(){tab('chat')},1500);H.open=true;return 'Відкриваю чат. Голосова розмова закінчиться, далі листуванням.'}if(v==='remark'){H.open=true;FB.view='form';H.tab='fb';draw();return 'Вікно зауваження відкрито.'}if(v==='face'){H.open=true;H.tab='talk';draw();return 'Готово.'}return 'Є: face, strip, chat, remark.'}
+  TOOLS.draft_remark=tool(async function(a){return draftRemark(a)});TOOLS.set_view=tool(async function(a){return setView(a)});
   /* екран змінила людина: кажемо помічниці, але вона не починає говорити сама */
   setInterval(function(){place();if(!C||RUN||document.hidden)return;var n=sig();if(n!==SIG&&n===start.n){SIG=n;C.sendContextualUpdate('Людина змінила екран.\n'+screen(false))}start.n=n;
     if(Date.now()-LASTT>180000){stop();H.err='Розмову закінчено, бо було тихо.';draw()}},900);
   window.addEventListener('pagehide',function(){if(C)C.endSession().catch(function(){})});
   document.addEventListener('mouseover',function(e){var c=e.target.closest&&e.target.closest('#app .card,#pnl .card');if(!c)return;var h=c.querySelector('.kl,h3,.fdt b');OVER=h?T(h.textContent):''});
   function meter(){if(!C)return;var v=0;try{v=H.mode==='speaking'?C.getOutputVolume():H.mute?0:C.getInputVolume()}catch(e){}LVL+=(Math.min(1,v*2.2)-LVL)*.35;var e=document.getElementById('hlp');if(e)e.style.setProperty('--lv',LVL.toFixed(3));requestAnimationFrame(meter)}
-  function word(){return H.st==='wait'?'З\'єдную…':H.st!=='on'?'':RUN?'Відкриваю…':H.mode==='speaking'?'Говорить':H.text?'На зв\'язку':H.mute?'Мікрофон вимкнено':'Слухає'}
-  var I={mic:'<path d="M12 4a2.6 2.6 0 0 0-2.6 2.6v5a2.6 2.6 0 0 0 5.2 0v-5A2.6 2.6 0 0 0 12 4z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>',off:'<path d="M12 4a2.6 2.6 0 0 0-2.6 2.6v5a2.6 2.6 0 0 0 5.2 0v-5A2.6 2.6 0 0 0 12 4z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3M5 4l14 16"/>',end:'<path d="M7 7l10 10M17 7L7 17"/>',dn:'<path d="M6 10l6 6 6-6"/>',go:'<path d="M5 12h13M13 6l6 6-6 6"/>'};
+  function word(){return H.st==='wait'?'З\'єдную…':H.st!=='on'?'':H.dict?'Записую':RUN?'Відкриваю…':H.mode==='speaking'?'Говорить':H.text?'':H.mute?'Мікрофон вимкнено':'Слухає'}
+  var I={sq:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',mic:'<path d="M12 4a2.6 2.6 0 0 0-2.6 2.6v5a2.6 2.6 0 0 0 5.2 0v-5A2.6 2.6 0 0 0 12 4z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>',off:'<path d="M12 4a2.6 2.6 0 0 0-2.6 2.6v5a2.6 2.6 0 0 0 5.2 0v-5A2.6 2.6 0 0 0 12 4z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3M5 4l14 16"/>',end:'<path d="M7 7l10 10M17 7L7 17"/>',dn:'<path d="M6 10l6 6 6-6"/>',go:'<path d="M5 12h13M13 6l6 6-6 6"/>'};
   var WV='<span class="hwv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
   function ic(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'}
   function b(k,l,i,cl){return '<button type="button" class="hlb '+(cl||'')+'" data-h="'+k+'" title="'+l+'" aria-label="'+l+'">'+ic(i)+'</button>'}
-  function place(){var e=document.getElementById('hlp');if(!e)return;var s=document.getElementById('side'),r=s?s.getBoundingClientRect():{right:0},m=innerWidth<=820;e.style.left=(m?16:Math.max(0,r.right)+16)+'px';var p=pnl(),f=!!p&&(p.classList.contains('full')||m);if(f&&H.open&&!place.f){H.open=false;draw()}place.f=f;e.classList.toggle('hid',m&&document.body.classList.contains('sopen'))}
-  function draw(){if(!window.LUMPURINI_DATA||!(window.TABLO_USER||{}).admin)return;var e=document.getElementById('hlp');if(!e){e=document.createElement('section');e.id='hlp';e.setAttribute('aria-label','Помічниця');document.body.appendChild(e);e.addEventListener('click',function(x){x.stopPropagation();var q=x.target.closest('[data-h]');if(!q)return;act(q.dataset.h)});e.addEventListener('submit',function(x){x.preventDefault();say()});e.addEventListener('input',function(x){H.txt=x.target.value;if(C&&!H.text)C.sendUserActivity()});e.addEventListener('keydown',function(x){x.stopPropagation();if(x.key==='Escape')act('min')})}
-    e.className=(H.open?'op ':'')+(H.st==='on'?'live ':'')+(H.mode==='speaking'?'talk':'');var w=word(),mode=H.open?1:0;
-    if(e.dataset.m!==String(mode)){e.dataset.m=mode;e.innerHTML=mode?'<div class="hf'+(PIC?'':' np')+'">'+(PIC?'<img src="'+PIC+'" alt="Помічниця">':WV)+vids()+'<span class="hst" role="status"></span>'+b('min','Згорнути','dn','hmn')+'</div><div class="hb"><div class="hlg" aria-live="polite"></div><div class="hct"></div><form><input id="hlpt" maxlength="800" autocomplete="off" placeholder="Або напишіть" aria-label="Написати помічниці">'+'<button class="hlb" title="Надіслати" aria-label="Надіслати">'+ic('go')+'</button></form></div>':'<button type="button" class="hs" data-h="open" aria-label="Відкрити помічницю">'+(MINI?'<img src="'+MINI+'" alt="">':WV)+'<span></span></button><span class="hct"></span>'}
-    var lg=e.querySelector('.hlg');if(lg){var x=(H.err?'<p class="er" role="alert">'+esc(H.err)+'</p>':'')+(H.me?'<p class="me">'+esc(H.me)+'</p>':'')+(H.she?'<p>'+esc(H.she)+'</p>':'');if(lg.innerHTML!==x){lg.innerHTML=x;var z=lg.lastElementChild;lg.scrollTop=z?z.offsetTop-lg.offsetTop:0}lg.hidden=!x}
-    var st=e.querySelector('.hst');if(st)st.textContent=w;var sp=e.querySelector('.hs>span:last-child');if(sp)sp.textContent=w||'Помічниця';
-    var ct=H.st==='off'?(H.open?'<button type="button" class="cbb hgo" data-h="talk">'+ic('mic')+'Поговорити</button>':''):H.st==='wait'?b('end','Скасувати','end'):(H.text?'':b('mute',H.mute?'Увімкнути мікрофон':'Вимкнути мікрофон',H.mute?'off':'mic',H.mute?'of':''))+(H.open?'<button type="button" class="cbtn" data-h="end">Закінчити</button>':b('end','Закінчити розмову','end'));
-    var q=e.querySelector('.hct');if(q.dataset.v!==ct){q.dataset.v=ct;q.innerHTML=ct}
-    var t=document.getElementById('hlpt');if(t&&t.value!==H.txt)t.value=H.txt;vplay(e);place()}
+  function adm(){return !!window.LUMPURINI_DATA&&!!(window.TABLO_USER||{}).admin}
+  function live(){return H.st!=='off'&&!H.text}
+  /* вікно праворуч над жовтою кнопкою; коли виїхала панель, стає ліворуч від неї, а як місця немає, згортається */
+  function place(){var e=document.getElementById('hlp');if(!e)return;var m=innerWidth<=820,p=pnl(),s=document.getElementById('side'),sr=s&&!m?s.getBoundingClientRect().right:0,w=H.open?346:0,x=16,f=false;
+    if(p){var l=p.getBoundingClientRect().left;f=m||l-sr<w+16;if(H.open&&!f&&!p.classList.contains('full'))x=innerWidth-l+16}
+    if(f&&H.open&&!place.f&&H.tab!=='fb'){H.open=false;place.f=f;draw();return}place.f=f;
+    e.style.right=(H.open?x:80)+'px';e.classList.toggle('hid',m&&document.body.classList.contains('sopen'))}
+  function log(all){var L=all?H.log:H.log.slice(-2);if(!all&&L[0]&&L[0][0]==='she')L=L.slice(1);return L.map(function(m){return '<p class="'+m[0]+'">'+esc(m[1])+'</p>'}).join('')+(all&&H.wait?'<p class="she dt" aria-label="Пише"><i></i><i></i><i></i></p>':'')+(H.err?'<p class="er" role="alert">'+esc(H.err)+'</p>':'')}
+  function put(e,q,x){var z=e.querySelector(q);if(!z||z.__v===x)return null;z.__v=x;z.innerHTML=x;return z}
+  function draw(){if(!adm())return;var e=document.getElementById('hlp');if(!e){e=document.createElement('section');e.id='hlp';e.setAttribute('aria-label','Помічниця');document.body.appendChild(e);
+      e.addEventListener('click',function(x){var q=x.target.closest('[data-h]');if(q)act(q.dataset.h);x.stopPropagation()});e.addEventListener('submit',function(x){x.preventDefault();say()});e.addEventListener('input',function(x){if(x.target.id==='hlpt')H.txt=x.target.value});
+      e.addEventListener('keydown',function(x){if(x.target.closest('#fbk')&&x.key!=='Escape')return;x.stopPropagation();if(x.key==='Escape')act('close')})}
+    var fo=H.open&&H.tab==='fb';if(FB.open!==fo){FB.open=fo;if(fo)fbLoad()}if(!fo&&document.getElementById('fbk'))FBD();qLoad();
+    var view=H.open?H.tab:live()?'strip':'none';e.className=(H.open?'op ':'')+'v-'+view+(H.st==='on'?' live':'')+(H.mode==='speaking'?' talk':'');
+    if(e.dataset.m!==view){var k=document.getElementById('fbk');if(k)k.remove();e.dataset.m=view;
+      e.innerHTML=view==='none'?'':view==='strip'?'<button type="button" class="hs" data-h="open" aria-label="Розгорнути помічницю">'+(MINI?'<img src="'+MINI+'" alt="">':WV)+'<span></span></button><span class="hct"></span>':
+        '<div class="hh"><div class="seg" role="tablist"></div>'+b('close','Згорнути','dn','hmn')+'</div>'+
+        (view==='talk'?'<div class="hf'+(PIC?'':' np')+'">'+(PIC?'<img src="'+PIC+'" alt="Помічниця">':WV)+vids()+'<span class="hst" role="status"></span></div><div class="hb"><div class="hlg" aria-live="polite"></div><div class="hct"></div></div>':
+         view==='chat'?'<div class="hb hlc"><div class="hlg" aria-live="polite"></div><form><input id="hlpt" maxlength="800" autocomplete="off" placeholder="Повідомлення" aria-label="Повідомлення помічниці"><button class="hlb" title="Надіслати" aria-label="Надіслати">'+ic('go')+'</button></form></div>':
+         '<div class="hfb"></div><div class="hcb"><div class="hct"></div></div>')}
+    if(fo&&!document.getElementById('fbk'))FBD();
+    var w=word(),n=fbWait();
+    put(e,'.hh .seg',[['talk','Розмова'],['chat','Чат'],['fb','Зауваження']].map(function(t){var on=H.tab===t[0];return '<button type="button" role="tab" aria-selected="'+on+'" data-h="t:'+t[0]+'" class="'+(on?'on':'')+'">'+t[1]+(t[0]==='fb'&&n&&!on?'<i>'+n+'</i>':'')+'</button>'}).join(''));
+    var lg=put(e,'.hlg',view==='chat'?(H.log.length||H.err?log(true):'<p class="she">Вітаю! Запитайте про будь-яку цифру або попросіть щось відкрити.</p>'):log(false));if(lg){lg.hidden=!lg.innerHTML;if(view==='chat')lg.scrollTop=1e5;else{var z=lg.lastElementChild;lg.scrollTop=z?z.offsetTop-lg.offsetTop:0}}
+    var st=e.querySelector('.hst');if(st)st.textContent=w;var sp=e.querySelector('.hs>span:last-child');if(sp)sp.textContent=w;
+    put(e,'.hct',view==='fb'&&(!live()||H.dict)?'':!live()?'<button type="button" class="cbb hgo" data-h="talk">'+ic('mic')+'Поговорити</button>':H.st==='wait'?b('end','Скасувати','end'):b('mute',H.mute?'Увімкнути мікрофон':'Вимкнути мікрофон',H.mute?'off':'mic',H.mute?'of':'')+(H.open?'<button type="button" class="cbtn" data-h="end">Закінчити</button>':b('end','Закінчити розмову','end')));
+    var t=document.getElementById('hlpt');if(t&&t.value!==H.txt)t.value=H.txt;
+    seat(e);button();vplay(e);place()}
+  /* готове вікно «Зауваження» живе всередині спільного; у формі додаємо мікрофон */
+  function seat(e){var h=e.querySelector('.hfb'),k=document.getElementById('fbk');if(!h||!k)return;if(k.parentNode!==h){h.innerHTML='';h.appendChild(k)}var f1=k.querySelector('.seg button');if(f1&&f1.firstChild)f1.firstChild.nodeValue='Нове';var r=k.querySelector('.fbn .fbr');if(!r)return;qList(k);var x=r.querySelector('.hdc'),s=H.st==='wait'&&H.dict?'w':H.dict?'1':'0';if(x&&x.dataset.s===s)return;if(x)x.remove();x=document.createElement('button');x.type='button';x.className='cbtn hdc'+(H.dict?' on':'');x.dataset.s=s;x.onclick=function(){act('dict')};x.innerHTML=ic(H.dict?'sq':'mic')+(s==='w'?'З\'єдную…':H.dict?'Готово':'Наговорити');r.insertBefore(x,r.firstChild);var er=k.querySelector('.hde');if(er)er.remove();if(H.err){er=document.createElement('p');er.className='fbe hde';er.setAttribute('role','alert');er.textContent=H.err;r.parentNode.insertBefore(er,r)}}
+  function button(){var x=document.getElementById('fbb');if(!x)return;x.removeAttribute('data-fb');x.setAttribute('data-hb','1');var n=fbWait(),t=H.open?'Згорнути':'Помічниця, чат і зауваження'+(n?', нових відповідей: '+n:qN()?', у черзі: '+qN():'');x.title=t;x.setAttribute('aria-label',t);x.setAttribute('aria-expanded',H.open);document.body.classList.toggle('fbo',H.open||live());
+    var v=H.open?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v12h-8.5L7 20.5v-4H4z"/><path d="M8.5 9.3v2.4M12 7.8v5.4M15.5 9.3v2.4"/></svg>'+(n?'<i>'+n+'</i>':qN()?'<i class="hqn">'+qN()+'</i>':'');if(x.__h!==v||!x.innerHTML){x.__h=v;x.innerHTML=v}}
+  /* черга зауважень (Ігор 29.12): збираються з різних сторінок і йдуть одним пакетом. Живе в браузері (IndexedDB), переживає перехід і оновлення */
+  var Q=[],P=null,QDB=null,DC=null;
+  function qKey(){return 'q:'+((window.TABLO_USER||{}).email||'')}
+  function qDb(){return QDB||(QDB=new Promise(function(ok,no){var o=indexedDB.open('platformaZauv',1);o.onupgradeneeded=function(){o.result.createObjectStore('q')};o.onsuccess=function(){ok(o.result)};o.onerror=no}))}
+  function qSave(){return qDb().then(function(d){return new Promise(function(ok,no){var t=d.transaction('q','readwrite');t.objectStore('q').put({q:Q,p:P},qKey());t.oncomplete=ok;t.onerror=no})}).catch(function(){H.err='Браузер не дає зберегти чергу. Не закривайте сторінку, доки не надішлете.'})}
+  function qLoad(){if(qLoad.k===qKey())return;qLoad.k=qKey();qDb().then(function(d){var g=d.transaction('q').objectStore('q').get(qKey());g.onsuccess=function(){var v=g.result;if(v){Q=(v.q||[]).concat(Q);P=P||v.p||null;fbDraw()}}}).catch(function(){})}
+  function ctx(){return {app:fbApp(),c:fbCtx()}}
+  /* зауваження належить сторінці, де його почали */
+  function qN(){return Q.length+(P?P.items.length:0)}
+  function own(){if(!FB.text.trim()&&!FB.files.length)DC=null;else if(!DC)DC=ctx();return DC}
+  function qAdd(){var t=FB.text.trim();if(!t)return false;var o=own()||ctx();Q.push({app:o.app,c:o.c,text:t,files:FB.files});FB.text='';FB.files=[];DC=null;FB.ok=0;FB.err='';try{sessionStorage.removeItem('fbText')}catch(e){}qSave();return true}
+  function qBack(i){var x=Q.splice(i,1)[0];if(!x)return;qAdd();FB.text=x.text;FB.files=x.files||[];DC={app:x.app,c:x.c};try{sessionStorage.setItem('fbText',FB.text)}catch(e){}qSave();fbDraw();var t=document.getElementById('fbt');if(t)t.focus()}
+  async function pack(){var F=window.__tabloFeedback,I=P.items.map(function(x,i){return {app:x.app,screen:x.c.screen,context:Object.assign({},x.c,{batch:{id:P.id,n:P.items.length,i:i+1}}),text:x.text,files:x.files||[]}});
+    if(F.createBatch&&I.length>1)try{return await F.createBatch({items:I,batch:P.id})}catch(e){if(!/could not find the function|schema cache/i.test(e.message||''))throw e}
+    while(I.length){await F.create(I[0]);I.shift();if(I.length){P.items.shift();await qSave()}}}
+  var FS0=fbSend;
+  fbSend=async function(){if(!adm())return FS0();if(FB.busy)return;if(H.dict)dictEnd();qAdd();if(!Q.length&&!P)return;FB.busy=1;FB.err='';FB.ok=0;fbDraw();
+    var sent=0;
+    try{while(P||Q.length){if(!P){P={id:crypto.randomUUID(),items:Q.slice(0,20)};Q=Q.slice(20);await qSave()}await pack();sent+=P.items.length;P=null;await qSave()}
+      FB.ok=1;if(C)C.sendContextualUpdate('Людина натиснула «Надіслати»: зауважень відправлено '+sent+'. Якщо розмова триває, підтвердь одним реченням.')}
+    catch(e){/* база відмовила: пакет повертається в чергу; немає зв'язку: лишається тим самим пакетом, щоб повтор не створив дублів */
+      if(P&&!(e instanceof TypeError)){Q=P.items.concat(Q);P=null}await qSave();FB.err=(sent?'Частину надіслано. ':'')+fbErr(e).replace('текст збережено','усе збережено в черзі')}
+    FB.busy=0;fbDraw();fbLoad()};
+  document.addEventListener('click',function(){if(FB.open&&adm())setTimeout(function(){var w=document.getElementById('fbc');if(w&&own())w.textContent=fbWhere(DC.c)},360)},true);
+  document.addEventListener('input',function(e){if(e.target.id==='fbt'&&adm()){own();qBtns()}});
+  function qBtns(){var k=document.getElementById('fbk');if(!k)return;var t=FB.text.trim(),n=qN()+(t?1:0),s=k.querySelector('[data-fb="send"]'),a=k.querySelector('.hqa');if(s){s.disabled=!!FB.busy||!n;s.textContent=FB.busy?'Надсилаємо…':'Надіслати'+(n>1?' '+n:'')}if(a)a.disabled=!t||!!FB.busy}
+  function qList(k){var f=k.querySelector('.fbn');if(!f)return;var u=f.querySelector('.hql'),h=(P&&!FB.busy?P.items.map(function(x){return '<li class="lk"><div><b>'+esc(fbWhere(x.c))+', чекає зв\'язку</b><span>'+esc(x.text)+'</span></div></li>'}).join(''):'')+Q.map(function(x,i){return '<li><button type="button" data-q="'+i+'" title="Відкрити й виправити"><b>'+esc(fbWhere(x.c))+'</b><span>'+esc(x.text)+'</span></button><button type="button" class="hqx" data-qx="'+i+'" aria-label="Прибрати">×</button></li>'}).join('');
+    if(!u){u=document.createElement('ul');u.className='hql';u.onclick=function(e){var q=e.target.closest('[data-q]'),x=e.target.closest('[data-qx]');if(FB.busy)return;if(x){Q.splice(+x.dataset.qx,1);qSave();fbDraw()}else if(q)qBack(+q.dataset.q)};f.insertBefore(u,f.firstChild)}
+    if(u.__v!==h){u.__v=h;u.innerHTML=h}u.hidden=!h;
+    var w=k.querySelector('#fbc');if(w&&own())w.textContent=fbWhere(DC.c);
+    var sc=k.querySelector('.fbn .fbr label.cbtn');if(sc&&!k.querySelector('.hqa')){var a=document.createElement('button');a.type='button';a.className='cbtn hqa';a.textContent='Ще одне';a.title='Покласти в чергу й почати наступне';a.onclick=function(){if(H.dict)dictEnd();if(qAdd()){fbDraw();var t=document.getElementById('fbt');if(t)t.focus()}};sc.after(a)}
+    qBtns()}
+  var FBD=fbDraw,FBM=fbMarks;
+  fbMarks=function(){FBM.apply(this,arguments);var x=document.getElementById('fbb');if(x&&adm()){x.__h='';button()}};
+  fbDraw=function(){FBD.apply(this,arguments);if(!adm())return;if(H.open&&H.tab==='fb'&&!FB.open){H.open=false}draw()};
+  document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-hb]');if(!x||!adm())return;e.stopPropagation();if(H.open)act('close');else{H.err='';if(!live()&&fbWait()){H.tab='fb';FB.view='log'}act('open')}},true);
   function vids(){return Object.keys(VID).map(function(k){return '<video class="v'+k+'" src="'+VID[k]+'" muted loop playsinline preload="auto"></video>'}).join('')}
   function vplay(e){var V=e.querySelectorAll('video');if(!V.length)return;var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,k=H.mode==='speaking'?'talk':H.st==='on'?'listen':'idle';if(!VID[k])k='idle';Array.prototype.forEach.call(V,function(v){var on=v.className.split(' ')[0]==='v'+k&&!calm;v.classList.toggle('on',on);if(on){if(v.paused){v.currentTime=0;v.play().catch(function(){})}}else setTimeout(function(){if(!v.classList.contains('on'))v.pause()},400)})}
-  function act(k){if(k==='open'||k==='min'){H.open=k==='open';if(k==='open')H.err='';try{localStorage.setItem('hlpOpen',H.open?'1':'0')}catch(e){}draw();var f=document.querySelector(k==='open'?'#hlp .hgo,#hlp .hct button':'#hlp .hs');if(f)f.focus();return}
-    if(k==='talk')start();else if(k==='end')stop();else if(k==='mute'&&C){H.mute=!H.mute;C.setMicMuted(H.mute);draw()}}
+  async function tab(k){if(k==='talk'&&C&&H.text)await stop();if(k==='chat'&&live())await stop();H.err='';H.open=true;H.tab=k;if(k==='fb'){FB.ok=0;FB.err='';FB.view=fbWait()?'log':'form'}try{localStorage.setItem('hlpTab',k)}catch(e){}draw();var f=document.querySelector(k==='chat'?'#hlpt':k==='talk'?'#hlp .hgo':'#fbt');if(f&&innerWidth>820)f.focus()}
+  function act(k){if(k==='open'){H.open=true;if(live()&&H.tab==='chat')H.tab='talk';draw();return}
+    if(k==='close'){if(H.dict===2)dictEnd();H.open=false;draw();var x=document.querySelector('#fbb');if(x)x.focus();return}
+    if(k.slice(0,2)==='t:')return tab(k.slice(2));
+    if(k==='talk')start();else if(k==='dict'){if(H.dict)dictEnd();else dictStart()}else if(k==='end')stop();else if(k==='mute'&&C){H.mute=!H.mute;C.setMicMuted(H.mute);draw()}}
   (function t(){if(!window.LUMPURINI_DATA||!window.TABLO_USER)return setTimeout(t,1000);draw()})();
 })();
