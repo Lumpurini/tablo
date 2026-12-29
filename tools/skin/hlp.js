@@ -67,7 +67,7 @@
     var e=x[0],p0=pnl(),h0=p0&&T((p0.querySelector('.pnlh b')||{}).textContent).toLowerCase();if(p0&&e.dataset.pn&&(location.hash.indexOf('pn='+encodeURIComponent(e.dataset.pn))>=0||h0===x[1].toLowerCase()))return 'Ця панель уже відкрита.\n'+screen(true);
     if(e.tagName==='SUMMARY'){if(!e.parentNode.open)e.click();await wait(null,1500);SIG=sig();return quiet?'':'Відкрито «'+x[1]+'»: '+lines(e.parentNode,1500,true)}
     var key=function(){return location.hash+'|'+S.tab+'|'+(S.card||'')+'|'+sig()+'|'+T((document.getElementById('app')||{}).textContent).length},k0=key(),on=/(^| )on( |$)/.test(e.className);
-    e.scrollIntoView({block:'center'});e.click();var ok=await wait(function(){return key()!==k0},e.dataset.pn?5000:3000);SIG=sig();return quiet?'':(ok||on?'':'Після натискання нічого не змінилося.\n')+screen(true)}
+    e.scrollIntoView({block:'center'});e.click();await wait(function(){return key()!==k0},e.dataset.pn?5000:3000);var ok=key()!==k0;SIG=sig();return quiet?'':(ok||on?'':'Після натискання нічого не змінилося.\n')+screen(true)}
   async function closePanel(){shut();await wait(function(){return !pnl()},2000);SIG=sig();return 'Панель закрито.\n'+screen(false)}
   function tool(f){return async function(a){LASTT=Date.now();RUN++;try{return await f(a)}catch(e){return 'Не вийшло: '+(e&&e.message||'помилка')+'. Попроси людину відкрити це самостійно.'}finally{RUN--;draw()}}}
   var TOOLS={open_page:tool(openPage),open_panel:tool(function(a){return openPanel(a)}),close_panel:tool(closePanel),read_screen:tool(async function(){await wait(0,3000);SIG=sig();return screen(true)})};
