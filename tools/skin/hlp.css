@@ -22,6 +22,11 @@
 #hlp form{display:flex;gap:8px;margin:0}
 #hlp input{flex:1;min-width:0;height:40px;box-sizing:border-box;border:0;border-radius:99px;padding:0 16px;background:var(--off);color:var(--fg);font:inherit;font-size:16px}
 #hlp button:focus-visible,#hlp input:focus-visible{outline:2px solid var(--c-sales);outline-offset:2px}
+#hlp .hf.np{aspect-ratio:auto;height:132px;background:color-mix(in srgb,var(--c-sales) 22%,var(--panel2))}
+#hlp .hwv{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:none;width:40px;height:40px;border-radius:50%;background:var(--c-sales)}
+#hlp .hwv i{width:3px;height:20px;border-radius:9px;background:var(--onM);transform:scaleY(calc(.3 + var(--lv)*var(--h,1)*.7));transition:transform .1s}
+#hlp .hwv i:nth-child(2){--h:.7;height:26px}#hlp .hwv i:nth-child(4){--h:.8;height:24px}
+#hlp .hf .hwv{position:absolute;left:50%;top:44%;width:64px;height:64px;gap:5px;transform:translate(-50%,-50%)}#hlp .hf .hwv i{width:4px;height:32px}
 @media(max-width:820px){#hlp.op{width:260px}#hlp .hf{max-height:26vh}#hlp .hlg{max-height:14vh}}
 @media(max-height:700px){#hlp .hf{max-height:30vh}}
 @media print{#hlp{display:none}}
