@@ -323,3 +323,8 @@ body:not(.fbo):has(#app .pzf) #fbb{bottom:92px}#pnl .pnlb{padding-bottom:84px}
 .fbf{display:flex;gap:8px}.fbf span{position:relative}.fbf img{width:84px;height:62px;object-fit:cover;border-radius:12px;display:block}.fbf button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border:0;border-radius:50%;background:var(--fg);color:var(--panel);line-height:1;cursor:pointer}
 #fbz{position:fixed;inset:0;z-index:420;display:grid;place-items:center;padding:24px;background:#000c;color:#fff;cursor:zoom-out}#fbz img{max-width:100%;max-height:calc(100vh - 48px);border-radius:12px}.fbp{display:flex;flex-wrap:wrap;gap:6px}#fbk .fbp .cbtn{padding:6px 13px;font-size:13px}.fbi.new{box-shadow:inset 3px 0 0 #d93636}.fbi{display:grid;gap:8px;padding:14px 16px;border-radius:18px;background:var(--panel)}.fbh{display:flex;align-items:center;justify-content:space-between;gap:10px}.fbm{display:grid;gap:3px;padding:10px 14px;border-radius:14px;background:var(--off);overflow-wrap:anywhere;white-space:pre-line}.fbm.me{margin-left:28px}.fbe{color:var(--bad)}.fbk{color:var(--ok)}
 @media(max-width:820px){#fbb{right:16px;bottom:16px}body:not(.fbo):has(#app .pzf) #fbb{bottom:136px}#fbk{right:16px;bottom:80px}}
+/* №25: коли меню розгорнуте, рядок вузький: позначка лишається в один рядок, зайві колонки ховаються */
+.crls{container-type:inline-size}
+@container (max-width:800px){#app .crw.rkd.abs,.crah{grid-template-columns:38px minmax(0,1fr) 92px 104px!important}.cabs.x,.crah span:nth-child(n+5){display:none}}
+@container (min-width:421px){#app .crw .crm .st{white-space:nowrap}}
+@container (max-width:420px){#app .crw.rkd.abs,.crah{grid-template-columns:28px minmax(0,1fr) 58px 78px!important}}
