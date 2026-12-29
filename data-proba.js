@@ -241,6 +241,7 @@
     list: function (app) { return fbCall('action_feedback_list', { p_app: app, p_all: true }); },
     file: function (o) { return fbCall('action_feedback_file', { p_id: o.id, p_file: o.file }); },
     create: function (o) { return fbCall('action_feedback_create', { p_app: o.app, p_screen: o.screen, p_context: o.context, p_text: o.text, p_files: o.files }); },
+    createBatch: function (o) { return fbCall('action_feedback_create_batch', { p_items: o.items, p_batch: o.batch }); },
     reply: function (o) { return fbCall('action_feedback_reply', { p_id: o.id, p_text: o.text, p_result: o.result }); }
   };
   // Застосунок «Ціноутворення»: розрахунок по товару й каналу (tablo_price_calc, лише читання).
