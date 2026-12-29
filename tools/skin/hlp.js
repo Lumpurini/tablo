@@ -141,8 +141,12 @@
   var Q=[],P=null,QDB=null,DC=null;
   function qKey(){return 'q:'+((window.TABLO_USER||{}).email||'')}
   function qDb(){return QDB||(QDB=new Promise(function(ok,no){var o=indexedDB.open('platformaZauv',1);o.onupgradeneeded=function(){o.result.createObjectStore('q')};o.onsuccess=function(){ok(o.result)};o.onerror=no}))}
-  function qSave(){return qDb().then(function(d){return new Promise(function(ok,no){var t=d.transaction('q','readwrite');t.objectStore('q').put({q:Q,p:P},qKey());t.oncomplete=ok;t.onerror=no})}).catch(function(){H.err='Браузер не дає зберегти чергу. Не закривайте сторінку, доки не надішлете.'})}
-  function qLoad(){if(qLoad.k===qKey())return;qLoad.k=qKey();qDb().then(function(d){var g=d.transaction('q').objectStore('q').get(qKey());g.onsuccess=function(){var v=g.result;if(v){Q=(v.q||[]).concat(Q);P=P||v.p||null;fbDraw()}}}).catch(function(){})}
+  /* тексти пишемо одразу (localStorage), щоб не загубилися при миттєвому оновленні; скриншоти окремо (IndexedDB) */
+  function qLite(L){return L.map(function(x){return {u:x.u,app:x.app,c:x.c,text:x.text,nf:(x.files||[]).length}})}
+  function qSave(){Q.concat(P?P.items:[]).forEach(function(x){if(!x.u)x.u=crypto.randomUUID()});try{localStorage.setItem(qKey(),JSON.stringify({q:qLite(Q),p:P&&{id:P.id,items:qLite(P.items)}}))}catch(e){}return qDb().then(function(d){return new Promise(function(ok,no){var t=d.transaction('q','readwrite');t.objectStore('q').put({q:Q,p:P},qKey());t.oncomplete=ok;t.onerror=no})}).catch(function(){H.err='Браузер не дає зберегти чергу. Не закривайте сторінку, доки не надішлете.'})}
+  function qLoad(){if(qLoad.k===qKey())return;qLoad.k=qKey();var l=null;try{l=JSON.parse(localStorage.getItem(qKey())||'null')}catch(e){}
+    if(l){Q=(l.q||[]).concat(Q);P=P||l.p||null}
+    qDb().then(function(d){var g=d.transaction('q').objectStore('q').get(qKey());g.onsuccess=function(){var v=g.result;if(!v)return;if(!l){Q=(v.q||[]).concat(Q);P=P||v.p||null}else{var F={};(v.q||[]).concat(v.p?v.p.items:[]).forEach(function(x){F[x.u]=x.files});Q.concat(P?P.items:[]).forEach(function(x){if(!x.files&&F[x.u])x.files=F[x.u]})}fbDraw()}}).catch(function(){})}
   function ctx(){return {app:fbApp(),c:fbCtx()}}
   /* зауваження належить сторінці, де його почали */
   function qN(){return Q.length+(P?P.items.length:0)}
