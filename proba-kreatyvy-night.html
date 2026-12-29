@@ -1121,6 +1121,11 @@ body:not(.fbo):has(#app .pzf) #fbb{bottom:92px}#pnl .pnlb{padding-bottom:84px}
 .fbf{display:flex;gap:8px}.fbf span{position:relative}.fbf img{width:84px;height:62px;object-fit:cover;border-radius:12px;display:block}.fbf button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border:0;border-radius:50%;background:var(--fg);color:var(--panel);line-height:1;cursor:pointer}
 #fbz{position:fixed;inset:0;z-index:420;display:grid;place-items:center;padding:24px;background:#000c;color:#fff;cursor:zoom-out}#fbz img{max-width:100%;max-height:calc(100vh - 48px);border-radius:12px}.fbp{display:flex;flex-wrap:wrap;gap:6px}#fbk .fbp .cbtn{padding:6px 13px;font-size:13px}.fbi.new{box-shadow:inset 3px 0 0 #d93636}.fbi{display:grid;gap:8px;padding:14px 16px;border-radius:18px;background:var(--panel)}.fbh{display:flex;align-items:center;justify-content:space-between;gap:10px}.fbm{display:grid;gap:3px;padding:10px 14px;border-radius:14px;background:var(--off);overflow-wrap:anywhere;white-space:pre-line}.fbm.me{margin-left:28px}.fbe{color:var(--bad)}.fbk{color:var(--ok)}
 @media(max-width:820px){#fbb{right:16px;bottom:16px}body:not(.fbo):has(#app .pzf) #fbb{bottom:136px}#fbk{right:16px;bottom:80px}}
+/* №25: коли меню розгорнуте, рядок вузький: позначка лишається в один рядок, зайві колонки ховаються */
+.crls{container-type:inline-size}
+@container (max-width:800px){#app .crw.rkd.abs,.crah{grid-template-columns:38px minmax(0,1fr) 92px 104px!important}.cabs.x,.crah span:nth-child(n+5){display:none}}
+@container (min-width:421px){#app .crw .crm .st{white-space:nowrap}}
+@container (max-width:420px){#app .crw.rkd.abs,.crah{grid-template-columns:28px minmax(0,1fr) 58px 78px!important}}
 /* Аудиторія реклами */
 .aud[data-pn]{cursor:pointer}.aud h3 small{margin-left:8px;font-size:14px;font-weight:400;color:var(--mute)}
 .aur{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:28px;align-items:end}
@@ -4610,9 +4615,10 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     PNB[nm]='<div class="mut aun">За даними кабінету '+esc(nt)+', не замовлення.'+(until?' Дані до '+dm(until)+'.':'')+' Блідий рядок: менше 1000 показів, порівнювати рано.'+(hc?'':' Кошиків за віком кабінет не дає.')+'</div>'+tb('Вік',ages,function(k){return cap(age(k))})+gap+tb('Стать',G,cap)+(P.length?gap+tb('Де показували',P,function(k){var a=k.split('|');return a[0]==='невідомо'?'Невідомо':esc((NET[a[0]]||cap(a[0]))+', '+(PLC[a[1]]||a[1].replace(/_/g,' ')))}):'');
     return '<div class="card aud one" data-pn="y:'+esc(nm)+'" tabindex="0"><h3>'+H+src+'</h3><div class="aur"><div class="aut">'+big('Найбільше дивляться',age(top.k),p(tot(top))+' '+un+(few?', мало даних':''))+big(w>=m?'Жінки':'Чоловіки',p(Math.max(w,m)),un)+(ct?big('Найчастіше кладуть у кошик',age(ct.k),num(ct.carts)+' '+plu(ct.carts,'кошик','кошики','кошиків')):'')+'</div>'+
       '<div><div class="auc">'+kn.map(function(x){var bar=function(v,col){return '<i style="height:'+(v?Math.max(3,v/mx*100):1.5).toFixed(1)+'%;background:'+col+'"><em>'+Math.round(100*v/all)+'</em></i>'};return '<div'+tipAttr(age(x.k),[['Жінки',num(x.w),'var(--c-sales)'],['Чоловіки',num(x.m),'var(--h2)']],vid?'Переглядів від '+sec+' секунд':'Показів')+'><p>'+bar(x.w,'var(--c-sales)')+bar(x.m,'var(--h2)')+'</p><span>'+age(x.k)+'</span></div>'}).join('')+'</div><div class="aul"><span><i style="background:var(--c-sales)"></i>Жінки, %</span><span><i style="background:var(--h2)"></i>Чоловіки, %</span></div></div></div></div>'}
-  var C0=cardCreative;cardCreative=function(k){var h=C0.apply(this,arguments);if(!window.__tabloAudienceCreative)return h;var g=h.indexOf('<div class="grid g3">'),i=g<0?-1:h.indexOf('<div style="height:16px"></div>',g);if(i<0)return h;
+  /* №26: спершу продажі, покази й хуки, аудиторія в самому низу картки */
+  var C0=cardCreative;cardCreative=function(k){var h=C0.apply(this,arguments);if(!window.__tabloAudienceCreative||h.indexOf('<div class="grid g3">')<0)return h;
     var a=String(k).split('@'),r=gRangeFor('cg'),X=CR2[cr2Key(r)],L=X&&X.creatives?X.creatives.filter(function(z){return z.key===a[0]}):[],c=L.filter(function(z){return z.platform===a[1]})[0]||L[0];if(!c)return h;acLoad(c,r);
-    return h.slice(0,i)+'<div style="height:16px"></div>'+acTile(c,r)+h.slice(i)};
+    return h+'<div style="height:16px"></div>'+acTile(c,r)};
 })();
 /* «Добрі новини» поруч із тривогами (Ігор 29.12, зауваження №23): той самий вигляд, що й у тривог. Лише тестова сторінка. Пороги показу: товар +50 % і від 3 шт, канал +10 %, заробіток від 80 % собівартості (бажана ціль), реклама Allegro в межах ліміту */
 (function(){
