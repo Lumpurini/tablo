@@ -1107,6 +1107,15 @@ body:not(.fbo):has(#app .pzf) #fbb{bottom:92px}#pnl .pnlb{padding-bottom:84px}
 .fbf{display:flex;gap:8px}.fbf span{position:relative}.fbf img{width:84px;height:62px;object-fit:cover;border-radius:12px;display:block}.fbf button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border:0;border-radius:50%;background:var(--fg);color:var(--panel);line-height:1;cursor:pointer}
 #fbz{position:fixed;inset:0;z-index:420;display:grid;place-items:center;padding:24px;background:#000c;color:#fff;cursor:zoom-out}#fbz img{max-width:100%;max-height:calc(100vh - 48px);border-radius:12px}.fbp{display:flex;flex-wrap:wrap;gap:6px}#fbk .fbp .cbtn{padding:6px 13px;font-size:13px}.fbi.new{box-shadow:inset 3px 0 0 #d93636}.fbi{display:grid;gap:8px;padding:14px 16px;border-radius:18px;background:var(--panel)}.fbh{display:flex;align-items:center;justify-content:space-between;gap:10px}.fbm{display:grid;gap:3px;padding:10px 14px;border-radius:14px;background:var(--off);overflow-wrap:anywhere;white-space:pre-line}.fbm.me{margin-left:28px}.fbe{color:var(--bad)}.fbk{color:var(--ok)}
 @media(max-width:820px){#fbb{right:16px;bottom:16px}body:not(.fbo):has(#app .pzf) #fbb{bottom:136px}#fbk{right:16px;bottom:80px}}
+
+/* довге слово в плитці картки (Ігор 29.12, «оформлення»): розмір підлаштовується під ширину плитки */
+#pnl .g3>.card{container-type:inline-size}#pnl .g3>.card .kv{font-size:min(30px,15.5cqi)}
+
+.sv3{container-type:inline-size}@container (max-width:330px){.sv3l{margin-top:4px}.sv3t{gap:4px}.sv3t b{font-size:12.5px;letter-spacing:-.02em}.sv3t span,.sv3t em{font-size:11.5px;letter-spacing:-.02em}}
+#pnl .rkp{padding-left:14px!important;padding-right:14px!important}
+
+@media(max-width:820px){.fn.fn5{grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) 50px 50px 64px!important}.fn5 .h{font-size:10.5px}}
+@media(min-width:821px) and (max-width:1250px){#pnl .fn.fn5{grid-template-columns:minmax(120px,1.4fr) minmax(50px,1fr) 60px 70px 76px;column-gap:8px}}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1"><link rel="apple-touch-icon" href="favicon-180.png?v=1">
 </head>
@@ -2416,10 +2425,10 @@ function pageCre2(){if(!CRUNTIL)cr2Load(null);
   return h}
 function crFunnel2(c,sc){var x=c[sc]||{},A=(c.analysis||{})[sc]||{},sh=A.shop||{},v=A.vsAvg||{},vid=(c.analysis||{}).isVideo!==false&&crType(c)!=='ST'&&crType(c)!=='KR';
   var st=[['Покази',x.impressions,null,null,'']];
-  if(vid)st.push(['Зупинились (3 секунди)',x.views3s,A.hookRate,v.hookRate,'hook'],['Додивились',x.completions,A.holdRate,v.holdRate,'hold']);
+  if(vid)st.push(['Зупинились ('+(c.platform==='TikTok'?2:3)+' секунди)',x.views3s,A.hookRate,v.hookRate,'hook'],[c.platform==='TikTok'?'Додивились до кінця':'Додивились',x.completions,A.holdRate,v.holdRate,'hold']);
   st.push(['Клікнули',x.clicks,A.ctr,v.ctr,'click'],['Поклали в кошик',sh.carts,A.cartRate,v.cartRate,'cart'],['Почали оформлення',sh.checkouts,A.checkoutRate,v.checkoutRate,'checkout'],['Замовлення',x.orders,A.purchaseRate,v.purchaseRate,'purchase']);
   var mx=Math.max.apply(null,st.map(function(s){return +s[1]||0}))||1,weak=A.weakStep||'';
-  var h='<div class="fn fn5"><div class="h">Крок</div><div class="h"></div><div class="h r">Кількість</div><div class="h r">Частка від попереднього</div><div class="h r">Проти середнього</div>';
+  var h='<div class="fn fn5"><div class="h">Крок</div><div class="h"></div><div class="h r">Кількість</div><div class="h r">Частка від попе&shy;реднього</div><div class="h r">Проти серед&shy;нього</div>';
   st.forEach(function(s,i){var n=+s[1]||0,w=n>0?Math.max(2,Math.log(n+1)/Math.log(mx+1)*100):0,last=i===st.length-1,wk=s[4]&&s[4]===weak,va=s[3];
     h+='<div class="'+(last?'fl':'')+'">'+s[0]+(wk?' <span class="st bad">слабке місце</span>':'')+'</div><div><div class="b" style="width:'+w+'%;background:'+(last?'var(--c-units)':'var(--c-sales)')+';opacity:'+(last?1:(1-i*0.1).toFixed(2))+'"></div></div><div class="n'+(last?' fl':'')+'">'+nn(s[1])+'</div><div class="p">'+(s[2]==null?'':nf(s[2]*100,s[2]<0.1?1:0)+' %')+'</div><div class="p">'+(va==null?'':'<span class="pill '+(va>=1.05?'up':va<=0.95?'down':'na')+'">×'+nf(va,2)+'</span>')+'</div>'});
   return h+'</div>'}
@@ -2431,7 +2440,7 @@ function cardCreative(key){var kp=String(key).split('@'),pl0=kp[1]||'';key=kp[0]
   var h=back+'<div style="margin-bottom:14px"><h1 style="font-size:24px">'+esc(crName(c))+(crTypeUa(c)?' <span class="crpl">'+crTypeUa(c)+'</span>':'')+crTags(c)+'</h1><div class="sub">'+(c.sku?'<a class="lnk" data-go="card=p:'+esc(c.sku)+'">'+esc(pnT(c.sku,c.product)||c.sku)+'</a>':esc(pnT(c.sku,c.product)||'товар не визначено'))+' · '+esc(c.platform)+' · показується з '+dm(c.firstDay)+(A.daysLive!=null?' ('+num(A.daysLive)+' дн.)':'')+(crStop(c)?' · останній показ '+dm(c.lastDay):'')+(oth?' · <a class="lnk" data-go="card=c:'+esc(key)+'@'+esc(oth.platform)+'">цей самий креатив у '+esc(oth.platform)+' →</a>':'')+'</div></div>'+crCardBar()+crRkCard(c,(M.ranking||{}).mode||'both');
   h+='<div class="grid g3">'+kpi('Замовлень за період '+per,'<span class="crbig">'+nn(x.orders)+'</span>','','із запуску: '+nn(t.orders)+(x.cabinetPurchases!=null?' · кабінет '+esc(c.platform)+' показує '+nn(x.cabinetPurchases):''))+
     kpi('Ціна одного замовлення',+x.orders>0?mv(x.orderCost):'—','',x.orderCostShare!=null&&+x.orders>0?'це '+pct(x.orderCostShare)+' від ціни товару':'витрачено '+mv(x.spend)+' за період')+
-    kpi('Де креатив втрачає людей',crFew(c)?'<span class="mut" style="font-size:20px">мало даних</span>':esc(AS.weakStepUa||'—'),'',crFew(c)?'висновок буде після 3 днів і 2 000 показів':AS.leakSide==='after_click'?'після кліку: сторінка, ціна, кошик':AS.leakSide==='before_click'?'до кліку: сам креатив':'порівняно з середнім по '+esc(c.platform))+'</div>';
+    kpi('Де креатив втрачає людей',crFew(c)?'<span class="mut" style="font-size:20px">мало даних</span>':esc(c.platform==='TikTok'?String(AS.weakStepUa||'—').replace('3 секунди','2 секунди'):AS.weakStepUa||'—'),'',crFew(c)?'висновок буде після 3 днів і 2 000 показів':AS.leakSide==='after_click'?'після кліку: сторінка, ціна, кошик':AS.leakSide==='before_click'?'до кліку: сам креатив':'порівняно з середнім по '+esc(c.platform))+'</div>';
   if((c.days||[]).length)h+='<div style="height:16px"></div>'+card('Замовлення по днях','Із дня запуску. Наведіть на стовпчик, щоб побачити день',crChart(c));
   (c.pair&&c.cards&&c.cards.length?c.cards:c.card?[c.card]:[]).forEach(function(K){var kr=[['Хук',K.hookUa||K.hookPl],['Тип хука',K.hookType],['Сценарій',K.scenario],['Подача',K.delivery],['Акція',K.promo],['Вердикт',K.verdict]].filter(function(z){return z[1]});
     if(kr.length)h+='<div style="height:16px"></div>'+card(c.pair?'Що в ролику '+esc(K.code||''):'Що в креативі',c.pair?'Один із двох роликів пари. Цифри нижче спільні для пари':'З бази креативів у Notion','<div class="crk">'+kr.map(function(z){return '<div><span class="mut">'+z[0]+'</span><b>'+esc(z[1])+'</b></div>'}).join('')+'</div>'+(K.url?'<a class="crmore" style="display:inline-block;text-decoration:none" href="'+esc(K.url)+'" target="_blank" rel="noopener">Картка креативу в Notion</a>':''))});
@@ -4304,6 +4313,15 @@ document.addEventListener('scroll',function(){headFix()},{capture:true,passive:t
   document.addEventListener('click',function(){setTimeout(function(){var p=document.querySelector('#pnl .pnlb');if(p&&D)try{decor(p)}catch(e){console.error('skin',e)}},0)})})();
 var RKP0=ringKpi;ringKpi=function(o){return RKP0(o).replace('<div class="card rk"','<div class="card rk" data-f0="'+esc(o.fmt(o.a))+'" data-f1="'+(o.b!=null?esc(o.fmt(o.b)):'')+'"')};
 ;if(window.Calc)Calc.init({render:function(){render()}});
+
+/* Загальне правило (Ігор 29.12): велика цифра чи слово ніколи не вилазить із плитки, шрифт сам зменшується до ширини */
+(function(){var Q='.card .kv,.card .skv,.pnkv,.card .crbig,.card .aut b,.card .rtk b,.card .big',tm=0;
+  function one(e){if(!e.offsetWidth)return;var c=e.closest('.card')||e.parentElement;e.style.removeProperty('font-size');var g=document.createRange();g.selectNodeContents(e);var cs=getComputedStyle(c),cr=c.getBoundingClientRect(),L=e.getBoundingClientRect().left,room=Math.min(cr.right-parseFloat(cs.paddingRight),Math.max(e.getBoundingClientRect().right,cr.right-parseFloat(cs.paddingRight)))-L,w=g.getBoundingClientRect().right-L;
+    if(room>20&&w>room+1){var f=parseFloat(getComputedStyle(e).fontSize);e.style.setProperty('font-size',Math.max(13,Math.floor(f*room/w*10)/10-.2)+'px','important')}}
+  function fit(){Array.prototype.forEach.call(document.querySelectorAll(Q),one)}
+  function soon(){clearTimeout(tm);tm=setTimeout(fit,40)}
+  function start(){['app','pnl'].forEach(function(i){var e=document.getElementById(i);if(!e)return;if(window.MutationObserver)new MutationObserver(soon).observe(e,{childList:true,subtree:true});if(window.ResizeObserver)new ResizeObserver(soon).observe(e)});soon();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
 /* ===== Тривоги, нова компоновка (Ігор 27.12): плитки груп, під ними перелік; рядок розкривається на місці, картка товару — окремою кнопкою ===== */
   function a9row(a,sub){var d=document.createElement('div');d.innerHTML=al4Row(a);var q=function(s){return d.querySelector(s)},m=q('.alm'),sm=m&&m.querySelector('small'),vl=sm?sm.textContent:'',v=m&&m.firstChild&&m.firstChild.nodeType===3?m.firstChild.nodeValue:'',X=(q('.alx>span:not(.alw)')||{}).textContent||'',W=(q('.alw')||{}).textContent||'',e=d.firstElementChild,go=e.getAttribute('data-go'),lb=((q('.alg')||{}).textContent||'').replace(/\s*→$/,''),ch=(q('.alx .crpl')||{}).textContent||'';
     var vp=vl.split(' · ');if(/^оцінка$/.test(vp[1]||'')===false&&vp.length>1)vl=vp[0];else vp=[vl];var P=X.split(' · ').filter(Boolean).concat(vp.slice(1),W.split(' · ').filter(Boolean)),hot=!a.closed_at&&a.level==='горить';
