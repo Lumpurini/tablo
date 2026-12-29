@@ -11,3 +11,4 @@
 
 /* довідка, не головна плитка */
 .aud .aut b{font-size:24px}.aud .aut span{font-size:14px}.aud .aut{gap:12px}.aud .auc p{height:84px}.aud .aur{align-items:center}
+@media(max-width:820px){.pnlb .aup .aum{display:none}}
