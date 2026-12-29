@@ -277,6 +277,7 @@
 
   window.__tabloAudience = function (from, to) { return rpcJ('tablo_ad_audience', { p_password: lastPw, p_from: from || null, p_to: to || null }); };
   window.__tabloAudienceCreative = function (key, platform, from, to) { return rpcJ('tablo_ad_audience_creative', { p_password: lastPw, p_key: key, p_platform: platform || null, p_from: from || null, p_to: to || null }); };
+  window.__tabloRetention = function (from, to) { return rpcJ('tablo_ad_retention', { p_password: lastPw, p_from: from || null, p_to: to || null }); };
   window.__tabloCreatives = function (from, to) {
     return fetch(API_CRE, {
       method: 'POST',
