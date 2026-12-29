@@ -32,7 +32,8 @@
       table('Вік',d.B,d,function(k){return cap(age(k))})+gap+table('Стать',d.G,d,cap)+
       (P.length?gap+table('Де показували',P,d,function(k){var a=k.split('|');return esc((NET[a[0]]||cap(a[0]))+', '+(PLC[a[1]]||a[1].replace(/_/g,' ')))}).replace(/<\/div>$/,rest>=1?'<div class="mut aun">Інші місця без кошиків: витрачено '+crPl(rest)+'</div></div>':'</div>'):'')+
       (d.Q.length?gap+'<div class="card"><h3>Групи оголошень</h3><table class="pnt aup"><thead><tr><th></th>'+(d.cart?'<th class="ar">У кошик</th>':'')+'<th class="ar">Оформ&shy;лення</th><th class="ar">Покупки в кабі&shy;неті</th><th class="ar">Замов&shy;лення сайту</th></tr></thead><tbody>'+d.Q.map(function(x){return '<tr><td>'+esc(x.adSet||x.campaign||'Без назви')+'</td>'+(d.cart?'<td class="ar">'+n0(x.carts)+'</td>':'')+'<td class="ar">'+n0(x.checkouts)+'</td><td class="ar">'+n0(x.cabinetPurchases)+'</td><td class="ar"><b>'+n0(x.orders)+'</b></td></tr>'}).join('')+'</tbody></table></div>':'')}
-  var P0=pageCre2;pageCre2=function(){var h=P0.apply(this,arguments),i=h.indexOf('<div class="crctl">');if(i<0||!window.__tabloAudience)return h;i=h.lastIndexOf('<div class="card',i);if(i<0)return h;
+  /* Ігор 29.12: загальна аудиторія це довідка, тому в самому низу й невелика; головне буде в картці кожного креативу */
+  var P0=pageCre2;pageCre2=function(){var h=P0.apply(this,arguments);if(h.indexOf('<div class="crctl">')<0||!window.__tabloAudience)return h;
     var r=gRange(),X=AU[key(r)];load(r);if(X&&X.err)return h;var d=data();if(d)PNB[T]=body(d);
-    return h.slice(0,i)+(d?tile(d):'<div class="card aud"><h3>'+T+'</h3><div class="mut">Завантаження…</div></div>')+'<div style="height:16px"></div>'+h.slice(i)};
+    return h+'<div style="height:16px"></div>'+(d?tile(d):'<div class="card aud"><h3>'+T+'</h3><div class="mut">Завантаження…</div></div>')};
 })();

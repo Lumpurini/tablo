@@ -40,12 +40,12 @@ PAL={'#6fbdb6':('#6fbdb6','#2b9a91'),'#a3c773':('#a9c97a','#83a356'),'#e3b85c':(
 V2={v:PAL.get(k[0],k) for k,v in V.items()}
 for x,y in(('#5a9a94','var(--c-sales)'),('#e0a43a','var(--h2)'),('#e07a5f','var(--h4)'),('#d97706','var(--h2)'),('#e04f4f','var(--h4)')): t=t.replace(x,y)
 q=':root{'+''.join('%s:%s;'%(v,k[0]) for v,k in V2.items())+'}:root[data-rt=light]{'+''.join('%s:%s;'%(v,k[1]) for v,k in V2.items())+'}\n'
-k=t.rindex('</style>');t=t[:k]+q+rd('skin.css')+rd('els.css')+(rd('aud.css')+rd('hlp.css') if PROBA and not LIVE else '')+t[k:]
+k=t.rindex('</style>');t=t[:k]+q+rd('skin.css')+rd('els.css')+(rd('aud.css')+rd('good.css')+rd('hlp.css') if PROBA and not LIVE else '')+t[k:]
 if not PROBA: sub('{cab:pageCab,','{el1:pageEl1,el2:pageEl2,cab:pageCab,')
 i=t.index('/* ПРОБА 2 (Ігор 18.12): анімація');j=t.index('</script>',i);t=t[:i]+rd(R+'tools/anim.js').rstrip()+'\n\n})();\n'+t[j:]
 i=t.index("function cabLook(){");j=t.index("return '<div class=\"card\"><h3>Тема</h3>",i);k=t.index('</a>\'}).join',j)
 t=t[:i]+"function cabLook(){var me=document.documentElement.getAttribute('data-rt');var T=[['light','Світла','#fdfaf7','#2b9a91'],['teal','Бірюзова','#172526','#6fbdb6']];"+t[j:k].replace('<a href="#" data-theme=','<button type="button" data-rt=')+"</button>'}).join"+t[k+len("</a>'}).join"):]
-sub('window.__tabloDebug=function()',rd('skin.js')+('' if PROBA else rd('demo.js'))+rd('els.js')+rd('all.js')+rd('alr.js')+rd('fb.js')+(rd('aud.js')+rd('hlp.js') if PROBA and not LIVE else '')+'\nwindow.__tabloDebug=function()')
+sub('window.__tabloDebug=function()',rd('skin.js')+('' if PROBA else rd('demo.js'))+rd('els.js')+rd('all.js')+rd('alr.js')+rd('fb.js')+(rd('aud.js')+rd('good.js')+rd('hlp.js') if PROBA and not LIVE else '')+'\nwindow.__tabloDebug=function()')
 t,nn=re.subn(r'<span class="sclg"><img class="scd" src="([^"]*)" alt="">.*?</span></span></span>',lambda m:'<span class="sclg"><span class="scb"><img src="%s" alt=""></span><span class="sct">Scrooge<em>McDuck</em></span></span></span>'%m.group(1),t);assert nn>=1
 t=t.replace('</title>','</title><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap" rel="stylesheet">',1) if PROBA else re.sub(r'<title>.*?</title>','<title>Платформа, новий вигляд</title><meta name="claude:search" content="Проба нового вигляду сторінок продажів і юніт-економіки: ті самі показники й фільтри, стовпчики порівняння за місяцями, теплова карта днів тижня, бірюзова й світла теми."><link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap" rel="stylesheet">',t,1)
 t=t.replace("var a=document.getElementById('app');if(!a||!D)return;sw(a)","var a=document.getElementById('app');if(!a||!D)return;a.toggleAttribute('data-g',S.tab==='goods');sw(a)")
