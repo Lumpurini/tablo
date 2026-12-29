@@ -3,7 +3,7 @@
   var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',MINI='./pomichnytsia-mini.jpg?v=2',FIG='./pomichnytsia-stoyt.webp?v=3',VID={idle:'./pomichnytsia-idle.webp?v=3',listen:'./pomichnytsia-listen.webp?v=3',talk:'./pomichnytsia-talk.webp?v=3'},H={open:false,tab:'talk',st:'off',mode:'',mute:false,log:[],wait:0,err:'',txt:'',text:false,am:0,amOff:0},FIRST=true,C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
   try{H.tab=localStorage.getItem('hlpTab')||'talk'}catch(e){}
   var PER={cur:'цей місяць',prev:'минулий місяць',q3:'3 місяці',y:'цей рік',w7:'останні 7 днів',c:'свої дати'};
-  var P5=['cur','prev','q3','y','c'],P4=['cur','prev','q3','y'],SEC={sales:P5,acq:P5,cre:['w7','cur','prev','q3','c'],crt:['w7','cur','prev','q3','c'],adsm:P5,free:P5,soc:P4,funnel:P4,adal:0,abc:P4,stock:0,soon:0,surplus:0,goods:P4,price:0,whatif:0,cost:0,deliv:0,thr:0,europe:['prev','q3','y'],alr:0,order:0,calc:0,prices:0,cab:0};
+  var P5=['cur','prev','q3','y','c'],P4=['cur','prev','q3','y'],SEC={sales:P5,acq:P5,cre:['w7','cur','prev','q3','c'],crt:['w7','cur','prev','q3','c'],adsm:P5,free:P5,soc:P4,funnel:P4,adal:0,abc:P4,stock:0,soon:0,surplus:0,goods:P4,price:0,whatif:0,cost:0,deliv:0,thr:0,europe:P4,alr:0,order:0,calc:0,prices:0,cab:0};
   var APP={order:'order',calc:'calc',prices:'prices'},QUIET=/^(cab|admin|people|acts|ajr|aint|abot|adoc)/;
   function T(t){return String(t||'').replace(/\s+/g,' ').trim()}
   function mask(t){return t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[пошта]').replace(/\+?\d[\d ()-]{8,}\d/g,function(m){return /^\+|^\(?0\d\d/.test(m)&&!/[.,]/.test(m)?'[телефон]':m})}
