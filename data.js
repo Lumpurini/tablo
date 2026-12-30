@@ -3,6 +3,8 @@
 // Якщо база просить пароль, сторінка питає його й передає в базу.
 // У цьому файлі немає ні цифр, ні пароля. Ключ нижче — відкритий (publishable), сам по собі доступу до даних не дає.
 (function () {
+  // сторінка без config.js (стара версія в кеші): беремо налаштування самі
+  if (!window.CFG) { var cx = new XMLHttpRequest(); cx.open('GET', './config.js', false); cx.send(); var cs = document.createElement('script'); cs.textContent = cx.responseText; document.head.appendChild(cs); }
   if (window.__tabloLoader) return;
   window.__tabloLoader = true;
   var API = CFG.base + '/rest/v1/rpc/tablo_data';
