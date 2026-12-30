@@ -1116,6 +1116,43 @@ body:not(.fbo):has(#app .pzf) #fbb{bottom:92px}#pnl .pnlb{padding-bottom:84px}
 
 @media(max-width:820px){.fn.fn5{grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) 50px 50px 64px!important}.fn5 .h{font-size:10.5px}}
 @media(min-width:821px) and (max-width:1250px){#pnl .fn.fn5{grid-template-columns:minmax(120px,1.4fr) minmax(50px,1fr) 60px 70px 76px;column-gap:8px}}
+/* Аудиторія реклами */
+.aud[data-pn]{cursor:pointer}.aud h3 small{margin-left:8px;font-size:14px;font-weight:400;color:var(--mute)}
+.aur{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:28px;align-items:end}
+.aut{display:grid;gap:20px;align-content:start}.aut div{display:grid;gap:2px}.aut small{color:var(--mute);font-size:14px}.aut b{font-size:38px;font-weight:500;letter-spacing:-.03em;line-height:1.15}.aut span{font-size:16px;font-weight:300}
+.auc{display:flex;gap:10px}.auc>div{flex:1;min-width:0;text-align:center}.auc p{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:150px;margin:0;padding-top:20px}.auc p i{position:relative;flex:1;max-width:30px;border-radius:6px 6px 0 0}.auc p em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-style:normal;font-size:14px;line-height:20px;color:var(--fg)}.auc span{display:block;padding-top:6px;font-size:14px;color:var(--mute);white-space:nowrap}
+.aul{display:flex;gap:18px;margin-top:10px;font-size:14px;color:var(--mute)}.aul span{display:flex;align-items:center;gap:7px}.aul i{width:10px;height:10px;border-radius:3px}
+.aun{margin:0 0 14px;font-size:14px}.aup+.aun{margin:12px 0 0}.aup .fw td{opacity:.55}.aup th{white-space:normal;vertical-align:bottom}.aup td:first-child{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:820px){.aur{grid-template-columns:1fr}.aut{grid-template-columns:1fr 1fr}.aut b{font-size:30px}.auc{gap:5px}.auc p{height:120px}.auc p em{font-size:12px}.auc span{font-size:12px}.aud h3 small{display:block;margin:2px 0 0}.aup{font-size:14px}.aup td,.aup th{padding-left:4px;padding-right:4px}}
+.aup th:first-child{min-width:64px}.aup .ar{text-align:right;padding-left:12px;white-space:nowrap}.aup th.ar{white-space:normal}.aup td:first-child{min-width:64px}
+@media(max-width:820px){.pnlb .aup td,.pnlb .aup th{padding-left:3px;padding-right:3px}.pnlb .aup .ar{padding-left:6px}.pnlb .aup{font-size:14px}.pnlb .aup th{font-size:12px}.pnlb .aup td:first-child{min-width:84px;overflow-wrap:anywhere}}
+
+/* довідка, не головна плитка */
+.aud .aut b{font-size:24px}.aud .aut span{font-size:14px}.aud .aut{gap:12px}.aud .auc p{height:84px}.aud .aur{align-items:center}
+@media(max-width:820px){.pnlb .aup .aum{display:none}}
+/* чи додивляються ролик */
+.rtk{display:flex;flex-wrap:wrap;gap:16px 36px}.rtk div{display:grid;gap:2px}.rtk small,.rtk span{color:var(--mute);font-size:14px}.rtk b{font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.2;white-space:nowrap}.rtn.few b{opacity:.5}
+.rtc{display:flex;gap:10px;margin-top:8px}.rtc.many{gap:3px}.rtc>div{flex:1;min-width:0;text-align:center}.rtc p{display:flex;align-items:flex-end;height:190px;margin:0;padding-top:22px}.rtc i{position:relative;flex:1;border-radius:6px 6px 0 0;background:var(--c-sales)}.rtc.many i{border-radius:3px 3px 0 0}.rtc i.dr{background:var(--h4)}.rtc em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-style:normal;font-size:13px;line-height:20px}.rtc span{display:block;height:24px;padding-top:6px;font-size:12.5px;color:var(--mute);white-space:nowrap}.rtc.many span{display:flex;justify-content:center}
+.rtc.many>div:last-child span{justify-content:flex-end}
+/* TikTok: потік глядачів */
+.rvg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.rvg>div{display:grid;gap:2px;align-content:start;padding-right:8px;min-width:0}.rvg small,.rvg span{color:var(--mute);font-size:14px}.rvg b{font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.2;white-space:nowrap}
+.rvs{margin-top:12px}.rvs svg{display:block;width:100%;height:190px;overflow:hidden}.rm{fill:var(--c-sales)}.ro{fill:url(#rvo)}.rw{fill:none;stroke:#fff;stroke-opacity:.38;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:46 74;animation:rwf 5.2s linear infinite}@keyframes rwf{to{stroke-dashoffset:-120}}
+.rvl{margin-top:-30px;position:relative}.rvl>div{justify-items:end;padding-right:10%}.rvl .mxl{color:var(--fg);font-weight:500}
+@media(prefers-reduced-motion:reduce){.rw{animation:none}}
+@media(max-width:820px){.rvg b{font-size:20px}.rvg small,.rvg span{font-size:12px}.rvs svg{height:150px}.rvl>div{padding-right:4px}}
+.rtk div{align-content:start}
+
+/* Покупці із соцмереж */
+.sbz{margin-top:28px}.sbh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:14px}.sbh h2{margin:0;font-size:24px;font-weight:500}.sbh span{color:var(--mute);font-size:15px}
+.sbg>.card{display:flex;flex-direction:column;gap:14px;min-width:0}.sbg>.card h3{margin:0}.sbg .aut b{font-size:28px}.sbg .sbb,.sbg .sbt{margin-top:auto}.sbg .aut b,.sbg .aut div{min-width:0}
+.sbb{display:grid;gap:9px}.sbb>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}.sbb span{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbb b{font-weight:500}.sbb i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--off);overflow:hidden}.sbb u{display:block;height:100%;border-radius:4px}
+.sbt{display:flex;gap:6px}.sbt>div{flex:1;min-width:0;text-align:center}.sbt p{display:flex;align-items:flex-end;height:74px;margin:0}.sbt i{flex:1;border-radius:5px 5px 0 0;background:var(--c-sales)}.sbt span{display:block;padding-top:6px;font-size:12px;color:var(--mute);white-space:nowrap}
+.sbg .aut{grid-template-columns:minmax(0,1fr)!important}
+.sbd{white-space:nowrap}.pnlb .aup .sbd{min-width:44px}
+@media(max-width:820px){.sbt span{font-size:11px}.sbh h2{font-size:21px}}
+.pnlb .sbl td:nth-child(2),.pnlb .sbl th:nth-child(2){white-space:normal;text-align:left;overflow-wrap:anywhere;width:100%;padding-left:12px}
+.sbt.sbn{gap:2px}.sbt.sbn i{border-radius:2px 2px 0 0}.sbt.sbn span{overflow:visible;display:flex;justify-content:flex-start}
+.pnlb .sbp td:first-child{white-space:normal;overflow-wrap:anywhere;width:100%}.sbp .mut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1"><link rel="apple-touch-icon" href="favicon-180.png?v=1">
 </head>
@@ -1124,7 +1161,7 @@ body:not(.fbo):has(#app .pzf) #fbb{bottom:92px}#pnl .pnlb{padding-bottom:84px}
 <div id="tip"></div>
 <button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Агент</button>
 <div class="agw" id="agw"><div class="agz n" data-agz="n"></div><div class="agz s" data-agz="s"></div><div class="agz e" data-agz="e"></div><div class="agz w" data-agz="w"></div><div class="agz ne" data-agz="ne"></div><div class="agz nw" data-agz="nw"></div><div class="agz se" data-agz="se"></div><div class="agz sw" data-agz="sw"></div><div class="agh" id="agh" title="Потягніть, щоб перемістити вікно"><span id="agn"></span><i class="grip"></i><button data-ag="close" title="Згорнути">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
-<script src="./data.js?v=89cc11ad"></script>
+<script src="./data.js?v=b1d1e47d"></script>
 <script src="./europe-map.js?v=af09e49e"></script>
 <script src="./calc-core.js?v=f0a184a4"></script>
 <script src="./calc.js?v=6ae51fe3"></script>
@@ -4424,6 +4461,168 @@ document.addEventListener('paste',function(e){if(!FB.open||!e.clipboardData)retu
 window.addEventListener('keydown',function(e){if(e.key==='Escape'&&FB.open){e.stopPropagation();var z=document.getElementById('fbz');if(z){z.remove();return}FB.open=false;fbDraw()}},true);
 /* кнопка з'являється, щойно людина ввійшла й дані є; далі раз на 3 хвилини дивимося, чи є нова відповідь */
 setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTimeout(t,1000);fbMarks();fbLoad();setInterval(function(){if(!FB.open&&!document.hidden)fbLoad()},180000)},600);
+/* Плитка «Аудиторія реклами» (прохання Данила 29.12): хто за віком кладе в кошик і доходить до оформлення. Лише тестова сторінка. Дані кабінету, не замовлення */
+(function(){
+  var AU={},BUSY={},T='Аудиторія реклами',SRC='за даними кабінету, не замовлення';
+  var PLC={feed:'стрічка',facebook_reels:'Reels',instagram_reels:'Reels',facebook_stories:'Stories',instagram_stories:'Stories',instream_video:'реклама у відео',marketplace:'Marketplace',search:'пошук',right_hand_column:'права колонка',facebook_profile_feed:'стрічка профілю',facebook_notification:'сповіщення',facebook_reels_overlay:'поверх Reels',threads_feed:'стрічка',instagram_explore:'цікаве',instagram_explore_grid_home:'цікаве',instagram_search:'пошук'},NET={facebook:'Facebook',instagram:'Instagram',threads:'Threads',audience_network:'Audience Network',messenger:'Messenger'};
+  function key(r){return r?r.from+'|'+r.to:'def'}
+  function load(r){var k=key(r);if(AU[k]||BUSY[k]||!window.__tabloAudience)return;BUSY[k]=1;window.__tabloAudience(r&&r.from,r&&r.to).then(function(b){AU[k]=b;BUSY[k]=0;render()}).catch(function(){AU[k]={err:1};BUSY[k]=0;render()})}
+  /* складаємо рядки; порожнє лишається порожнім, поки немає жодного числа */
+  function plus(a,b){return b==null?a:(a||0)+ +b}
+  function sum(L,f){var M={},o=[];L.forEach(function(x){var k=f(x),q=M[k];if(!q){q=M[k]={k:k,spend:0,carts:null,checkouts:null};o.push(q)}q.spend+=+x.spend||0;q.carts=plus(q.carts,x.carts);q.checkouts=plus(q.checkouts,x.checkouts)});return o}
+  function age(k){return k.replace('-','–')}
+  function data(){var X=AU[key(gRange())];if(!X||X.err)return null;var n=S.tab==='crt'?'tiktok':'meta',R=X.rows.filter(function(x){return x.network===n}),A=R.filter(function(x){return x.cut==='age_gender'});
+    var B=sum(A,function(x){return x.dim1}).filter(function(x){return x.k!=='невідомо'||x.carts||x.checkouts}).sort(function(x,y){return x.k==='невідомо'?1:y.k==='невідомо'?-1:x.k<y.k?-1:1});
+    return {B:B,G:sum(A,function(x){return x.dim2}).sort(function(x,y){return y.spend-x.spend}),P:sum(R.filter(function(x){return x.cut==='placement'}),function(x){return x.dim1+'|'+x.dim2}).sort(function(x,y){return (y.carts||0)-(x.carts||0)||y.spend-x.spend}),
+      Q:X.groups.filter(function(x){return x.network===n}).sort(function(x,y){return (y.carts||0)-(x.carts||0)||(y.checkouts||0)-(x.checkouts||0)||y.spend-x.spend}),cart:B.some(function(x){return x.carts!=null}),until:(X.meta.dataUntil||{})[n]}}
+  function few(x,d){return (d.cart?x.carts:x.checkouts)<10}
+  function conv(x){return x.carts>0&&x.checkouts!=null?x.checkouts/x.carts:null}
+  function tile(d){var B=d.B,mx=Math.max.apply(null,B.map(function(x){return Math.max(x.carts||0,x.checkouts||0)}).concat([0])),k0='<div class="card aud"';
+    if(!mx)return k0+'><h3>'+T+'</h3><div class="mut">За цей період кабінет не показав ні кошиків, ні оформлень.</div></div>';
+    var top=B.filter(function(x){return x.k!=='невідомо'}).sort(function(x,y){return d.cart?(y.carts||0)-(x.carts||0):(y.checkouts||0)-(x.checkouts||0)})[0],go=d.cart?B.filter(function(x){return !few(x,d)&&conv(x)!=null&&x.k!=='невідомо'}).sort(function(x,y){return conv(y)-conv(x)})[0]:null;
+    var big=function(x,t,v){return '<div><small>'+t+'</small><b>'+age(x.k)+'</b><span>'+v+'</span></div>'},c=top&&(d.cart?top.carts:top.checkouts);
+    return k0+' data-pn="y:'+T+'" tabindex="0"><h3>'+T+' <small>'+SRC+'</small></h3><div class="aur"><div class="aut">'+
+      (c?big(top,d.cart?'Найчастіше кладуть у кошик':'Найчастіше починають оформлення',num(c)+' '+(d.cart?plu(c,'кошик','кошики','кошиків'):plu(c,'оформлення','оформлення','оформлень'))+(c<10?', мало даних':'')):'')+(go?big(go,'Найчастіше йдуть далі, до оформлення',pct(conv(go))+' кошиків'):'')+'</div>'+
+      '<div><div class="auc">'+B.map(function(x){var bar=function(v,c){return v==null?'':'<i style="height:'+(v?Math.max(3,v/mx*100):1.5).toFixed(1)+'%;background:'+c+'"><em>'+num(v)+'</em></i>'};
+        return '<div'+tipAttr(age(x.k),[['У кошик',x.carts==null?'немає даних':num(x.carts),'var(--c-sales)'],['Оформлення',x.checkouts==null?'немає даних':num(x.checkouts),'var(--h2)'],['Витрачено',crPl(x.spend),'']],few(x,d)?'Мало даних, порівнювати рано':'')+'><p>'+bar(x.carts,'var(--c-sales)')+bar(x.checkouts,'var(--h2)')+'</p><span>'+age(x.k)+'</span></div>'}).join('')+'</div>'+
+      '<div class="aul">'+(d.cart?'<span><i style="background:var(--c-sales)"></i>У кошик</span>':'')+'<span><i style="background:var(--h2)"></i>Оформлення</span></div></div></div></div>'}
+  function n0(v){return v==null?'<span class="mut">—</span>':num(v)}
+  function table(h,L,d,nm){return '<div class="card"><h3>'+h+'</h3><table class="pnt aup"><thead><tr><th></th>'+(d.cart?'<th class="ar">У кошик</th><th class="ar">Ціна кошика</th>':'')+'<th class="ar">Оформ&shy;лення</th>'+(d.cart?'<th class="ar">Із кошика далі</th>':'<th class="ar">Витрачено</th>')+'</tr></thead><tbody>'+
+    L.map(function(x){var f=few(x,d),c=conv(x);return '<tr'+(f?' class="fw"':'')+'><td>'+nm(x.k)+'</td>'+(d.cart?'<td class="ar"><b>'+n0(x.carts)+'</b></td><td class="ar">'+(x.carts>0?crPl(x.spend/x.carts):'<span class="mut">—</span>')+'</td>':'')+'<td class="ar"><b>'+n0(x.checkouts)+'</b></td><td class="ar">'+(d.cart?(c==null?'<span class="mut">—</span>':pct(c)):crPl(x.spend))+'</td></tr>'}).join('')+'</tbody></table></div>'}
+  function body(d){var gap='<div style="height:16px"></div>',cap=function(k){return esc(k.charAt(0).toUpperCase()+k.slice(1))},P=d.P.filter(function(x){return x.carts||x.checkouts}),rest=d.P.filter(function(x){return !x.carts&&!x.checkouts}).reduce(function(t,x){return t+x.spend},0);
+    var small=[d.B,d.G,P].some(function(L){return L.some(function(x){return few(x,d)})});
+    return '<div class="mut aun">Кошики, оформлення й покупки '+SRC+'.'+(d.until?' Дані до '+dm(d.until)+'.':'')+(small?' Блідий рядок: менше 10 '+(d.cart?'кошиків':'оформлень')+', порівнювати рано.':'')+(d.cart?'':' Кошиків за віком TikTok не дає.')+'</div>'+
+      table('Вік',d.B,d,function(k){return cap(age(k))})+gap+table('Стать',d.G,d,cap)+
+      (P.length?gap+table('Де показували',P,d,function(k){var a=k.split('|');return esc((NET[a[0]]||cap(a[0]))+', '+(PLC[a[1]]||a[1].replace(/_/g,' ')))}).replace(/<\/div>$/,rest>=1?'<div class="mut aun">Інші місця без кошиків: витрачено '+crPl(rest)+'</div></div>':'</div>'):'')+
+      (d.Q.length?gap+'<div class="card"><h3>Групи оголошень</h3><table class="pnt aup"><thead><tr><th></th>'+(d.cart?'<th class="ar">У кошик</th>':'')+'<th class="ar">Оформ&shy;лення</th><th class="ar">Покупки в кабі&shy;неті</th><th class="ar">Замов&shy;лення сайту</th></tr></thead><tbody>'+d.Q.map(function(x){return '<tr><td>'+esc(x.adSet||x.campaign||'Без назви')+'</td>'+(d.cart?'<td class="ar">'+n0(x.carts)+'</td>':'')+'<td class="ar">'+n0(x.checkouts)+'</td><td class="ar">'+n0(x.cabinetPurchases)+'</td><td class="ar"><b>'+n0(x.orders)+'</b></td></tr>'}).join('')+'</tbody></table></div>':'')}
+  /* Ігор 29.12: загальна аудиторія це довідка, тому в самому низу й невелика; головне буде в картці кожного креативу */
+  var P0=pageCre2;pageCre2=function(){var h=P0.apply(this,arguments);if(h.indexOf('<div class="crctl">')<0||!window.__tabloAudience)return h;
+    var r=gRange(),X=AU[key(r)];load(r);if(X&&X.err)return h;var d=data();if(d)PNB[T]=body(d);
+    return h+'<div style="height:16px"></div>'+(d?tile(d):'<div class="card aud"><h3>'+T+'</h3><div class="mut">Завантаження…</div></div>')};
+  /* Аудиторія одного креативу в його картці (Ігор 29.12: «каждый креатив, а не по всей больнице»). Головне: хто дивиться; кошики лише числами, бо їх мало */
+  var AC={},ACB={};
+  function acKey(c,r){return c.key+'@'+c.platform+'|'+key(r)}
+  function acLoad(c,r){var k=acKey(c,r);if(AC[k]||ACB[k])return;ACB[k]=1;window.__tabloAudienceCreative(c.key,c.platform,r&&r.from,r&&r.to).then(function(b){AC[k]=b||{err:1};ACB[k]=0;render()}).catch(function(){AC[k]={err:1};ACB[k]=0;render()})}
+  function acSum(L,f){var M={},o=[];L.forEach(function(x){var k=f(x),q=M[k];if(!q){q=M[k]={k:k,imp:0,see:null,carts:null,checkouts:null,w:0,m:0};o.push(q)}var s=x.views3s!=null?x.views3s:x.views2s;q.imp+=+x.impressions||0;q.see=plus(q.see,s);q.carts=plus(q.carts,x.carts);q.checkouts=plus(q.checkouts,x.checkouts);var z=x.__v;if(x.dim2==='жінки')q.w+=z;if(x.dim2==='чоловіки')q.m+=z});return o}
+  function acTile(c,r){var nt=c.platform,B=AC[acKey(c,r)],H='Хто дивиться',cap=function(k){return esc(k.charAt(0).toUpperCase()+k.slice(1))},src=' <small>за даними кабінету '+esc(nt)+'</small>';
+    if(!B)return '<div class="card aud"><h3>'+H+'</h3><div class="mut">Завантаження…</div></div>';
+    if(B.err)return '<div class="card aud"><h3>'+H+'</h3><div class="mut">Не вдалося отримати дані. Оновіть сторінку за хвилину.</div></div>';
+    var A=B.rows.filter(function(x){return x.cut==='age_gender'}),vid=A.some(function(x){return (x.views3s||x.views2s)>0}),sec=nt==='TikTok'?2:3,un=vid?'переглядів':'показів';
+    B.rows.forEach(function(x){x.__v=vid?+(x.views3s!=null?x.views3s:x.views2s)||0:+x.impressions||0});var all=A.reduce(function(t,x){return t+x.__v},0);
+    if(!all)return '<div class="card aud"><h3>'+H+'</h3><div class="mut">За цей період даних про аудиторію немає.</div></div>';
+    var ages=acSum(A,function(x){return x.dim1}).sort(function(x,y){return x.k==='невідомо'?1:y.k==='невідомо'?-1:x.k<y.k?-1:1}),G=acSum(A,function(x){return x.dim2}).sort(function(x,y){return y.imp-x.imp}),P=acSum(B.rows.filter(function(x){return x.cut==='placement'}),function(x){return x.dim1+'|'+x.dim2}).filter(function(x){return x.imp>0}).sort(function(x,y){return y.imp-x.imp});
+    var kn=ages.filter(function(x){return x.k!=='невідомо'}),tot=function(x){return x.w+x.m},top=kn.slice().sort(function(x,y){return tot(y)-tot(x)})[0],w=kn.reduce(function(t,x){return t+x.w},0),m=kn.reduce(function(t,x){return t+x.m},0),few=all<300,mx=Math.max.apply(null,kn.map(function(x){return Math.max(x.w,x.m)}))||1,hc=ages.some(function(x){return x.carts!=null}),ct=hc?kn.filter(function(x){return x.carts>0}).sort(function(x,y){return y.carts-x.carts})[0]:null,p=function(v){return Math.round(100*v/all)+' %'};
+    var big=function(t,b,v){return '<div><small>'+t+'</small><b>'+b+'</b><span>'+v+'</span></div>'},nm=H+': '+crName(c);
+    var tb=function(h,L,f){return '<div class="card"><h3>'+h+'</h3><table class="pnt aup"><thead><tr><th></th><th class="ar'+(vid?' aum':'')+'">Пока&shy;зів</th>'+(vid?'<th class="ar">Дивились від '+sec+' с</th><th class="ar">Частка показів</th>':'')+(hc?'<th class="ar">У кошик</th>':'')+'</tr></thead><tbody>'+L.map(function(x){var s=x.imp<1000;return '<tr'+(s?' class="fw"':'')+'><td>'+f(x.k)+'</td><td class="ar'+(vid?' aum':'')+'">'+num(x.imp)+'</td>'+(vid?'<td class="ar"><b>'+n0(x.see)+'</b></td><td class="ar">'+(s||x.see==null?'<span class="mut">—</span>':nf(100*x.see/x.imp,0)+' %')+'</td>':'')+(hc?'<td class="ar">'+n0(x.carts)+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>'},gap='<div style="height:16px"></div>',until=(B.meta.dataUntil||{})[nt.toLowerCase()];
+    PNB[nm]='<div class="mut aun">За даними кабінету '+esc(nt)+', не замовлення.'+(until?' Дані до '+dm(until)+'.':'')+' Блідий рядок: менше 1000 показів, порівнювати рано.'+(hc?'':' Кошиків за віком кабінет не дає.')+'</div>'+tb('Вік',ages,function(k){return cap(age(k))})+gap+tb('Стать',G,cap)+(P.length?gap+tb('Де показували',P,function(k){var a=k.split('|');return a[0]==='невідомо'?'Невідомо':esc((NET[a[0]]||cap(a[0]))+', '+(PLC[a[1]]||a[1].replace(/_/g,' ')))}):'');
+    return '<div class="card aud one" data-pn="y:'+esc(nm)+'" tabindex="0"><h3>'+H+src+'</h3><div class="aur"><div class="aut">'+big('Найбільше дивляться',age(top.k),p(tot(top))+' '+un+(few?', мало даних':''))+big(w>=m?'Жінки':'Чоловіки',p(Math.max(w,m)),un)+(ct?big('Найчастіше кладуть у кошик',age(ct.k),num(ct.carts)+' '+plu(ct.carts,'кошик','кошики','кошиків')):'')+'</div>'+
+      '<div><div class="auc">'+kn.map(function(x){var bar=function(v,col){return '<i style="height:'+(v?Math.max(3,v/mx*100):1.5).toFixed(1)+'%;background:'+col+'"><em>'+Math.round(100*v/all)+'</em></i>'};return '<div'+tipAttr(age(x.k),[['Жінки',num(x.w),'var(--c-sales)'],['Чоловіки',num(x.m),'var(--h2)']],vid?'Переглядів від '+sec+' секунд':'Показів')+'><p>'+bar(x.w,'var(--c-sales)')+bar(x.m,'var(--h2)')+'</p><span>'+age(x.k)+'</span></div>'}).join('')+'</div><div class="aul"><span><i style="background:var(--c-sales)"></i>Жінки, %</span><span><i style="background:var(--h2)"></i>Чоловіки, %</span></div></div></div></div>'}
+  /* №26: спершу продажі, покази й хуки, аудиторія в самому низу картки */
+  var C0=cardCreative;cardCreative=function(k){var h=C0.apply(this,arguments);if(!window.__tabloAudienceCreative||h.indexOf('<div class="grid g3">')<0)return h;
+    var a=String(k).split('@'),r=gRangeFor('cg'),X=CR2[cr2Key(r)],L=X&&X.creatives?X.creatives.filter(function(z){return z.key===a[0]}):[],c=L.filter(function(z){return z.platform===a[1]})[0]||L[0];if(!c)return h;acLoad(c,r);
+    return h+'<div style="height:16px"></div>'+acTile(c,r)};
+  /* Чи додивляються ролик (Ігор 29.12): дві великі цифри й де йдуть; крива в панелі. Усі частки від запусків відео */
+  var RT={},RTB={};
+  function rtLoad(r){var k=key(r);if(RT[k]||RTB[k])return;RTB[k]=1;window.__tabloRetention(r&&r.from,r&&r.to).then(function(b){RT[k]=b||{err:1};RTB[k]=0;render()}).catch(function(){RT[k]={err:1};RTB[k]=0;render()})}
+  function cap1(t){return esc(t.charAt(0).toUpperCase()+t.slice(1))}
+  function p1(v){return v==null?'немає даних':nf(100*v,v<.1?1:0)+' %'}
+  /* TikTok рахує від 2 і 6 секунд (Ігор 29.12): потік глядачів, ширина = частка тих, хто ще дивиться; хто пішов, відходить струмком униз */
+  function med6(B){var L=(B.creatives||[]).filter(function(z){return z.network==='tiktok'&&z.enough&&z.hold6s!=null}).map(function(z){return z.hold6s}).sort(function(a,b){return a-b}),n=L.length;return n<3?null:n%2?L[(n-1)/2]:(L[n/2-1]+L[n/2])/2}
+  function rvTile(c,x,B,H,nm,few){var md=function(v,d){return v==null||d==null?null:Math.max(0,v-d)},Q=[['Почали',1,null],['2 секунди',x.hold,md(x.hold,x.vsMedianHold)],['6 секунд',x.hold6s,med6(B)],['До кінця',x.toEnd,md(x.toEnd,x.vsMedianToEnd)]].filter(function(z){return z[1]!=null}),n=Q.length;if(n<2)return '';
+    var W=1000,T=6,K=130,cw=W/n,hh=function(v){return Math.max(2.5,v*K)},top='M0 '+T+'H'+W,bot='',out='',i;
+    for(i=0;i<n;i++){var x0=i*cw,a=T+hh(Q[i][1]),z=Q[i+1];if(!z){bot='L'+W+' '+a.toFixed(1)+'H'+x0.toFixed(1)+bot;continue}
+      var b=T+hh(z[1]),m=x0+cw*.3,e=x0+cw,q=(m+e)/2;bot='C'+q+' '+b.toFixed(1)+' '+q+' '+a.toFixed(1)+' '+m+' '+a.toFixed(1)+'H'+x0.toFixed(1)+bot;
+      var g=a-b;if(g<1)continue;var w=Math.max(10,g*.9),X=x0+cw*.86;
+      out+='<path class="ro" d="M'+m+' '+a.toFixed(1)+'C'+(X-w)+' '+a.toFixed(1)+' '+(X-w)+' '+(a+18).toFixed(1)+' '+(X-w)+' 200H'+X+'C'+X+' '+(b+40).toFixed(1)+' '+X+' '+(b+4).toFixed(1)+' '+(e-2)+' '+(b+1.5).toFixed(1)+'C'+q+' '+(b+1.5).toFixed(1)+' '+q+' '+a.toFixed(1)+' '+m+' '+a.toFixed(1)+'Z"/>'}
+    var ln=[.18,.4,.62,.84].map(function(f,j){var d='',p=0;for(i=0;i<n;i++){var x0=i*cw,y=T+hh(Q[i][1])*f;d+=(i?'':'M0 '+y.toFixed(1))+'H'+(x0+cw*.3).toFixed(1);if(Q[i+1]){var y2=T+hh(Q[i+1][1])*f,q=x0+cw*.65;d+='C'+q+' '+y.toFixed(1)+' '+q+' '+y2.toFixed(1)+' '+(x0+cw)+' '+y2.toFixed(1)}else d+='H'+W}return '<path class="rw" style="animation-delay:-'+(j*1.3)+'s" d="'+d+'"/>'}).join('');
+    var loss=Q.map(function(z,i){return i<n-1?z[1]-Q[i+1][1]:null}),mx=Math.max.apply(null,loss.slice(0,-1));
+    return '<div class="card aud rtn riv'+(few?' few':'')+'" data-pn="y:'+esc(nm)+'" tabindex="0"><h3>'+H+' <small>за даними кабінету TikTok</small></h3><div class="rvg" style="--n:'+n+'">'+Q.map(function(z,i){return '<div><small>'+z[0]+'</small><b>'+(i?p1(z[1]):num(x.plays))+'</b><span>'+(i?few?'мало запусків':z[2]==null?'':'зазвичай '+p1(z[2]).replace(' ','&nbsp;'):'')+'</span></div>'}).join('')+'</div>'+
+      '<div class="rvs"><svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rvo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset="0" stop-color="var(--c-sales)" stop-opacity=".5"/><stop offset="1" stop-color="var(--c-sales)" stop-opacity="0"/></linearGradient></defs>'+out+'<path class="rm" d="'+top+bot+'Z"/>'+ln+'</svg></div>'+
+      '<div class="rvg rvl" style="--n:'+n+'">'+loss.map(function(v,i){return '<div>'+(v>0?'<span class="'+(v===mx&&!few?'mxl':'')+'">пішли '+p1(v)+'</span>':'')+'</div>'}).join('')+'</div></div>'}
+  function rtTile(c,r){var B=RT[key(r)],H='Чи додивляються';if(!B)return '<div class="card aud"><h3>'+H+'</h3><div class="mut">Завантаження…</div></div>';if(B.err)return '';
+    var x=(B.creatives||[]).filter(function(z){return z.key===c.key&&z.platform===c.platform})[0];if(!x||!x.plays)return '';
+    var md=function(v,d){return v==null||d==null?null:Math.max(0,v-d)},M={hold:md(x.hold,x.vsMedianHold),toEnd:md(x.toEnd,x.vsMedianToEnd)},base=x.medianBase==='група довжини'&&x.lengthGroup?'ролики '+x.lengthGroup:'усі ролики '+c.platform,few=!x.enough,L=B.meta.curveLabels||[],D=x.biggestDrop,V=x.curve?x.curve.slice():null;if(V)while(V.length>1&&!V[V.length-1])V.pop();
+    var big=function(t,b,v){return '<div><small>'+t+'</small><b>'+b+'</b><span>'+v+'</span></div>'},norm=function(v){return few?'мало запусків':v==null?'':base+': '+p1(v)},nm=H+': '+crName(c),tk=x.network==='tiktok';
+    var pts=V&&!few?V.map(function(v,i){return [L[i]||'',v,D&&i===D.toIndex]}):[['Почали',100],['2 с',tk&&x.hold!=null?100*x.hold:null],['3 с',!tk&&x.hold!=null?100*x.hold:null],['6 с',x.hold6s!=null?100*x.hold6s:null],['25 %',x.p25!=null?100*x.p25:null],['50 %',x.p50!=null?100*x.p50:null],['75 %',x.p75!=null?100*x.p75:null],['Кінець',x.toEnd!=null?100*x.toEnd:null]].filter(function(z){return z[1]!=null}),many=pts.length>9;if(tk)pts.sort(function(a,b){return b[1]-a[1]});
+    var ch='<div class="rtc'+(many?' many':'')+'">'+pts.map(function(z,i){var last=i===pts.length-1,show=!many||i===0||i===3||i===6||i===10||z[2]||last;return '<div'+tipAttr(z[0],[['Ще дивляться',nf(z[1],z[1]<10?1:0)+' %','']],'')+'><p><i class="'+(z[2]?'dr':'')+'" style="height:'+Math.max(1.5,z[1]).toFixed(1)+'%">'+(show?'<em>'+nf(z[1],0)+'</em>':'')+'</i></p><span>'+(!many||i===0||i===3||i===6||i===10||last&&i>12?esc(z[0]):'')+'</span></div>'}).join('')+'</div>';
+    var lo=D&&!few?nf(D.lostPct,0)+' %':null,at=D?(L[D.fromIndex]||'').replace(' с','')+'–'+(L[D.toIndex]||''):'';
+    var rows=[['Запусків відео',num(x.plays),''],['Перші '+x.holdSeconds+' секунди втримали',p1(x.hold),M.hold],x.hold6s!=null?['Перші 6 секунд втримали',p1(x.hold6s),tk?med6(B):'']:0,!tk&&x.thruPlay!=null?['15 секунд або до кінця (ThruPlay)',p1(x.thruPlay),'']:0,['Додивились до кінця',p1(x.toEnd),M.toEnd],['Середній перегляд',x.avgTimeS==null?'немає даних':nf(x.avgTimeS,1)+' с',''],tk?0:['Довжина ролика',x.lengthS==null?'немає даних':nf(x.lengthS,0)+' с','']].filter(Boolean),un=(B.meta.dataUntil||{})[x.network];
+    PNB[nm]='<div class="mut aun">За даними кабінету '+esc(c.platform)+', частки від запусків відео.'+(un?' Дані до '+dm(un)+'.':'')+(few?' Запусків менше '+num(B.meta.minPlays)+', робити висновки рано.':'')+'</div><div class="card"><h3>Скільки ще дивляться, %</h3>'+ch+(lo?'<div class="mut aun" style="margin:14px 0 0">Найбільше йдуть на '+esc(at)+': '+lo+' тих, хто почав.</div>':'')+'</div><div style="height:16px"></div><div class="card"><table class="pnt aup"><thead><tr><th></th><th class="ar">Цей ролик</th><th class="ar">'+cap1(base)+'</th></tr></thead><tbody>'+rows.map(function(z){return '<tr><td>'+z[0]+'</td><td class="ar"><b>'+z[1]+'</b></td><td class="ar">'+(z[2]?p1(z[2]):'<span class="mut">—</span>')+'</td></tr>'}).join('')+'</tbody></table></div>';
+    if(tk)return rvTile(c,x,B,H,nm,few);
+    return '<div class="card aud rtn'+(few?' few':'')+'" data-pn="y:'+esc(nm)+'" tabindex="0"><h3>'+H+' <small>за даними кабінету '+esc(c.platform)+'</small></h3><div class="rtk">'+big('Перші '+x.holdSeconds+' секунди втримали',p1(x.hold),norm(M.hold))+(x.thruPlay!=null?big('15 с або до кінця',p1(x.thruPlay),''):'')+big('До кінця',p1(x.toEnd),norm(M.toEnd))+(lo?big('Найбільше йдуть',at,lo+' глядачів'):'')+'</div></div>'}
+  var C1=cardCreative;cardCreative=function(k){var h=C1.apply(this,arguments),a=String(k).split('@'),r=gRangeFor('cg'),X=CR2[cr2Key(r)],L=X&&X.creatives?X.creatives.filter(function(z){return z.key===a[0]}):[],c=L.filter(function(z){return z.platform===a[1]})[0]||L[0];if(!c)return h;
+    /* у Meta це поле ThruPlay, а не «до кінця» */
+    if(c.platform==='Meta')h=h.replace('<div class="">Додивились','<div class="">15 секунд або до кінця');
+    if(!window.__tabloRetention||crType(c)==='ST'||crType(c)==='KR')return h;var j=h.indexOf('Шлях від показу до замовлення'),i=j<0?-1:h.lastIndexOf('<div class="card',j);if(i<0)return h;rtLoad(r);var t=rtTile(c,r);return t?h.slice(0,i)+t+'<div style="height:16px"></div>'+h.slice(i):h};
+})();
+/* «Соцмережі»: хто купив і звідки прийшов (Ігор 29.12: «чем больше статистики по соцсетям, тем лучше»). Лише тестова сторінка. Реклама й безкоштовні разом */
+(function(){
+  var SB={},BZ={},WD=['','Понеділок','Вівторок','Середа','Четвер','П’ятниця','Субота','Неділя'],T='Покупці із соцмереж';
+  function load(k,r){if(SB[k]||BZ[k])return;BZ[k]=1;window.__tabloSocialBuyers(r.from,r.to).then(function(b){SB[k]=b||{err:1};BZ[k]=0;render()}).catch(function(){SB[k]={err:1};BZ[k]=0;render()})}
+  function net(n){return /^Instagram або/.test(n||'')?'Meta, без уточнення':n||'Невідомо'}
+  function src(s){s=String(s||'');return /facebook/i.test(s)?'Facebook':/instagram/i.test(s)?'Instagram':/tiktok/i.test(s)?'TikTok':/pinterest/i.test(s)?'Pinterest':/google/i.test(s)?'Google':/^direct$/i.test(s)?'Напряму':!s||/unknown/i.test(s)?'Невідомо':s}
+  function grp(O,f,g){var M={},o=[];O.forEach(function(x){var k=f(x);if(k==null)return;var q=M[k];if(!q){q=M[k]={k:k,n:0,u:0,s:0};o.push(q)}q.n++;q.u+=+x.units||0;q.s+=+x.sales||0});return o.sort(g||function(a,b){return b.n-a.n||b.s-a.s})}
+  function ord(n){return num(n)+' '+plu(n,'замовлення','замовлення','замовлень')}
+  function col(k){return /^Meta/.test(k)?'var(--mute)':socCol(k)}
+  function sh(v,n){return Math.round(100*v/n)+' %'}
+  function tile(t,b,s,inner){return '<div class="card aud" data-pn="y:'+t+'" tabindex="0"><h3>'+t+'</h3><div class="aut"><div><b>'+b+'</b><span>'+s+'</span></div></div>'+inner+'</div>'}
+  function bars(L,n,c){var m=L.length?L[0].n:1;return '<div class="sbb">'+L.slice(0,3).map(function(x){return '<div'+tipAttr(x.l||x.k,[['Замовлень',num(x.n),''],['Продажі без ПДВ',zl(x.s),'']])+'><span>'+esc(x.l||x.k)+'</span><b>'+num(x.n)+'</b><i><u style="width:'+(x.n/m*100).toFixed(1)+'%;background:'+(c?c(x.k):'var(--c-sales)')+'"></u></i></div>'}).join('')+'</div>'}
+  function tb(h,first,L,n){return '<div class="card"><h3>'+h+'</h3><table class="pnt aup"><thead><tr><th>'+first+'</th><th class="ar">Замов&shy;лень</th><th class="ar">Частка</th><th class="ar">Продажі</th></tr></thead><tbody>'+L.map(function(x){return '<tr><td>'+(x.h||esc(x.l||x.k))+'</td><td class="ar"><b>'+num(x.n)+'</b></td><td class="ar">'+sh(x.n,n)+'</td><td class="ar">'+zl(x.s)+'</td></tr>'}).join('')+'</tbody></table></div>'}
+  function sect(B){var O=B.orders||[],n=O.length,gap='<div style="height:16px"></div>',H='<div class="sbh"><h2>'+T+'</h2><span>з рекламою і без неї, '+ord(n)+'</span></div>',note='<div class="mut aun">Замовлення сайту з '+dm(B.meta.from)+' до '+dm(B.meta.to)+', продажі без ПДВ.'+(n<10?' Замовлень мало, робити висновки рано.':'')+'</div>';
+    if(!n)return H+'<div class="card aud"><div class="mut">За цей період покупців із соцмереж не було.</div></div>';
+    var few=n<10?', мало даних':'',N=grp(O,function(x){return net(x.network)}),P=grp(O,function(x){return x.paid==='платно'?'З реклами':'Без реклами'}),F=grp(O,function(x){return src(x.firstSource)}),LS=grp(O,function(x){return src(x.lastSource)}),BU=grp(O,function(x){return x.buyer==='новий'?'Нові':x.buyer==='повторний'?'Повторні':'Не визначено'}),CR=grp(O,function(x){return x.creative||null}),CO=grp(O,function(x){return x.country||'Невідомо'}),W=grp(O,function(x){return +x.weekday||null}),W7=grp(O,function(x){return +x.weekday||null},function(a,b){return a.k-b.k});
+    var PR=(function(){var M={},o=[];(B.by_product||[]).forEach(function(x){var q=M[x.sku];if(!q){q=M[x.sku]={k:x.sku,l:pnT(x.sku,x.name)||x.sku,n:0,s:0};o.push(q)}q.n+=+x.orders||0;q.s+=+x.sales||0});return o.sort(function(a,b){return b.n-a.n||b.s-a.s})})();
+    PR.forEach(function(x){x.b=x.l.split(' · ')[0];x.h='<a class="lnk" data-go="card=p:'+esc(x.k)+'">'+esc(x.l)+'</a>'});W7.forEach(function(x){x.l=WD[x.k]});W.forEach(function(x){x.l=WD[x.k]});
+    var SOCN=/^(Facebook|Instagram|TikTok|Pinterest)$/,fs=F.filter(function(x){return SOCN.test(x.k)}).reduce(function(t,x){return t+x.n},0),nw=(BU.filter(function(x){return x.k==='Нові'})[0]||{n:0}).n;
+    var HB=[['0–3',0,3],['3–6',3,6],['6–9',6,9],['9–12',9,12],['12–15',12,15],['15–18',15,18],['18–21',18,21],['21–24',21,24]].map(function(z){var L=O.filter(function(x){return x.hour!=null&&+x.hour>=z[1]&&+x.hour<z[2]});return {k:z[0],l:z[0],n:L.length,s:L.reduce(function(t,x){return t+(+x.sales||0)},0)}}),hm=Math.max.apply(null,HB.map(function(x){return x.n}))||1,ht=HB.slice().sort(function(a,b){return b.n-a.n})[0];
+    var hrs='<div class="sbt">'+HB.map(function(x){return '<div'+tipAttr(x.l+' год',[['Замовлень',num(x.n),'']])+'><p><i style="height:'+Math.max(2,x.n/hm*100).toFixed(0)+'%"></i></p><span>'+x.l+'</span></div>'}).join('')+'</div>';
+    var OWN={};(B.by_product||[]).forEach(function(x){if(x.name)OWN[x.name]=(pnT(x.sku,x.name)||x.name).split(' · ')[0]});
+    var list='<div class="card"><h3>Замовлення</h3><table class="pnt aup sbl"><thead><tr><th>Дата</th><th>Товар</th><th class="ar">Сума</th></tr></thead><tbody>'+O.map(function(x){return '<tr><td class="sbd">'+dm(x.day)+'</td><td>'+esc(OWN[x.items]||x.items||'')+'<div class="mut">'+[net(x.network),x.paid==='платно'?x.creative:'без реклами',x.buyer==='повторний'?'повторний покупець':''].filter(Boolean).map(esc).join(', ')+'</div></td><td class="ar"><b>'+zl(x.sales)+'</b></td></tr>'}).join('')+'</tbody></table></div>';
+    PNB['Звідки купили']=note+tb('Мережа','',N,n)+gap+tb('Реклама','',P,n)+gap+tb('Країна','',CO,n)+gap+list;
+    PNB['Як прийшли вперше']=note+tb('Перший візит','',F,n)+gap+tb('Останній візит перед покупкою','',LS,n);
+    PNB['Нові чи повторні']=note+tb('Покупці','',BU,n)+'<div class="mut aun" style="margin-top:12px">Вік і стать покупця магазин не знає. Вік глядачів видно в картці кожного ролика.</div>';
+    PNB['Що купують']=note+tb('Товари','',PR,n);
+    PNB['Які ролики привели']=note+(CR.length?tb('Ролики','',CR,n):'<div class="mut">Ролик не вказано в жодному замовленні.</div>');
+    PNB['Коли купують']=note+tb('Дні тижня','',W7,n)+gap+tb('Години','',HB,n);
+    return H+'<div class="grid g3 sbg">'+tile('Звідки купили',esc(N[0].k),sh(N[0].n,n)+' замовлень'+few,bars(N,n,col))+
+      tile('Як прийшли вперше',sh(fs,n),'перший візит із соцмережі'+few,bars(F,n,function(k){return SOCN.test(k)?col(k):'var(--mute)'}))+
+      tile('Нові чи повторні',sh(nw,n),'нові покупці'+few,bars(BU,n))+
+      tile('Що купують',esc(PR.length?PR[0].b:'—'),PR.length?sh(PR[0].n,n)+' замовлень'+few:'',bars(PR.map(function(x){return {k:x.k,l:x.b,n:x.n,s:x.s}}),n))+
+      tile('Які ролики привели',CR.length?esc(CR[0].k):'—',CR.length?sh(CR[0].n,n)+' замовлень'+few:'ролик не вказано',bars(CR,n))+
+      tile('Коли купують',W.length?W[0].l:'—',(W.length?sh(W[0].n,n)+' замовлень, ':'')+'найчастіше '+ht.l+' год'+few,hrs)+'</div>'}
+  /* Акаунт Instagram: перегляди складати можна, охоплення між днями ні */
+  var IG={},IB={},IT='Instagram';
+  function iload(k,r){if(IG[k]||IB[k])return;IB[k]=1;window.__tabloSocialAccount(r.from,r.to).then(function(b){IG[k]=b||{err:1};IB[k]=0;render()}).catch(function(){IG[k]={err:1};IB[k]=0;render()})}
+  function vb(L,f){var m=Math.max.apply(null,L.map(function(x){return x.v||0}))||1;return '<div class="sbb">'+L.slice(0,3).map(function(x){return '<div'+tipAttr(x.l,[[f,num(x.v),'']])+'><span>'+esc(x.l)+'</span><b>'+num(x.v)+'</b><i><u style="width:'+((x.v||0)/m*100).toFixed(1)+'%;background:'+(x.c||'var(--c-sales)')+'"></u></i></div>'}).join('')+'</div>'}
+  function cp(t){t=String(t||'');return esc(t.charAt(0).toUpperCase()+t.slice(1))}
+  function nz(v){return v==null?'<span class="mut">—</span>':num(v)}
+  function isect(B,P){var t=B.totals||{},gap='<div style="height:16px"></div>',H='<div class="sbh"><h2>'+IT+'</h2><span>за даними Instagram, разом із рекламою</span></div>',V=+t.views||0;if(!V)return H+'<div class="card aud"><div class="mut">За цей період Instagram не дав переглядів.</div></div>';
+    var note='<div class="mut aun">За даними Instagram з '+dm(B.meta.from)+' до '+dm(B.meta.to)+'.</div>',free=(B.totals_free||{}).views,PL=(B.by_placement||[]).map(function(x){return {l:x.placement,v:+x.views||0,x:x,c:x.placement==='реклама'?'var(--mute)':'var(--c-sales)'}}).sort(function(a,b){return b.v-a.v}),FO=(B.by_follower||[]).map(function(x){return {l:/^не/.test(x.follower)?'Не підписники':'Підписники',v:+x.views||0,x:x}}).sort(function(a,b){return b.v-a.v});
+    PL.forEach(function(x){x.l=x.l.charAt(0).toUpperCase()+x.l.slice(1)});
+    var FP=PL.filter(function(x){return x.x.placement!=='реклама'&&x.v>0}),fr=FP.reduce(function(s,x){return s+x.v},0),D0=B.days||[],WK={},WL=[];D0.forEach(function(x){var d=addDays(x.day,-((new Date(x.day+'T00:00:00').getDay()+6)%7)),q=WK[d];if(!q){q=WK[d]={d:d,v:0};WL.push(q)}q.v+=+x.views||0});
+    var one=WL.length<=6,CB=one?D0.map(function(x){return {l:dm(x.day),v:+x.views||0}}):WL.map(function(x){return {l:dm(x.d),v:x.v}}),cm=Math.max.apply(null,CB.map(function(x){return x.v}))||1,st=Math.ceil(CB.length/4);
+    var bar='<div class="sbt'+(CB.length>16?' sbn':'')+'">'+CB.map(function(x,i){return '<div'+tipAttr((one?'':'Тиждень із ')+x.l,[['Переглядів',num(x.v),'']])+'><p><i style="height:'+Math.max(2,x.v/cm*100).toFixed(0)+'%"></i></p><span>'+(i%st===0?x.l:'')+'</span></div>'}).join('')+'</div>';
+    var RX=[['Поширили',t.shares],['Вподобали',t.likes],['Зберегли',t.saves],['Коментарі',t.comments]].filter(function(x){return x[1]!=null}).map(function(x){return {l:x[0],v:+x[1]}}).sort(function(a,b){return b.v-a.v}),NX=[['Зайшли у профіль',t.profileViews],['Перейшли на сайт',t.websiteClicks],['Натиснули кнопку контакту',t.linkTaps]].filter(function(x){return x[1]!=null}).map(function(x){return {l:x[0],v:+x[1]}});
+    var Q=P.slice().sort(function(a,b){return (+b.reach||0)-(+a.reach||0)}),wt=Q.some(function(x){return x.avg_watch_time_s!=null}),fl=Q.some(function(x){return x.follows!=null}),nm=function(x){return dm(x.posted_day)+' '+String(x.caption_short||x.kind||'')};
+    var two=function(h,L,sf){var n=L.reduce(function(s,x){return s+x.v},0)||1;return '<div class="card"><h3>'+h+'</h3><table class="pnt aup"><thead><tr><th></th><th class="ar">'+(sf||'Кількість')+'</th><th class="ar">Частка</th></tr></thead><tbody>'+L.map(function(x){return '<tr><td>'+esc(x.l)+'</td><td class="ar"><b>'+num(x.v)+'</b></td><td class="ar">'+(100*x.v/n<1&&x.v?'менше 1 %':sh(x.v,n))+'</td></tr>'}).join('')+'</tbody></table></div>'};
+    PNB['Перегляди']=note+'<div class="card"><table class="pnt aup"><tbody>'+[['Усього переглядів',num(V)],['Без реклами',nz(free)],['Охоплення за день, у середньому',nz(t.reachAvgDay)],['Найбільше за один день',nz(t.reachMaxDay)]].map(function(x){return '<tr><td>'+x[0]+'</td><td class="ar"><b>'+x[1]+'</b></td></tr>'}).join('')+'</tbody></table></div>'+gap+two(one?'По днях':'По тижнях',CB.slice().reverse(),'Переглядів');
+    PNB['Де дивляться']=note+two('Місце показу',PL.filter(function(x){return x.v>0}),'Переглядів');
+    PNB['Хто дивиться нас']=note+two('Підписники й ні',FO,'Переглядів')+'<div class="mut aun" style="margin-top:12px">Вік, стать і місто Instagram показує лише акаунтам, де понад 100 підписників.</div>';
+    PNB['Як реагують']=note+two('Реакції',RX);
+    PNB['Що роблять далі']=note+'<div class="card"><table class="pnt aup"><tbody>'+NX.map(function(x){return '<tr><td>'+x.l+'</td><td class="ar"><b>'+num(x.v)+'</b></td></tr>'}).join('')+'</tbody></table></div>';
+    PNB['Найкращі публікації']='<div class="mut aun">Охоплення за весь час від публікації.</div>'+(Q.length?'<div class="card"><table class="pnt aup sbp"><thead><tr><th>Публікація</th><th class="ar">Охоп&shy;лення</th>'+(wt?'<th class="ar">Дивляться в сере&shy;дньому</th>':'')+'<th class="ar">Реак&shy;ції</th>'+(fl?'<th class="ar aum">Підпи&shy;сались</th>':'')+'</tr></thead><tbody>'+Q.map(function(x){return '<tr><td><a class="scl" href="'+esc(/^https:\/\/(www\.)?instagram\.com\//.test(x.permalink||'')?x.permalink:'#')+'" target="_blank" rel="noopener">'+dm(x.posted_day)+', '+esc(x.kind||'')+' ↗</a><div class="mut">'+esc(x.caption_short||'')+'</div></td><td class="ar"><b>'+nz(x.reach)+'</b></td>'+(wt?'<td class="ar">'+(x.avg_watch_time_s==null?'<span class="mut">—</span>':nf(x.avg_watch_time_s,1)+' с')+'</td>':'')+'<td class="ar">'+nz(x.total_interactions)+'</td>'+(fl?'<td class="ar aum">'+nz(x.follows)+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>':'<div class="card"><div class="mut">За цей період публікацій немає.</div></div>');
+    var F0=FO[0];
+    return H+'<div class="grid g3 sbg">'+tile('Перегляди',num(V),free==null?'':'без реклами '+num(free),bar)+
+      tile('Де дивляться',PL[0].l,sh(PL[0].v,V)+' переглядів',vb(PL,'Переглядів'))+
+      (F0?tile('Хто дивиться нас',sh(F0.v,FO.reduce(function(s,x){return s+x.v},0)||1),/^Не/.test(F0.l)?'переглядів не від підписників':'переглядів від підписників',vb(FO,'Переглядів')):'')+
+      tile('Найкращі публікації',Q.length?nz(Q[0].reach):'—',Q.length?'людей побачили найкращу':'публікацій не було',vb(Q.map(function(x){return {l:nm(x),v:+x.reach||0}}),'Охоплення'))+
+      tile('Як реагують',nz(t.interactions),'реакцій',vb(RX,'Кількість'))+
+      tile('Що роблять далі',nz(t.profileViews),'заходів у профіль',vb(NX,'Кількість'))+'</div>'}
+  var PI=pageSocial;pageSocial=function(){var h=PI.apply(this,arguments);if(!window.__tabloSocialAccount)return h;var p=S.sp,r=pRange(p),B,X=SOC[p];iload(p,r);B=IG[p];if(!X||X.err||B&&B.err)return h;
+    return h+'<div class="sbz">'+(B?isect(B,(socPack(X,r)||{P:[]}).P):'<div class="card aud"><h3>'+IT+'</h3><div class="mut">Завантаження…</div></div>')+'</div>'};
+  var P0=pageSocial;pageSocial=function(){var h=P0.apply(this,arguments);if(!window.__tabloSocialBuyers)return h;var p=S.sp,r=pRange(p),B;load(p,r);B=SB[p];if(B&&B.err)return h;
+    return h+'<div class="sbz">'+(B?sect(B):'<div class="card aud"><h3>'+T+'</h3><div class="mut">Завантаження…</div></div>')+'</div>'};
+})();
 
 window.__tabloDebug=function(){return {S:S,months:D&&months()}};/* ПРОБА 2 (Ігор 18.12): анімація появи з режисурою. Кожна картка грає, коли з'являється на екрані: картка, заголовок, осі,
    стовпчики по черзі, підписи; цифри крутяться «барабаном» 1,4 с, після них один прохід блиску. Після анімації все нерухоме.
