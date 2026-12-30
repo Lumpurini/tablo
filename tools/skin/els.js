@@ -1,7 +1,7 @@
 /* ===== Елементи нового вигляду: графіки-«річки», кільця, крихти, панель, кольори за каналом; сторінки el1 (графіки) і el2 (елементи) з умовними даними ===== */
 function EL(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
 /* Колір належить джерелу, а не місцю в рейтингу: однаковий у будь-якому періоді; органіка того самого джерела світліша */
-var SRC_C={'Пошук':'#7aa62a','Meta':'#9a7cf0','Прямий захід':'#d58a1c','TikTok':'#e0608f','Чуже посилання':'#2fae9f','AI-помічники':'#4f8df0','Lumpurini Family':'#e2654f'},TY_C={brand:'#c46bd8',demand:'#c7b23a'};
+var SRC_C={'Пошук':'#7aa62a','Meta':'#9a7cf0','Прямий захід':'#d58a1c','TikTok':'#e0608f','Чуже посилання':'#2fae9f','AI-помічники':'#4f8df0',[CFG.family]:'#e2654f'},TY_C={brand:'#c46bd8',demand:'#c7b23a'};
 function srcCol(n){var k=Object.keys(SRC_C).filter(function(x){return String(n).indexOf(x)===0})[0];if(!k)return '#8fa3a1';return /без реклами/.test(n)?'color-mix(in srgb,'+SRC_C[k]+' 58%,#fff)':SRC_C[k]}
 var SD0=sDims;sDims=function(r,q){var o=SD0(r,q);if(S.fc&&MP.indexOf(S.fc)<0)o.forEach(function(d){d.color=srcCol(d.name)});return o};
 function heroCol(){if(S.tab==='sales'){if(S.fs&&S.fc)return MP.indexOf(S.fc)>=0?(/^Реклама/.test(S.fs)?'#f59e0b':CH_COLOR[S.fc]):srcCol(S.fs);if(S.fc)return CH_COLOR[S.fc];if(S.ft)return TY_C[S.ft]}if(S.tab==='goods'&&S.uc)return S.uc==='shop'?CH_COLOR[SHOP]:CH_COLOR.Allegro;return ''}

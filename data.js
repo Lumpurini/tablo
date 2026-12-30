@@ -3,12 +3,14 @@
 // Якщо база просить пароль, сторінка питає його й передає в базу.
 // У цьому файлі немає ні цифр, ні пароля. Ключ нижче — відкритий (publishable), сам по собі доступу до даних не дає.
 (function () {
+  // сторінка без config.js (стара версія в кеші): беремо налаштування самі
+  if (!window.CFG) { var cx = new XMLHttpRequest(); cx.open('GET', './config.js', false); cx.send(); var cs = document.createElement('script'); cs.textContent = cx.responseText; document.head.appendChild(cs); }
   if (window.__tabloLoader) return;
   window.__tabloLoader = true;
-  var API = 'https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_data';
-  var KEY = 'sb_publishable_9I_7JlSOJ67bfE-HgQh5yg_3px6bAft';
+  var API = CFG.base + '/rest/v1/rpc/tablo_data';
+  var KEY = CFG.key;
   var STORE = 'lumpurini_tablo_password';
-  var API_CRE = 'https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_creatives_analysis';
+  var API_CRE = CFG.base + '/rest/v1/rpc/tablo_creatives_analysis';
   var lastPw = '';
   // Заголовки для функцій бази: відкритий ключ + токен людини, яка ввійшла (вхід кодом на пошту).
   function hdr() {
@@ -20,7 +22,7 @@
   // Розділ «Креативи»: окрема функція бази. Без дат база сама бере останні 7 днів по вчора.
   // Розділ «Запаси»: окрема функція бази.
   window.__tabloStock = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_stock', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_stock', {
       method: 'POST',
       headers: hdr(),
       body: JSON.stringify({ p_password: lastPw })
@@ -35,7 +37,7 @@
   // Демо калькулятора собівартості: функції бази calc_demo_load і calc_demo_save (лише демо-копія, не робочі дані).
   window.__calcRpc = function (fn, args) {
     var b = Object.assign({}, args || {}, { p_password: lastPw });
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + fn, {
+    return fetch(CFG.base + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: hdr(),
       body: JSON.stringify(b)
@@ -48,7 +50,7 @@
   };
 
   // Агент-аналізатор запасів (тестова версія): серверна функція stock-agent. Код тесту вводить людина, у коді сторінки його немає.
-  var AGENT_URL = 'https://uenhibrpjssbbewbwdoy.supabase.co/functions/v1/stock-agent';
+  var AGENT_URL = CFG.base + '/functions/v1/stock-agent';
   function agentCall(body) {
     return fetch(AGENT_URL, {
       method: 'POST',
@@ -84,7 +86,7 @@
 
   // Підрозділ «Воронка»: окрема функція бази.
   window.__tabloFunnel = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_funnel', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_funnel', {
       method: 'POST',
       headers: hdr(),
       body: JSON.stringify({ p_password: lastPw })
@@ -98,7 +100,7 @@
 
   // Розділ «Собівартість»: результати калькулятора лише на читання (функція tablo_cost; поки її немає, сторінка показує собівартість із залишку).
   window.__tabloCost = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_cost', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_cost', {
       method: 'POST',
       headers: hdr(),
       body: JSON.stringify({ p_password: lastPw })
@@ -111,14 +113,14 @@
   };
 
   window.__tabloAlerts = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_ad_alerts', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_ad_alerts', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.channels) return body; throw new Error('alerts'); });
     });
   };
   window.__tabloThreshold = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_threshold_test', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_threshold_test', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.meta) return body; throw new Error('threshold'); });
@@ -127,7 +129,7 @@
   // Статистика використання платформи (крок 1, слово Ігоря 09.12): лише який розділ відкрили. Помилка нічого не ламає.
   window.__tabloUsage = function (section, detail) {
     try {
-      fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_usage', {
+      fetch(CFG.base + '/rest/v1/rpc/platform_usage', {
         method: 'POST', headers: hdr(), keepalive: true,
         body: JSON.stringify({ p_via: 'табло', p_section: section, p_detail: detail || null })
       }).catch(function () {});
@@ -135,7 +137,7 @@
   };
   // Шар дій (11.12): мої дії й права (договір /mnt/project-files/arkhitektor/dii-kalkulyator-dohovir-2026-12-11.md)
   function rpcJ(fn, body) {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + fn, { method: 'POST', headers: hdr(), body: JSON.stringify(body || {}) })
+    return fetch(CFG.base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: hdr(), body: JSON.stringify(body || {}) })
       .then(function (res) { return res.json().catch(function () { return null; }).then(function (b) { if (res.ok) return b; throw new Error((b && b.message) || ('база відповіла ' + res.status)); }); });
   }
   window.__tabloMyActions = function () { return rpcJ('platform_my_actions', {}); };
@@ -155,35 +157,35 @@
   window.__tabloAdminIntegr = function () { return rpcJ('platform_admin_integrations', {}); };
   // «Мій кабінет»: анкета (договір /mnt/project-files/arkhitektor/kabinet-anketa-dohovir-2026-12-10.md)
   window.__tabloCabinetLoad = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_cabinet_load', {
+    return fetch(CFG.base + '/rest/v1/rpc/platform_cabinet_load', {
       method: 'POST', headers: hdr(), body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.items) return body; throw new Error('cabinet'); });
     });
   };
   window.__tabloCabinetSave = function (answers) {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/platform_cabinet_save', {
+    return fetch(CFG.base + '/rest/v1/rpc/platform_cabinet_save', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_answers: answers })
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.saved !== false) return body; throw new Error('cabinet-save'); });
     });
   };
   window.__tabloDelivTariff = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_delivery_tariff', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_delivery_tariff', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.check) return body; throw new Error('tariff'); });
     });
   };
   window.__tabloAlertsBot = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_alerts', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_alerts', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.rules) return body; throw new Error('alerts'); });
     });
   };
   window.__tabloEurope = function (from, to) {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_europe', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_europe', {
       method: 'POST',
       headers: hdr(),
       body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null })
@@ -196,7 +198,7 @@
   };
 
   function admPost(fn, body) {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + fn, { method: 'POST', headers: hdr(), body: JSON.stringify(body || {}) })
+    return fetch(CFG.base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: hdr(), body: JSON.stringify(body || {}) })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { if (res.ok) return b; var er = new Error((b && b.message) || 'error'); er.code = b && b.code; throw er; }); });
   }
   window.__tabloAdmin = {
@@ -204,7 +206,7 @@
     set: function (o) { return admPost('access_admin_set', o); }
   };
   window.__tabloUnit = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_unit_economy', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_unit_economy', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('unit'); });
@@ -218,12 +220,12 @@
   window.__tabloPricesAct = function (id) { return rpcJ('action_prices_act', { p_act_id: id }); };
   // Справжнє відправлення цін у BaseLinker: програма bl-price-send, право й дозвіл перевіряє база.
   window.__tabloPricesSend = function (id) {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/functions/v1/bl-price-send', { method: 'POST', headers: hdr(), body: JSON.stringify({ act_id: id }) })
-      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { if (res.ok && b && b.ok) return b; throw new Error((b && b.error) || ('BaseLinker не відповів, код ' + res.status)); }); });
+    return fetch(CFG.base + '/functions/v1/bl-price-send', { method: 'POST', headers: hdr(), body: JSON.stringify({ act_id: id }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (b) { if (res.ok && b && b.ok) return b; throw new Error((b && b.error) || ((''+CFG.ops+' не відповів, код ') + res.status)); }); });
   };
   // «Зауваження»: людина пише про екран, бачить статус і відповіді. Права й перелік власних зауважень тримає база.
   function fbCall(n, p) {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/' + n, { method: 'POST', headers: hdr(), body: JSON.stringify(p) })
+    return fetch(CFG.base + '/rest/v1/rpc/' + n, { method: 'POST', headers: hdr(), body: JSON.stringify(p) })
       .then(function (res) { return res.json().catch(function () { return null; }).then(function (b) { if (res.ok) return b; throw new Error((b && b.message) || ''); }); });
   }
   window.__tabloFeedback = {
@@ -234,7 +236,7 @@
   };
   // Застосунок «Ціноутворення»: розрахунок по товару й каналу (tablo_price_calc, лише читання).
   window.__tabloPriceCalc = function () {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_price_calc', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_price_calc', {
       method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('price_calc'); });
@@ -242,7 +244,7 @@
   };
 
   window.__tabloSocial = function (from, to) {
-    return fetch('https://uenhibrpjssbbewbwdoy.supabase.co/rest/v1/rpc/tablo_social', {
+    return fetch(CFG.base + '/rest/v1/rpc/tablo_social', {
       method: 'POST',
       headers: hdr(),
       body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null })
@@ -282,7 +284,7 @@
       box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b0d12;display:flex;align-items:center;justify-content:center;font-family:Onest,system-ui,sans-serif;color:#e8eaf2';
       box.innerHTML =
         '<form id="tablo-login" style="background:#14171f;border:1px solid #262b38;border-radius:14px;padding:28px 28px 24px;width:320px;max-width:90vw;box-sizing:border-box">' +
-        '<div style="font-size:20px;font-weight:700">Lumpurini</div>' +
+        '<div style="font-size:20px;font-weight:700">' + CFG.company + '</div>' +
         '<div style="font-size:14px;color:#9aa1b5;margin:2px 0 18px">Платформа</div>' +
         '<input type="text" name="username" autocomplete="username" value="tablo" style="display:none">' +
         '<label for="tablo-pw" style="font-size:13px;color:#9aa1b5">Пароль</label>' +
@@ -347,7 +349,7 @@
 
   // ---------- Вхід кодом на пошту (Supabase Auth). Вмикається прапорцем LOGIN_ON або посиланням ?login=1 (для перевірки). ----------
   // Поки вхід вимкнено, табло працює як раніше (спільний пароль). Ключів і паролів тут немає: лише відкритий ключ вище.
-  var BASE = 'https://uenhibrpjssbbewbwdoy.supabase.co', SESS = 'tabloSession', LOGIN_ON = true;
+  var BASE = CFG.base, SESS = 'tabloSession', LOGIN_ON = true;
   try { localStorage.removeItem('tabloLoginTest'); } catch (e) {}
   // Токен живе годину: оновлюємо заздалегідь, щоб розділи, які довантажуються пізніше, не впиралися у прострочений вхід.
   setInterval(function () { if (sGet()) fresh(); }, 5 * 60 * 1000);
@@ -392,7 +394,7 @@
     var inp = 'display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px 13px;border:1px solid var(--line,#eadfd6);border-radius:10px;font:inherit;font-size:16px;background:var(--bg,#fdfaf7);color:var(--fg,#3f342e)';
     var btn = 'width:100%;padding:12px;border:0;border-radius:10px;background:var(--c-sales,#4f8f8f);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer';
     var lnk = 'background:none;border:0;padding:0;color:var(--c-sales,#4f8f8f);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline';
-    var head = '<div style="font-size:22px;font-weight:800">Lumpurini</div><div style="font-size:14px;color:var(--mute,#8a7d74);margin:2px 0 20px">Платформа</div>';
+    var head = '<div style="font-size:22px;font-weight:800">' + CFG.company + '</div><div style="font-size:14px;color:var(--mute,#8a7d74);margin:2px 0 20px">Платформа</div>';
     var err = '<div id="lg-msg" style="min-height:18px;font-size:13px;color:var(--bad,#d14343);margin-bottom:10px">' + (msg || '') + '</div>';
     var h;
     if (step === 'mail') h = '<form id="lg-mail" style="' + card + '">' + head + '<label for="lg-in" style="font-size:13px;color:var(--mute,#8a7d74)">Робоча пошта</label><input id="lg-in" type="email" autocomplete="email" required style="' + inp + '" value="' + (lbox.dataset.mail || '') + '">' + err + '<button type="submit" style="' + btn + '">Отримати код</button><div style="font-size:12.5px;color:var(--mute,#8a7d74);margin-top:12px">Надішлемо на пошту 6 цифр. Пароль не потрібен.</div></form>';

@@ -341,17 +341,72 @@
       card('Довідник товарів', 'Габарити, кількість у коробці й об\'єм кожного товару — основа для розподілу витрат за об\'ємом', t,
         'Знайдено ' + list.length + '. Об\'єм на штуку = Д×Ш×В / 1 000 000 / шт у коробці. Якщо кількість у коробці не підтверджена, береться 1 і рядок позначається на перевірку. «Перерахувати для всіх» не чіпає об\'єм, внесений вручну.');
   }
+  // CSV з лапками: розділювач і перенос рядка всередині лапок лишаються в клітинці, подвійні лапки стають однією
+  function csvParse(text) {
+    text = String(text).replace(/^\uFEFF/, '');
+    var q = false, d = ',', i, ch;
+    for (i = 0; i < text.length; i++) { ch = text[i]; if (ch === '"') q = !q; else if (!q && ch === ';') { d = ';'; break; } else if (!q && ch === '\n') break; }
+    var rows = [], row = [], c = '', was = false; q = false;
+    var cell = function () { row.push(c.trim()); c = ''; was = false; };
+    var line = function () { cell(); if (row.some(function (x) { return x !== ''; })) rows.push(row); row = []; };
+    for (i = 0; i < text.length; i++) {
+      ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+      else if (ch === '"' && !was && c.trim() === '') { q = true; was = true; c = ''; }
+      else if (ch === d) cell();
+      else if (ch === '\n') line();
+      else if (ch !== '\r') c += ch;
+    }
+    if (c !== '' || row.length) line();
+    return rows;
+  }
+  var CSVF = [['name', 'Назва'], ['ean', 'EAN'], ['length_cm', 'Довжина, см'], ['width_cm', 'Ширина, см'], ['height_cm', 'Висота, см'], ['pcs_per_carton', 'Шт у коробці'], ['weight_kg', 'Вага, кг'], ['cbm_per_unit', 'Об\'єм, м³/шт'], ['cbm_source', 'Джерело об\'єму']];
+  function csvVal(k, v) { return v === null || v === undefined || v === '' ? '—' : k === 'cbm_per_unit' ? String(Number(Number(v).toFixed(5))).replace('.', ',') : typeof v === 'number' ? String(v).replace('.', ',') : String(v); }
+  // що зміниться: нічого не пише, лише порівнює файл із каталогом
+  function csvNum(v) { return num(typeof v === 'string' ? v.replace(/\s/g, '').replace(',', '.') : v); }
+  function csvPlan(ci) {
+    var rows = ci.hasHeader ? ci.rows.slice(1) : ci.rows, plan = { upd: [], add: [], same: 0, nr: 0 }, byA = {};
+    var get = function (row, f) { var idx = ci.mapping[f]; return (idx !== '' && idx !== undefined && idx !== null) ? row[Number(idx)] : undefined; };
+    rows.forEach(function (row) {
+      var article = get(row, 'article'); if (!article) return;
+      var L = csvNum(get(row, 'length')), W = csvNum(get(row, 'width')), H = csvNum(get(row, 'height')), pcsRaw = get(row, 'pcsPerCarton');
+      var hasPcs = pcsRaw !== undefined && pcsRaw !== '' && !isNaN(csvNum(pcsRaw)) && csvNum(pcsRaw) > 0, hasDims = !!(L && W && H), c2 = null;
+      if (hasDims && hasPcs) c2 = (L * W * H) / 1000000 / csvNum(pcsRaw);
+      var flag = hasDims && !hasPcs; if (flag) plan.nr++;
+      var old = K.st.skus.find(function (s) { return s.article === article; }), seen = byA[article], o2 = seen ? seen.next : old;
+      var next = o2 ? Object.assign({}, o2, { ean: o2.ean || get(row, 'ean') || o2.ean, length_cm: L || o2.length_cm, width_cm: W || o2.width_cm, height_cm: H || o2.height_cm, pcs_per_carton: hasPcs ? csvNum(pcsRaw) : o2.pcs_per_carton, pcs_confirmed: hasPcs ? true : o2.pcs_confirmed, weight_kg: csvNum(get(row, 'weight')) || o2.weight_kg, cbm_per_unit: c2 !== null ? c2 : o2.cbm_per_unit, cbm_source: c2 !== null ? 'BaseLinker' : (flag ? 'потребує перевірки' : o2.cbm_source) })
+        : { id: C.newUuid(), article: article, name: get(row, 'name') || article, ean: get(row, 'ean') || '', supplier: '', status: 'Активний', length_cm: L, width_cm: W, height_cm: H, weight_kg: csvNum(get(row, 'weight')), pcs_per_carton: hasPcs ? csvNum(pcsRaw) : null, pcs_confirmed: hasPcs, cbm_per_unit: c2, cbm_source: c2 !== null ? 'BaseLinker' : (flag ? 'потребує перевірки' : '') };
+      if (seen) seen.next = next; else byA[article] = { old: old, next: next };
+    });
+    Object.keys(byA).forEach(function (a) {
+      var x = byA[a]; if (!x.old) { plan.add.push(x); return; }
+      x.diff = CSVF.filter(function (f) { var m = x.old[f[0]], n = x.next[f[0]]; if (f[0] === 'cbm_per_unit' && Math.abs((m || 0) - (n || 0)) < 1e-9) return false; return csvVal('', m) !== csvVal('', n); });
+      if (x.diff.length || !!x.old.pcs_confirmed !== !!x.next.pcs_confirmed) plan.upd.push(x); else plan.same++;
+    });
+    return plan;
+  }
+  function csvPlanView(c) {
+    var p = c.plan, n = p.upd.length + p.add.length;
+    var row = function (a, nm, f, o, w) { return '<tr><td>' + e(a) + '</td><td>' + e(nm) + '</td><td>' + e(f) + '</td><td>' + e(o) + '</td><td><b>' + e(w) + '</b></td></tr>'; }, h = '';
+    p.upd.forEach(function (x) { if (!x.diff.length) h += row(x.next.article, x.next.name, 'Шт у коробці', 'не підтверджено', 'підтверджено'); x.diff.forEach(function (f, i) { h += row(i ? '' : x.next.article, i ? '' : x.next.name, f[1], csvVal(f[0], x.old[f[0]]), csvVal(f[0], x.next[f[0]])); }); });
+    p.add.forEach(function (x) { h += row(x.next.article, x.next.name, 'Новий товар', '—', CSVF.slice(1, 7).filter(function (f) { return x.next[f[0]]; }).map(function (f) { return f[1] + ': ' + csvVal(f[0], x.next[f[0]]); }).join('; ') || 'лише назва'); });
+    return '<div class="card cform"><h3>Імпорт із BaseLinker · перегляд змін</h3><div>Зміниться ' + p.upd.length + ', додасться ' + p.add.length + ', без змін ' + p.same + '.' + (p.nr ? ' ' + p.nr + ' без кількості в коробці: об\'єм для них не перерахується.' : '') + (n ? ' Ще нічого не записано.' : '') + '</div>' +
+      (n ? '<div class="tw" style="max-height:420px;overflow:auto"><table><tr><th>Артикул</th><th>Назва</th><th>Що</th><th>Зараз</th><th>Стане</th></tr>' + h + '</table></div>' : '') +
+      '<div class="cact">' + (n ? btn('csvWrite', 'Записати зміни', { pri: 1 }) : '') + btn('csvBack', 'Назад до колонок') + btn('csvClose', 'Скасувати') + '</div></div>';
+  }
   function csvBlock() {
     var c = K.ui.csv; if (!c) return '';
     if (c.step === 1) return '<div class="card cform"><h3>Імпорт із BaseLinker · крок 1 з 3</h3><div class="mut" style="margin-bottom:10px">Оберіть CSV-файл, вивантажений із каталогу BaseLinker. Колонки на наступному кроці ви призначите самі.</div><input type="file" accept=".csv" data-cf="csvfile"><div class="cact">' + btn('csvClose', 'Скасувати') + '</div></div>';
     if (c.step === 3) return '<div class="card cform"><h3>Імпорт завершено</h3><div>Оновлено ' + c.summary.updated + ', додано ' + c.summary.added + '.' + (c.summary.needsReview ? ' ' + c.summary.needsReview + ' позицій потребують перевірки: немає кількості в коробці, об\'єм для них не перераховано.' : '') + '</div><div class="cact">' + btn('csvClose', 'Закрити') + '</div></div>';
+    if (c.step === 'plan') return csvPlanView(c);
     var cols = c.rows[0].map(function (_, i) { return [String(i), c.hasHeader ? c.rows[0][i] : 'Колонка ' + (i + 1)]; });
     var labels = { article: 'Артикул BL', name: 'Назва', ean: 'EAN', length: 'Довжина, см', width: 'Ширина, см', height: 'Висота, см', pcsPerCarton: 'Шт у коробці', weight: 'Вага, кг' };
     var data = c.hasHeader ? c.rows.slice(1) : c.rows;
     var prev = '<div class="tw"><table><tr>' + cols.map(function (x) { return '<th>' + e(x[1]) + '</th>'; }).join('') + '</tr>' + data.slice(0, 5).map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + e(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
     return '<div class="card cform"><h3>Імпорт із BaseLinker · крок 2 з 3</h3><div class="mut">Файл ' + e(c.fileName) + ', рядків: ' + c.rows.length + '.</div><label class="cck">' + chk('csvhead', c.hasHeader) + ' Перший рядок — заголовки</label>' +
       '<div class="cgrid">' + Object.keys(labels).map(function (f) { return '<div class="cfl"><label>' + labels[f] + '</label>' + sel('csvmap|' + f, c.mapping[f], [['', '— не брати —']].concat(cols)) + '</div>'; }).join('') + '</div>' + prev +
-      '<div class="cact">' + btn('csvApply', 'Застосувати', { pri: 1 }) + btn('csvClose', 'Скасувати') + '</div></div>';
+      (c.err ? '<div class="cerr">' + e(c.err) + '</div>' : '') +
+      '<div class="cact">' + btn('csvApply', 'Переглянути зміни', { pri: 1 }) + btn('csvClose', 'Скасувати') + '</div></div>';
   }
 
   /* ---------- Замовлення й оплати ---------- */
@@ -483,7 +538,7 @@
     if (key === 'skuQ' || key === 'skuSup' || key === 'skuStat' || key === 'expFrom' || key === 'expTo' || key === 'wacDate') { u[key] = val; refresh(); return; }
     if (key === 'cbmv') { u.cbmEdit.v = val; return; }
     if (key === 'csvhead') { u.csv.hasHeader = val; refresh(); return; }
-    if (key === 'csvfile') { var file = el.files && el.files[0]; if (!file) return; file.text().then(function (text) { var first = text.split(/\r?\n/)[0] || '', delim = first.indexOf(';') >= 0 ? ';' : ','; var rows = text.split(/\r?\n/).filter(function (l) { return l.trim().length; }).map(function (l) { return l.split(delim).map(function (c) { return c.trim(); }); }); u.csv = { step: 2, fileName: file.name, rows: rows, hasHeader: false, mapping: { article: '', name: '', ean: '', length: '', width: '', height: '', pcsPerCarton: '', weight: '' } }; refresh(); }); return; }
+    if (key === 'csvfile') { var file = el.files && el.files[0]; if (!file) return; file.text().then(function (text) { var rows = csvParse(text); if (!rows.length) return; u.csv = { step: 2, fileName: file.name, rows: rows, hasHeader: false, mapping: { article: '', name: '', ean: '', length: '', width: '', height: '', pcsPerCarton: '', weight: '' } }; refresh(); }); return; }
     if (p[0] === 'csvmap') { u.csv.mapping[p[1]] = val; return; }
     if (p[0] === 'nb') { u.newBatch[p[1]] = val; return; }
     if (p[0] === 'na') { u.skuAdd[p[1]] = val; return; }
@@ -548,7 +603,7 @@
         b = st.batches[p[1]]; var pr = C.buildPayeeRows(b, st.skus, st.suppliers), out = [['Партія', 'Дата приймання', 'Контрагент', 'Тип контрагента', 'Сума, PLN', 'У т.ч. закупівля', 'У т.ч. послуги', 'У т.ч. ПДВ (не в собівартості)']], tt = [0, 0, 0, 0];
         pr.forEach(function (r) { out.push([b.id, b.date, r.name, r.kind, r.totalPln.toFixed(2), r.purchasePln.toFixed(2), r.servicesPln.toFixed(2), r.vatPln.toFixed(2)]); tt[0] += r.totalPln; tt[1] += r.purchasePln; tt[2] += r.servicesPln; tt[3] += r.vatPln; });
         out.push(['РАЗОМ', '', '', ''].concat(tt.map(function (x) { return x.toFixed(2); })));
-        if (p[2] === 'x') { xlsx(out, 'Kontragenty', 'LandedCost_kontragent_' + b.id + '.xlsx', function () { act('payee|' + p[1]); }); return; }
+        if (p[2] === 'x') { xlsx(out.map(function (r, i) { return i ? r.map(function (v, j) { return j > 3 ? Number(v) : v; }) : r; }), 'Kontragenty', 'LandedCost_kontragent_' + b.id + '.xlsx', function () { act('payee|' + p[1]); }); return; }
         dl('LandedCost_kontragent_' + b.id + '.csv', csvOf(out), 'text/csv;charset=utf-8;', true); return;
       case 'wacAll': u.wacDate = ''; refresh(); return;
       case 'wacCsv': dl((u.wacDate ? 'WAC_na_' + u.wacDate : 'WAC_' + today()) + '.csv', csvOf(wacRows(u.wacDate)), 'text/csv;charset=utf-8;', true); return;
@@ -569,19 +624,12 @@
       case 'csvOpen': u.csv = { step: 1 }; refresh(); return;
       case 'csvClose': u.csv = null; refresh(); return;
       case 'csvApply':
-        var ci = u.csv, rows = ci.hasHeader ? ci.rows.slice(1) : ci.rows, up = 0, ad = 0, nr = 0, changed = [];
-        var get = function (row, f) { var idx = ci.mapping[f]; return (idx !== '' && idx !== undefined && idx !== null) ? row[Number(idx)] : undefined; };
-        rows.forEach(function (row) {
-          var article = get(row, 'article'); if (!article) return;
-          var L = num(get(row, 'length')), W = num(get(row, 'width')), H = num(get(row, 'height')), pcsRaw = get(row, 'pcsPerCarton');
-          var hasPcs = pcsRaw !== undefined && pcsRaw !== '' && !isNaN(num(pcsRaw)) && num(pcsRaw) > 0, hasDims = !!(L && W && H), c2 = null;
-          if (hasDims && hasPcs) c2 = (L * W * H) / 1000000 / num(pcsRaw);
-          var flag = hasDims && !hasPcs; if (flag) nr++;
-          var i = st.skus.findIndex(function (s) { return s.article === article; });
-          if (i >= 0) { var o2 = st.skus[i]; st.skus[i] = Object.assign({}, o2, { length_cm: L || o2.length_cm, width_cm: W || o2.width_cm, height_cm: H || o2.height_cm, pcs_per_carton: hasPcs ? num(pcsRaw) : o2.pcs_per_carton, pcs_confirmed: hasPcs ? true : o2.pcs_confirmed, weight_kg: num(get(row, 'weight')) || o2.weight_kg, cbm_per_unit: c2 !== null ? c2 : o2.cbm_per_unit, cbm_source: c2 !== null ? 'BaseLinker' : (flag ? 'потребує перевірки' : o2.cbm_source) }); changed.push(st.skus[i]); up++; }
-          else { var n2 = { id: C.newUuid(), article: article, name: get(row, 'name') || article, ean: get(row, 'ean') || '', supplier: '', status: 'Активний', length_cm: L, width_cm: W, height_cm: H, weight_kg: num(get(row, 'weight')), pcs_per_carton: hasPcs ? num(pcsRaw) : null, pcs_confirmed: hasPcs, cbm_per_unit: c2, cbm_source: c2 !== null ? 'BaseLinker' : (flag ? 'потребує перевірки' : '') }; st.skus.push(n2); changed.push(n2); ad++; }
-        });
-        u.csv = { step: 3, summary: { updated: up, added: ad, needsReview: nr } }; if (changed.length) saveSkus(changed); refresh(); return;
+        if (u.csv.mapping.article === '') { u.csv.err = 'Оберіть колонку з артикулом.'; refresh(); return; } u.csv.err = ''; u.csv.plan = csvPlan(u.csv); u.csv.step = 'plan'; refresh(); return;
+      case 'csvBack': u.csv.step = 2; refresh(); return;
+      case 'csvWrite':
+        var pl = u.csv.plan, chg = pl.upd.concat(pl.add).map(function (x) { return x.next; });
+        chg.forEach(function (n2) { var i = st.skus.findIndex(function (s) { return s.article === n2.article; }); if (i >= 0) st.skus[i] = n2; else st.skus.push(n2); });
+        u.csv = { step: 3, summary: { updated: pl.upd.length, added: pl.add.length, needsReview: pl.nr } }; if (chg.length) saveSkus(chg); refresh(); return;
       case 'supNew': u.supEdit = { id: null, name: '', kind: 'постачальник товару', contact: '', is_active: true }; refresh(); return;
       case 'supEdit': var x = st.suppliers.find(function (s) { return s.id === p[1]; }); u.supEdit = Object.assign({}, x); refresh(); return;
       case 'supCancel': u.supEdit = null; refresh(); return;
