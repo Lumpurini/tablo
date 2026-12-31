@@ -17,7 +17,7 @@
   function call(b,keep){if(!window.__tabloSolomiia)return Promise.reject(err('Соломію ще підключаємо. Спробуйте трохи згодом.'));
     return window.__tabloSolomiia(b,keep).then(function(r){if(r&&r.ok)return r;var c=r&&r.code;throw err(c==='busy'?'Зараз Соломія розмовляє з іншими. Спробуйте за кілька хвилин.':c==='day_limit'?'Ліміт розмов на сьогодні вичерпано.':c==='no_access'?'Соломія для вас ще не відкрита.':c==='quota'?'Соломія тимчасово недоступна.':'Не вдалося з\'єднатися. Спробуйте ще раз.',c)})}
   async function startSession(o){
-    var t0=Date.now(),text=!!o.textOnly,k=await call({action:'start',provider:'openai',text:text,history:(o.dynamicVariables||{}).history||'немає'});
+    var t0=Date.now(),text=!!o.textOnly,k=await call({action:'start',provider:'openai',text:text,resume:!!o.resume,history:(o.dynamicVariables||{}).history||'немає'});
     var pc=new RTCPeerConnection(),dc=pc.createDataChannel('oai-events'),au=null,mic=null,ac=null,aIn=null,aOut=null,buf=null,dead=false,busy=false,want=false,talking=false,PT={},LOG=[],US={},cap=0,vol=1,c={};
     function note(who,x){if(LOG.length<400)LOG.push(Object.assign({t:Math.round((Date.now()-t0)/1000),who:who},x))}
     function send(e){if(dc.readyState==='open')dc.send(JSON.stringify(e))}
@@ -72,6 +72,7 @@
     c.sendUserMessage=function(t){note('me',{text:t});item({type:'message',role:'user',content:[{type:'input_text',text:t}]});if(busy&&!text)send({type:'response.cancel'});ask()};
     c.hello=function(){item({type:'message',role:'system',content:[{type:'input_text',text:HELLO}]});busy=true;send({type:'response.create',response:{tool_choice:'none'}})};
     c.setVolume=function(v){vol=v.volume;if(au)au.volume=vol};
+    c.pause=function(p){if(!p)return;if(busy)send({type:'response.cancel'});send({type:'output_audio_buffer.clear'})};
     c.setMicMuted=function(m){if(mic)mic.getAudioTracks().forEach(function(t){t.enabled=!m})};
     c.getInputVolume=function(){return lvl(aIn)};c.getOutputVolume=function(){return lvl(aOut)};
     c.endSession=function(){close({reason:'user'},true);return Promise.resolve()};

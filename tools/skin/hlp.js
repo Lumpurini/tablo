@@ -93,12 +93,12 @@
         onDisconnect:function(d){if(c&&C&&C!==c)return;C=null;H.st='off';H.mode='';H.wait=0;if(d&&d.reason==='error'){if(OA&&OA===window.__helperGG&&!d.human){spare(d.why);start(!!text).then(function(){var l=H.log[H.log.length-1];if(C&&l&&l[0]==='me')C.sendUserMessage(l[1])});return}H.err=why(d)}draw()}},c=null,QUIETHI=0;
       if(FIRST&&hi&&!text)o.overrides={agent:{firstMessage:''}};
       o.onConversationCreated=function(z){if(!text&&had&&z.setVolume){QUIETHI=1;z.setVolume({volume:0});setTimeout(function(){if(QUIETHI){QUIETHI=0;z.setVolume({volume:1})}},6000)}};
-      try{c=await(OA||window.__helperSDK).startSession(Object.assign({},o,{why:SPARE.why}))}catch(e){
+      try{c=await(OA||window.__helperSDK).startSession(Object.assign({},o,{why:SPARE.why,resume:had}))}catch(e){
         /* основний голос не відповів (ліміт, обрив): пробуємо запасний, людина цього не помічає */
         if(OA!==window.__helperGG||!OA||/^(busy|day_limit|no_access)$/.test(e&&e.code||'')||/NotAllowed|Permission|NotFound/i.test((e&&e.name||'')+(e&&e.message||''))||H.st!=='wait')throw e;
-        spare(e&&(e.code||e.message));c=await window.__helperOA.startSession(Object.assign({},o,{why:SPARE.why}))}
+        spare(e&&(e.code||e.message));c=await window.__helperOA.startSession(Object.assign({},o,{why:SPARE.why,resume:had}))}
       if(H.st!=='wait'){c.endSession();return}
-      C=c;H.st='on';LASTT=Date.now();c.sendContextualUpdate(past()+'Екран людини зараз.\n'+screen(false));if(c.hello&&!hi)c.hello();draw();meter()
+      C=c;H.st='on';LASTT=Date.now();if(document.hidden&&!text){c.setMicMuted(true);if(c.pause)c.pause(true)}c.sendContextualUpdate(past()+'Екран людини зараз.\n'+screen(false));if(c.hello&&!hi)c.hello();draw();meter()
     }catch(e){C=null;H.st='off';H.err=why(e);draw()}}
   function stop(){var c=C;C=null;H.st='off';H.mode='';H.wait=0;draw();return c?c.endSession().catch(function(){}):Promise.resolve()}
   async function say(){var t=H.txt.trim();if(!t||H.st==='wait')return;H.txt='';add('me',t);H.wait=1;if(C&&!H.text)await stop();H.wait=1;if(H.st==='off')await start(true);if(!C){H.wait=0;draw();return}H.wait=1;LASTT=Date.now();C.sendUserMessage(t);draw()}
@@ -113,7 +113,7 @@
   TOOLS.draft_remark=tool(async function(a){return draftRemark(a)});TOOLS.set_view=tool(async function(a){return setView(a)});
   /* екран змінила людина: кажемо помічниці, але вона не починає говорити сама */
   setInterval(function(){place();if(!C||RUN||document.hidden)return;var n=sig();if(n!==SIG&&n===start.n){SIG=n;C.sendContextualUpdate('Людина змінила екран.\n'+screen(false))}start.n=n;
-    if(Date.now()-LASTT>180000){stop();H.err='Розмову закінчено, бо було тихо.';draw()}},900);
+    if(Date.now()-LASTT>180000){var tx=H.text;stop();if(!tx)H.err=PAUSED;draw()}},900);
   window.addEventListener('pagehide',function(){if(C)C.endSession().catch(function(){})});
   document.addEventListener('mouseover',function(e){var c=e.target.closest&&e.target.closest('#app .card,#pnl .card');if(!c)return;var h=c.querySelector('.kl,h3,.fdt b');OVER=h?T(h.textContent):''});
   function meter(){if(!C)return;var v=0;try{v=H.mode==='speaking'?C.getOutputVolume():H.mute||H.am?0:C.getInputVolume()}catch(e){}LVL+=(Math.min(1,v*2.2)-LVL)*.35;var e=document.getElementById('hlp');if(e)e.style.setProperty('--lv',LVL.toFixed(3));requestAnimationFrame(meter)}
@@ -202,7 +202,10 @@
   function vplay(e){var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,k=H.mode==='speaking'?'talk':H.st==='on'?'listen':'idle',V=e.querySelectorAll('.hfg img');if(!H.open)return;Array.prototype.forEach.call(V,function(v){var c=v.dataset.src;if(c&&!calm&&!v.src&&(v.className==='v'+k||H.st!=='off')){v.onload=function(){vplay(e)};v.src=c}});
     var x=calm?null:e.querySelector('.hfg .v'+k);if(!x||!x.src||!x.complete)x=V[0];Array.prototype.forEach.call(V,function(v){v.classList.toggle('on',v===x)})}
   /* людина пише чи диктує своїм інструментом у поле: Соломія тим часом не слухає */
-  function mic(){var a=document.activeElement;H.am=a&&a.id==='fbt'&&live()?1:0;if(C&&!H.text)C.setMicMuted(H.mute||!!H.am);draw()}
+  function mic(){var a=document.activeElement;H.am=a&&a.id==='fbt'&&live()?1:0;if(C&&!H.text)C.setMicMuted(H.mute||!!H.am||document.hidden);draw()}
+  /* людина на іншій вкладці (Ігор 31.12): одразу не чує й замовкає, повернулась: та сама розмова далі; за 2 хвилини з'єднання звільняємо */
+  var AWAY=0,PAUSED='Розмову призупинено. Натисніть «Поговорити», і продовжимо.';
+  document.addEventListener('visibilitychange',function(){clearTimeout(AWAY);if(document.hidden)AWAY=setTimeout(function(){if(document.hidden&&H.st!=='off'){var tx=H.text;stop();if(!tx)H.err=PAUSED;draw()}},120000);LASTT=Date.now();if(C&&!H.text){if(C.pause)C.pause(document.hidden);else C.setVolume({volume:document.hidden?0:1});mic()}});
   ['focusin','focusout'].forEach(function(n){document.addEventListener(n,function(e){if(e.target.id==='fbt'&&adm())setTimeout(function(){var a=document.activeElement,o=H.am;if(!!o===!!(a&&a.id==='fbt'&&live()))return;if(o)H.amOff=Date.now();mic()},30)})});
   async function tab(k){/* після листування розмова знову з голосом: текстове з'єднання звуку не має */var vo=k==='talk'&&C&&H.text;if(vo)await stop();if(k==='chat'&&live())await stop();H.err='';H.open=true;H.tab=k;if(k==='fb'){FB.ok=0;FB.err='';FB.view=fbWait()?'log':'form'}try{localStorage.setItem('hlpTab',k)}catch(e){}draw();var f=document.querySelector(k==='chat'?'#hlpt':k==='talk'?'#hlp .hgo':'#fbt');if(f&&innerWidth>820)f.focus();if(vo)await start();if(live())mic()}
   function act(k){if(k==='open'){H.open=true;if(live()&&H.tab==='chat')H.tab='talk';draw();return}

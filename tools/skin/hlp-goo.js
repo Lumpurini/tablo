@@ -12,9 +12,9 @@
   async function startSession(o){
     var t0=Date.now(),text=!!o.textOnly,ac=null;
     if(!text){ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(function(){})}
-    var k;try{k=await call({action:'start',provider:'google',text:text,history:(o.dynamicVariables||{}).history||'немає'})}catch(e){if(ac)ac.close();throw e}
+    var k;try{k=await call({action:'start',provider:'google',text:text,resume:!!o.resume,history:(o.dynamicVariables||{}).history||'немає'})}catch(e){if(ac)ac.close();throw e}
     var ws=null,mic=null,aIn=null,aOut=null,gain=null,node=null,buf=new Uint8Array(256),dead=false,ready=false,gen=false,mute=false,handle='',last=0,moving=false,
-      at=0,SRC=[],drain=0,IN='',OUT='',inT=0,flushT=0,CTX=null,SEQ=Promise.resolve(),OFF={},Q=[],LOG=[],US={},ERR='',cap=0,vol=1,c={};
+      at=0,SRC=[],drain=0,IN='',OUT='',inT=0,flushT=0,CTX=null,SEQ=Promise.resolve(),OFF={},Q=[],LOG=[],US={},ERR='',PAUSE=false,SKIP=false,cap=0,vol=1,c={};
     function note(who,x){if(LOG.length<400)LOG.push(Object.assign({t:Math.round((Date.now()-t0)/1000),who:who},x))}
     /* поки з'єднання переходить на нове, слова й дії чекають, а звук тримаємо не довше 4 секунд */
     function send(m,snd){if(ready&&ws&&ws.readyState===1)ws.send(JSON.stringify(m));else if(!dead){if(snd&&Q.filter(function(x){return x[1]}).length>100)Q.splice(Q.findIndex(function(x){return x[1]}),1);Q.push([m,snd])}}
@@ -26,7 +26,7 @@
     function outIn(){var m=IN.replace(/\s+/g,' ').trim();IN='';if(m&&!text){note('me',{text:m});o.onMessage({source:'user',message:m})}}
     function flush(){clearTimeout(flushT);flushT=0;outIn();var m=OUT.replace(/\s+/g,' ').trim();OUT='';if(m){note('she',{text:m});o.onMessage({source:'ai',message:m})}}
     function hush(){SRC.forEach(function(s){s.onended=null;try{s.stop()}catch(e){}});SRC=[];at=0;clearTimeout(drain);if(play.on){play.on=false;o.onModeChange({mode:'listening'})}}
-    function play(d,mt){if(text||!ac)return;var f=pcm(d);if(!f.length)return;var r=+((/rate=(\d+)/.exec(mt||'')||[])[1]||24000),b=ac.createBuffer(1,f.length,r),s=ac.createBufferSource();b.copyToChannel(f,0);s.buffer=b;s.connect(gain);at=Math.max(at,ac.currentTime+.06);s.start(at);at+=b.duration;SRC.push(s);clearTimeout(drain);
+    function play(d,mt){if(text||!ac||PAUSE||SKIP)return;var f=pcm(d);if(!f.length)return;var r=+((/rate=(\d+)/.exec(mt||'')||[])[1]||24000),b=ac.createBuffer(1,f.length,r),s=ac.createBufferSource();b.copyToChannel(f,0);s.buffer=b;s.connect(gain);at=Math.max(at,ac.currentTime+.06);s.start(at);at+=b.duration;SRC.push(s);clearTimeout(drain);
       s.onended=function(){SRC=SRC.filter(function(x){return x!==s});if(!SRC.length)drain=setTimeout(function(){if(play.on&&!SRC.length){play.on=false;o.onModeChange({mode:'listening'})}},gen?700:120)};
       if(!play.on){play.on=true;o.onModeChange({mode:'speaking'})}}
     async function run(f){var a=f.args||{},n=f.name;
@@ -46,9 +46,9 @@
       if(s.inputTranscription&&s.inputTranscription.text){IN+=s.inputTranscription.text;inT=Date.now();if(!gen){clearTimeout(flushT);flushT=setTimeout(function(){if(!gen)outIn()},2500)}}
       if(s.outputTranscription&&s.outputTranscription.text){gen=true;OUT+=s.outputTranscription.text}
       if(s.modelTurn)(s.modelTurn.parts||[]).forEach(function(p){if(p.inlineData&&/^audio/.test(p.inlineData.mimeType||'audio')){gen=true;play(p.inlineData.data,p.inlineData.mimeType)}});
-      if(s.interrupted){hush();gen=false;flush();context()}
+      if(s.interrupted){hush();gen=false;SKIP=false;flush();context()}
       /* розшифровка може трохи відстати від кінця відповіді */
-      if(s.turnComplete){gen=false;clearTimeout(flushT);flushT=setTimeout(flush,350);context()}}
+      if(s.turnComplete){gen=false;SKIP=false;clearTimeout(flushT);flushT=setTimeout(flush,350);context()}}
     function open(res){return new Promise(function(ok,no){
       var w=new WebSocket(URL0+encodeURIComponent(k.value)),tm=setTimeout(function(){no(err(BAD));try{w.close()}catch(e){}},15000);w.binaryType='arraybuffer';
       w.onopen=function(){var m=String(k.model||'gemini-3.8-live'),g={responseModalities:['AUDIO']};if(k.voice)g.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:k.voice}}};
@@ -77,6 +77,8 @@
     c.sendUserMessage=function(t){note('me',{text:t});CTX!=null&&(gen=false,context());turn(t,true)};
     c.hello=function(){gen=true;turn('[Службове від сторінки, не слова людини.] '+K.hello,true)};
     c.setVolume=function(v){vol=v.volume;if(gain)gain.gain.value=vol};
+    /* пауза: обриває її голос; недосказане після повернення не догравати */
+    c.pause=function(p){PAUSE=!!p;if(p){if(gen)SKIP=true;hush()}};
     c.setMicMuted=function(m){if(mute===!!m)return;mute=!!m;if(mic)mic.getAudioTracks().forEach(function(t){t.enabled=!mute});if(mute)send({realtimeInput:{audioStreamEnd:true}})};
     c.getInputVolume=function(){return lvl(aIn)};c.getOutputVolume=function(){return lvl(aOut)};
     c.endSession=function(){close({reason:'user'});return Promise.resolve()};
