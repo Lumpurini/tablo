@@ -1,4 +1,4 @@
-/* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через ElevenLabs. Лише тестова сторінка, лише адміністратор. Ключа тут немає: агент пускає тільки з адреси Платформи */
+/* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через OpenAI Realtime (файл hlp-oai.js), запасний постачальник ElevenLabs: ?solomiia=elevenlabs. Лише тестова сторінка, лише адміністратор. Ключа тут немає: агент пускає тільки з адреси Платформи */
 (function(){
   var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',MINI='./pomichnytsia-mini.jpg?v=2',FIG='./pomichnytsia-stoyt.webp?v=3',VID={idle:'./pomichnytsia-idle.webp?v=3',listen:'./pomichnytsia-listen.webp?v=3',talk:'./pomichnytsia-talk.webp?v=3'},H={open:false,tab:'talk',st:'off',mode:'',mute:false,log:[],wait:0,err:'',txt:'',text:false,am:0,amOff:0},FIRST=true,C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
   try{H.tab=localStorage.getItem('hlpTab')||'talk'}catch(e){}
@@ -74,23 +74,24 @@
   window.__helper={tools:TOOLS,names:function(){return tiles().map(function(t){return t[1]})},els:function(){return tiles().map(function(t){return t[0]})},screen:screen,state:H};
 
   function sdk(){return window.__helperSDK?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src='./pomichnytsia-sdk.js?v=1.45.0';s.onload=ok;s.onerror=function(){no(new Error('sdk'))};document.head.appendChild(s)})}
-  function why(e){var n=e&&e.name||'',m=e&&e.message||'';if(/NotAllowed|Permission/i.test(n+m))return 'Немає доступу до мікрофона. Дозвольте його в браузері, значок ліворуч від адреси. Або пишіть текстом.';if(/NotFound|DevicesNotFound/i.test(n+m))return 'Мікрофон не знайдено. Можна писати текстом.';if(/quota|limit|credit/i.test(m))return 'Ліміт розмов на сьогодні вичерпано.';return 'Не вдалося з\'єднатися. Спробуйте ще раз.'}
+  function why(e){var n=e&&e.name||'',m=e&&e.message||'';if(/NotAllowed|Permission/i.test(n+m))return 'Немає доступу до мікрофона. Дозвольте його в браузері, значок ліворуч від адреси. Або пишіть текстом.';if(/NotFound|DevicesNotFound/i.test(n+m))return 'Мікрофон не знайдено. Можна писати текстом.';if(e&&e.human)return m;if(/quota|limit|credit/i.test(m))return 'Ліміт розмов на сьогодні вичерпано.';return 'Не вдалося з\'єднатися. Спробуйте ще раз.'}
   function add(w,t){t=T(t);if(!t)return;H.log.push([w,t]);if(H.log.length>80)H.log.shift()}
   function past(){return H.log.length?'Попередня частина цієї розмови (не вітайся вдруге):\n'+H.log.slice(-14).map(function(m){return (m[0]==='me'?'Людина: ':'Помічниця: ')+m[1]}).join('\n').slice(-2000)+'\n':''}
   var END=/^(ну |це |вот |и |і )*(усе|все|всё|готово|кінець|конец|достатньо|достаточно)( готово| все| всё)?\W*$/i;
+  var PROV='openai';try{var pv=/[?&]solomiia=(openai|elevenlabs)/.exec(location.search);if(pv)localStorage.setItem('hlpProv',pv[1]);PROV=localStorage.getItem('hlpProv')||PROV}catch(e){}
   async function start(text){if(H.st!=='off')return;H.st='wait';H.err='';H.text=!!text;H.mute=false;var had=H.log.length>0,hi=had||text;draw();
     try{if(!text){var m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(function(t){t.stop()})}
-      await sdk();SIG=sig();
+      var OA=PROV==='openai'&&window.__helperOA;if(!OA)await sdk();SIG=sig();
       var o={agentId:AGENT,connectionType:'websocket',textOnly:!!text,clientTools:TOOLS,dynamicVariables:{screen:screen(false),history:past()||'немає'},
         onMessage:function(x){LASTT=Date.now();if((x.source||x.role)==='user'){if(!H.text)add('me',x.message);if(QUIETHI&&C){QUIETHI=0;C.setVolume({volume:1})}H.wait=1}else{if(hi){hi=false;if(/^\s*Вітаю/.test(x.message))return}add('she',x.message);H.wait=0}draw()},
         onModeChange:function(x){H.mode=x.mode;LASTT=Date.now();if(QUIETHI&&x.mode==='speaking')QUIETHI=2;if(x.mode==='listening'&&C&&QUIETHI===2){QUIETHI=0;C.setVolume({volume:1})}draw()},
         onError:function(m){H.err=why({message:String(m)});H.wait=0;draw()},
-        onDisconnect:function(d){if(c&&C&&C!==c)return;C=null;H.st='off';H.mode='';H.wait=0;if(d&&d.reason==='error')H.err=why({message:d.message});draw()}},c=null,QUIETHI=0;
+        onDisconnect:function(d){if(c&&C&&C!==c)return;C=null;H.st='off';H.mode='';H.wait=0;if(d&&d.reason==='error')H.err=why(d);draw()}},c=null,QUIETHI=0;
       if(FIRST&&hi&&!text)o.overrides={agent:{firstMessage:''}};
       o.onConversationCreated=function(z){if(!text&&had&&z.setVolume){QUIETHI=1;z.setVolume({volume:0});setTimeout(function(){if(QUIETHI){QUIETHI=0;z.setVolume({volume:1})}},6000)}};
-      c=await window.__helperSDK.startSession(o);
+      c=await(OA||window.__helperSDK).startSession(o);
       if(H.st!=='wait'){c.endSession();return}
-      C=c;H.st='on';LASTT=Date.now();c.sendContextualUpdate(past()+'Екран людини зараз.\n'+screen(false));draw();meter()
+      C=c;H.st='on';LASTT=Date.now();c.sendContextualUpdate(past()+'Екран людини зараз.\n'+screen(false));if(c.hello&&!hi)c.hello();draw();meter()
     }catch(e){C=null;H.st='off';H.err=why(e);draw()}}
   function stop(){var c=C;C=null;H.st='off';H.mode='';H.wait=0;draw();return c?c.endSession().catch(function(){}):Promise.resolve()}
   async function say(){var t=H.txt.trim();if(!t||H.st==='wait')return;H.txt='';add('me',t);H.wait=1;if(C&&!H.text)await stop();H.wait=1;if(H.st==='off')await start(true);if(!C){H.wait=0;draw();return}H.wait=1;LASTT=Date.now();C.sendUserMessage(t);draw()}
