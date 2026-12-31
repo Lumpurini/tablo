@@ -1,4 +1,4 @@
-/* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через OpenAI Realtime (файл hlp-oai.js), запасні: ?solomiia=google (hlp-goo.js) і ?solomiia=elevenlabs. Лише тестова сторінка, лише адміністратор. Ключа тут немає: агент пускає тільки з адреси Платформи */
+/* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через Google Gemini Live (hlp-goo.js); якщо він не відповідає, сама переходить на OpenAI Realtime (hlp-oai.js). Вибрати вручну: ?solomiia=openai, ?solomiia=elevenlabs, ?solomiia=google. Лише тестова сторінка, лише адміністратор. Ключа тут немає: агент пускає тільки з адреси Платформи */
 (function(){
   var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',MINI='./pomichnytsia-mini.jpg?v=2',FIG='./pomichnytsia-stoyt.webp?v=3',VID={idle:'./pomichnytsia-idle.webp?v=3',listen:'./pomichnytsia-listen.webp?v=3',talk:'./pomichnytsia-talk.webp?v=3'},H={open:false,tab:'talk',st:'off',mode:'',mute:false,log:[],wait:0,err:'',txt:'',text:false,am:0,amOff:0},FIRST=true,C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
   try{H.tab=localStorage.getItem('hlpTab')||'talk'}catch(e){}
@@ -80,18 +80,23 @@
   function add(w,t){t=T(t);if(!t)return;H.log.push([w,t]);if(H.log.length>80)H.log.shift()}
   function past(){return H.log.length?'Попередня частина цієї розмови (не вітайся вдруге):\n'+H.log.slice(-14).map(function(m){return (m[0]==='me'?'Людина: ':'Помічниця: ')+m[1]}).join('\n').slice(-2000)+'\n':''}
   var END=/^(ну |це |вот |и |і )*(усе|все|всё|готово|кінець|конец|достатньо|достаточно)( готово| все| всё)?\W*$/i;
-  var PROV='openai';try{var pv=/[?&]solomiia=(openai|google|elevenlabs)/.exec(location.search);if(pv)localStorage.setItem('hlpProv',pv[1]);PROV=localStorage.getItem('hlpProv')||PROV}catch(e){}
+  var PROV='google';try{var pv=/[?&]solomiia=(openai|google|elevenlabs)/.exec(location.search);if(pv)localStorage.setItem('hlpProv',pv[1]);PROV=localStorage.getItem('hlpProv')||PROV}catch(e){}
+  /* запасний голос OpenAI: 10 хвилин після відмови Google */
+  var SPARE={t:0,why:''};function spare(w){SPARE.t=Date.now();SPARE.why=String(w||'обрив');if(window.console)console.warn('Соломія: запасний голос,',SPARE.why)}
   async function start(text){if(H.st!=='off')return;H.st='wait';H.err='';H.text=!!text;H.mute=false;var had=H.log.length>0,hi=had||text;draw();
     try{if(!text){var m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(function(t){t.stop()})}
-      var OA=PROV==='openai'?window.__helperOA:PROV==='google'?window.__helperGG:null;if(!OA)await sdk();SIG=sig();
+      if(SPARE.t&&Date.now()-SPARE.t>6e5){SPARE.t=0;SPARE.why=''}var OA=PROV==='openai'||PROV==='google'&&SPARE.t?window.__helperOA:PROV==='google'?window.__helperGG:null;if(!OA)await sdk();SIG=sig();
       var o={agentId:AGENT,connectionType:'websocket',textOnly:!!text,clientTools:TOOLS,dynamicVariables:{screen:screen(false),history:past()||'немає'},
-        onMessage:function(x){LASTT=Date.now();if((x.source||x.role)==='user'){if(!H.text)add('me',x.message);if(QUIETHI&&C){QUIETHI=0;C.setVolume({volume:1})}H.wait=1}else{if(hi){hi=false;if(/^\s*Вітаю/.test(x.message))return}add('she',x.message);H.wait=0}draw()},
+        onMessage:function(x){LASTT=Date.now();if((x.source||x.role)==='user'){if(!H.text)add('me',x.message);if(QUIETHI&&C){QUIETHI=0;C.setVolume({volume:1})}H.wait=1}else{if(hi&&!OA){hi=false;if(/^\s*Вітаю/.test(x.message))return}add('she',x.message);H.wait=0}draw()},
         onModeChange:function(x){H.mode=x.mode;LASTT=Date.now();if(QUIETHI&&x.mode==='speaking')QUIETHI=2;if(x.mode==='listening'&&C&&QUIETHI===2){QUIETHI=0;C.setVolume({volume:1})}draw()},
         onError:function(m){H.err=why({message:String(m)});H.wait=0;draw()},
-        onDisconnect:function(d){if(c&&C&&C!==c)return;C=null;H.st='off';H.mode='';H.wait=0;if(d&&d.reason==='error')H.err=why(d);draw()}},c=null,QUIETHI=0;
+        onDisconnect:function(d){if(c&&C&&C!==c)return;C=null;H.st='off';H.mode='';H.wait=0;if(d&&d.reason==='error'){if(OA&&OA===window.__helperGG&&!d.human){spare(d.why);start(!!text).then(function(){var l=H.log[H.log.length-1];if(C&&l&&l[0]==='me')C.sendUserMessage(l[1])});return}H.err=why(d)}draw()}},c=null,QUIETHI=0;
       if(FIRST&&hi&&!text)o.overrides={agent:{firstMessage:''}};
       o.onConversationCreated=function(z){if(!text&&had&&z.setVolume){QUIETHI=1;z.setVolume({volume:0});setTimeout(function(){if(QUIETHI){QUIETHI=0;z.setVolume({volume:1})}},6000)}};
-      c=await(OA||window.__helperSDK).startSession(o);
+      try{c=await(OA||window.__helperSDK).startSession(Object.assign({},o,{why:SPARE.why}))}catch(e){
+        /* основний голос не відповів (ліміт, обрив): пробуємо запасний, людина цього не помічає */
+        if(OA!==window.__helperGG||!OA||/^(busy|day_limit|no_access)$/.test(e&&e.code||'')||/NotAllowed|Permission|NotFound/i.test((e&&e.name||'')+(e&&e.message||''))||H.st!=='wait')throw e;
+        spare(e&&(e.code||e.message));c=await window.__helperOA.startSession(Object.assign({},o,{why:SPARE.why}))}
       if(H.st!=='wait'){c.endSession();return}
       C=c;H.st='on';LASTT=Date.now();c.sendContextualUpdate(past()+'Екран людини зараз.\n'+screen(false));if(c.hello&&!hi)c.hello();draw();meter()
     }catch(e){C=null;H.st='off';H.err=why(e);draw()}}

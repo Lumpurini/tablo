@@ -12,12 +12,12 @@
     ['skip_turn','Промовчати: людина мовчить, чути шум або вона ще не договорила.',S({})],
     ['get_knowledge','Отримати знання про те, як рахуються цифри розділу. Викликати перед поясненням цифри, якщо цієї теми в розмові ще не було.',S({topic:s('prodazhi: продажі; zarobitok: юніт-економіка, собівартість, ABC; tovar-dostavka-yevropa: товар, запаси, доставка, Європа, повернення; zaluchennia-tryvohy: креативи, соцмережі, воронка, тривоги.',['prodazhi','zarobitok','tovar-dostavka-yevropa','zaluchennia-tryvohy'])},['topic'])]
   ].map(function(d){return {type:'function',name:d[0],description:d[1],parameters:d[2]}});
-  var HELLO='Людина щойно відкрила розмову. Привітайся одним разом і більше нічого не кажи: «Вітаю, ім\'я! Я Соломія, помічниця Платформи. Чим допомогти?» Ім\'я людини візьми з інструкції й постав у кличний відмінок, а якщо його там немає, привітайся без імені.',MAXMIN=15,KNOW={};
-  function err(m){var e=new Error(m);e.human=true;return e}
+  var HELLO='Людина щойно відкрила розмову. Привітайся так, як сказано в інструкції, одним разом, і більше нічого не кажи.',MAXMIN=15,KNOW={};
+  function err(m,c){var e=new Error(m);e.human=true;e.code=c||'';return e}
   function call(b,keep){if(!window.__tabloSolomiia)return Promise.reject(err('Соломію ще підключаємо. Спробуйте трохи згодом.'));
-    return window.__tabloSolomiia(b,keep).then(function(r){if(r&&r.ok)return r;var c=r&&r.code;throw err(c==='busy'?'Зараз Соломія розмовляє з іншими. Спробуйте за кілька хвилин.':c==='day_limit'?'Ліміт розмов на сьогодні вичерпано.':c==='no_access'?'Соломія для вас ще не відкрита.':c==='quota'?'Соломія тимчасово недоступна.':'Не вдалося з\'єднатися. Спробуйте ще раз.')})}
+    return window.__tabloSolomiia(b,keep).then(function(r){if(r&&r.ok)return r;var c=r&&r.code;throw err(c==='busy'?'Зараз Соломія розмовляє з іншими. Спробуйте за кілька хвилин.':c==='day_limit'?'Ліміт розмов на сьогодні вичерпано.':c==='no_access'?'Соломія для вас ще не відкрита.':c==='quota'?'Соломія тимчасово недоступна.':'Не вдалося з\'єднатися. Спробуйте ще раз.',c)})}
   async function startSession(o){
-    var t0=Date.now(),text=!!o.textOnly,k=await call({action:'start',text:text,history:(o.dynamicVariables||{}).history||'немає'});
+    var t0=Date.now(),text=!!o.textOnly,k=await call({action:'start',provider:'openai',text:text,history:(o.dynamicVariables||{}).history||'немає'});
     var pc=new RTCPeerConnection(),dc=pc.createDataChannel('oai-events'),au=null,mic=null,ac=null,aIn=null,aOut=null,buf=null,dead=false,busy=false,want=false,talking=false,PT={},LOG=[],US={},cap=0,vol=1,c={};
     function note(who,x){if(LOG.length<400)LOG.push(Object.assign({t:Math.round((Date.now()-t0)/1000),who:who},x))}
     function send(e){if(dc.readyState==='open')dc.send(JSON.stringify(e))}
@@ -49,7 +49,7 @@
       case 'output_audio_buffer.started':o.onModeChange({mode:'speaking'});break;
       case 'output_audio_buffer.stopped':case 'output_audio_buffer.cleared':o.onModeChange({mode:'listening'});break;
       case 'error':m=e.error||{};if(/already_has_active_response/.test(m.code||'')){busy=true;want=true;break}if(/cancel_not_active/.test(m.code||''))break;note('tool',{name:'error',text:String(m.code||'')+' '+String(m.message||'').slice(0,300)});if(window.console)console.warn('Соломія:',m.code,m.message);if(/quota|session_expired/.test(m.code||''))close({reason:'error',human:/session_expired/.test(m.code),message:/session_expired/.test(m.code)?'Розмову закінчено: минув час. Можна почати нову.':'limit'})}}
-    function report(keep){if(report.d||!k.id)return;report.d=1;var L=LOG.slice(),b;do{b={action:'end',id:k.id,seconds:Math.round((Date.now()-t0)/1000),usage:US,items:L};if(new Blob([JSON.stringify(b)]).size<58000)break;L=L.slice(Math.ceil(L.length/4))}while(L.length);call(b,keep).catch(function(){})}
+    function report(keep){if(report.d||!k.id)return;report.d=1;var L=LOG.slice(),b;do{b={action:'end',id:k.id,seconds:Math.round((Date.now()-t0)/1000),usage:US,items:L};if(o.why)b.reason=('запасний: '+o.why).slice(0,60);if(new Blob([JSON.stringify(b)]).size<58000)break;L=L.slice(Math.ceil(L.length/4))}while(L.length);call(b,keep).catch(function(){})}
     function close(d,keep){if(dead)return;dead=true;clearTimeout(cap);report(keep!==false);try{dc.close()}catch(e){}try{pc.close()}catch(e){}if(mic)mic.getTracks().forEach(function(t){t.stop()});if(au){au.srcObject=null;au.remove()}if(ac)ac.close().catch(function(){});o.onDisconnect&&o.onDisconnect(d||{reason:'user'})}
     function tap(st){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();var a=ac.createAnalyser();a.fftSize=512;ac.createMediaStreamSource(st).connect(a);buf=buf||new Uint8Array(256);return a}catch(e){return null}}
     function lvl(a){if(!a)return 0;a.getByteFrequencyData(buf);var x=0;for(var i=2;i<90;i++)x+=buf[i];return x/88/255}

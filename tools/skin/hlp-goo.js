@@ -14,7 +14,7 @@
     if(!text){ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(function(){})}
     var k;try{k=await call({action:'start',provider:'google',text:text,history:(o.dynamicVariables||{}).history||'немає'})}catch(e){if(ac)ac.close();throw e}
     var ws=null,mic=null,aIn=null,aOut=null,gain=null,node=null,buf=new Uint8Array(256),dead=false,ready=false,gen=false,mute=false,handle='',last=0,moving=false,
-      at=0,SRC=[],drain=0,IN='',OUT='',inT=0,flushT=0,CTX=null,SEQ=Promise.resolve(),OFF={},Q=[],LOG=[],US={},cap=0,vol=1,c={};
+      at=0,SRC=[],drain=0,IN='',OUT='',inT=0,flushT=0,CTX=null,SEQ=Promise.resolve(),OFF={},Q=[],LOG=[],US={},ERR='',cap=0,vol=1,c={};
     function note(who,x){if(LOG.length<400)LOG.push(Object.assign({t:Math.round((Date.now()-t0)/1000),who:who},x))}
     /* поки з'єднання переходить на нове, слова й дії чекають, а звук тримаємо не довше 4 секунд */
     function send(m,snd){if(ready&&ws&&ws.readyState===1)ws.send(JSON.stringify(m));else if(!dead){if(snd&&Q.filter(function(x){return x[1]}).length>100)Q.splice(Q.findIndex(function(x){return x[1]}),1);Q.push([m,snd])}}
@@ -55,13 +55,13 @@
         var su=Object.assign({model:/^models\//.test(m)?m:'models/'+m,generationConfig:g,inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{triggerTokens:'40000',slidingWindow:{targetTokens:'24000'}}},k.setup||{},{tools:[{functionDeclarations:DEF}],sessionResumption:res?{handle:res}:{}});/* звукові моделі коду мови не приймають, мову задає інструкція */if(su.generationConfig.speechConfig)delete su.generationConfig.speechConfig.languageCode;w.send(JSON.stringify({setup:su}))};
       w.onmessage=function(e){var x;try{x=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(z){return}
         if(x.setupComplete){clearTimeout(tm);ok(w)}if(!dead&&(w===ws||!ws))on(x)};
-      w.onclose=function(e){clearTimeout(tm);no(/quota|exhaust|billing/i.test(e.reason||'')?err('Соломія тимчасово недоступна.'):err(BAD));if(dead||w!==ws)return;note('tool',{name:'error',text:e.code+' '+String(e.reason||'').slice(0,300)});if(window.console)console.warn('Соломія:',e.code,e.reason);
-        if(handle&&Date.now()-last>15000)move();else close({reason:'error',message:/quota|exhaust/i.test(e.reason||'')?'limit':'зв\'язок'})}})}
+      w.onclose=function(e){clearTimeout(tm);if(!dead&&(!ws||w===ws))ERR=(e.code+' '+(e.reason||'')).trim().slice(0,280);no(/quota|exhaust|billing/i.test(e.reason||'')?err('Соломія тимчасово недоступна.'):err(BAD));if(dead||w!==ws)return;note('tool',{name:'error',text:e.code+' '+String(e.reason||'').slice(0,300)});if(window.console)console.warn('Соломія:',e.code,e.reason);
+        if(handle&&Date.now()-last>15000)move();else close({reason:'error',message:/quota|exhaust/i.test(e.reason||'')?'limit':'зв\'язок',why:ERR})}})}
     function swap(w){var z=ws;ws=w;ready=true;last=Date.now();if(z&&z!==w)try{z.close()}catch(e){}var q=Q;Q=[];q.forEach(function(x){send(x[0],x[1])})}
     /* Google тримає одне з'єднання близько 10 хвилин: переходимо на нове, розмова триває */
     async function move(){if(dead||moving)return;if(!handle){return}moving=true;ready=false;try{var w=await open(handle);if(dead){w.close();return}gen=false;swap(w)}catch(e){if(!dead)close({reason:'error',message:'зв\'язок'})}finally{moving=false}}
-    function report(keep){if(report.d||!k.id)return;report.d=1;var L=LOG.slice(),b;do{b={action:'end',id:k.id,seconds:Math.round((Date.now()-t0)/1000),usage:US,items:L};if(new Blob([JSON.stringify(b)]).size<58000)break;L=L.slice(Math.ceil(L.length/4))}while(L.length);call(b,keep).catch(function(){})}
-    function close(d){if(dead)return;flush();dead=true;ready=false;clearTimeout(cap);clearTimeout(drain);SRC.forEach(function(s){s.onended=null;try{s.stop()}catch(e){}});report(true);try{ws&&ws.close()}catch(e){}if(node)node.port.onmessage=null;if(mic)mic.getTracks().forEach(function(t){t.stop()});if(ac)ac.close().catch(function(){});o.onDisconnect&&o.onDisconnect(d||{reason:'user'})}
+    function report(keep){if(report.d||!k.id)return;report.d=1;var L=LOG.slice(),b;do{b={action:'end',id:k.id,seconds:Math.round((Date.now()-t0)/1000),usage:US,items:L};if(ERR&&report.bad)b.error=ERR;if(new Blob([JSON.stringify(b)]).size<58000)break;L=L.slice(Math.ceil(L.length/4))}while(L.length);call(b,keep).catch(function(){})}
+    function close(d){if(dead)return;report.bad=!d||d.reason==='error'&&!d.human;flush();dead=true;ready=false;clearTimeout(cap);clearTimeout(drain);SRC.forEach(function(s){s.onended=null;try{s.stop()}catch(e){}});report(true);try{ws&&ws.close()}catch(e){}if(node)node.port.onmessage=null;if(mic)mic.getTracks().forEach(function(t){t.stop()});if(ac)ac.close().catch(function(){});o.onDisconnect&&o.onDisconnect(d||{reason:'user'})}
     function ana(){var a=ac.createAnalyser();a.fftSize=512;return a}
     function lvl(a){if(!a)return 0;a.getByteFrequencyData(buf);var x=0;for(var i=2;i<90;i++)x+=buf[i];return x/88/255}
     try{
