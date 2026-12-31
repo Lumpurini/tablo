@@ -20,7 +20,8 @@
     function send(m,snd){if(ready&&ws&&ws.readyState===1)ws.send(JSON.stringify(m));else if(!dead){if(snd&&Q.filter(function(x){return x[1]}).length>100)Q.splice(Q.findIndex(function(x){return x[1]}),1);Q.push([m,snd])}}
     function turn(t,go){send({clientContent:{turns:[{role:'user',parts:[{text:t}]}],turnComplete:go}})}
     function context(){if(CTX!=null&&!gen){var t=CTX;CTX=null;turn('[Службове від сторінки, не слова людини. Не відповідай на це.]\n'+t,false)}}
-    function usage(u){US.messages=(US.messages||0)+1;Object.keys(u).forEach(function(x){var v=u[x];if(typeof v==='number')US[x]=(US[x]||0)+v;else if(Array.isArray(v)){var z=US[x]=US[x]||{};v.forEach(function(d){z[d.modality]=(z[d.modality]||0)+(d.tokenCount||0)})}})}
+    /* each: [секунда, запит, з них кеш, відповідь, роздуми, запит текст, запит звук] окремо для кожного повідомлення Google, щоб звірити рахунок */
+    function usage(u){US.messages=(US.messages||0)+1;var dt=function(m){return ((u.promptTokensDetails||[]).filter(function(d){return d.modality===m})[0]||{}).tokenCount||0};(US.each=US.each||[]).push([Math.round((Date.now()-t0)/1000),u.promptTokenCount||0,u.cachedContentTokenCount||0,u.responseTokenCount||0,u.thoughtsTokenCount||0,dt('TEXT'),dt('AUDIO')]);Object.keys(u).forEach(function(x){var v=u[x];if(typeof v==='number')US[x]=(US[x]||0)+v;else if(Array.isArray(v)){var z=US[x]=US[x]||{};v.forEach(function(d){z[d.modality]=(z[d.modality]||0)+(d.tokenCount||0)})}})}
     function heard(ms){var n=Date.now();return new Promise(function(r){(function f(){var d=Date.now();if(IN&&d-inT>600||d-n>ms)return r();setTimeout(f,60)})()})}
     function outIn(){var m=IN.replace(/\s+/g,' ').trim();IN='';if(m&&!text){note('me',{text:m});o.onMessage({source:'user',message:m})}}
     function flush(){clearTimeout(flushT);flushT=0;outIn();var m=OUT.replace(/\s+/g,' ').trim();OUT='';if(m){note('she',{text:m});o.onMessage({source:'ai',message:m})}}
@@ -51,7 +52,7 @@
     function open(res){return new Promise(function(ok,no){
       var w=new WebSocket(URL0+encodeURIComponent(k.value)),tm=setTimeout(function(){no(err(BAD));try{w.close()}catch(e){}},15000);w.binaryType='arraybuffer';
       w.onopen=function(){var m=String(k.model||'gemini-3.8-live'),g={responseModalities:['AUDIO']};if(k.voice)g.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:k.voice}}};
-        var su=Object.assign({model:/^models\//.test(m)?m:'models/'+m,generationConfig:g,inputAudioTranscription:{},outputAudioTranscription:{}},k.setup||{},{tools:[{functionDeclarations:DEF}],sessionResumption:res?{handle:res}:{}});/* звукові моделі коду мови не приймають, мову задає інструкція */if(su.generationConfig.speechConfig)delete su.generationConfig.speechConfig.languageCode;w.send(JSON.stringify({setup:su}))};
+        var su=Object.assign({model:/^models\//.test(m)?m:'models/'+m,generationConfig:g,inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{triggerTokens:'40000',slidingWindow:{targetTokens:'24000'}}},k.setup||{},{tools:[{functionDeclarations:DEF}],sessionResumption:res?{handle:res}:{}});/* звукові моделі коду мови не приймають, мову задає інструкція */if(su.generationConfig.speechConfig)delete su.generationConfig.speechConfig.languageCode;w.send(JSON.stringify({setup:su}))};
       w.onmessage=function(e){var x;try{x=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))}catch(z){return}
         if(x.setupComplete){clearTimeout(tm);ok(w)}if(!dead&&(w===ws||!ws))on(x)};
       w.onclose=function(e){clearTimeout(tm);no(/quota|exhaust|billing/i.test(e.reason||'')?err('Соломія тимчасово недоступна.'):err(BAD));if(dead||w!==ws)return;note('tool',{name:'error',text:e.code+' '+String(e.reason||'').slice(0,300)});if(window.console)console.warn('Соломія:',e.code,e.reason);
@@ -74,7 +75,7 @@
     cap=setTimeout(function(){close({reason:'error',human:true,message:'Розмову закінчено: минуло '+K.max+' хвилин. Можна почати нову.'})},K.max*6e4);
     c.sendContextualUpdate=function(t){CTX=String(t);context()};
     c.sendUserMessage=function(t){note('me',{text:t});CTX!=null&&(gen=false,context());turn(t,true)};
-    c.hello=function(){gen=true;turn('[Службове від сторінки.] Людина щойно відкрила розмову. Скажи рівно це речення й більше нічого: «'+K.hello+'»',true)};
+    c.hello=function(){gen=true;turn('[Службове від сторінки, не слова людини.] '+K.hello,true)};
     c.setVolume=function(v){vol=v.volume;if(gain)gain.gain.value=vol};
     c.setMicMuted=function(m){if(mute===!!m)return;mute=!!m;if(mic)mic.getAudioTracks().forEach(function(t){t.enabled=!mute});if(mute)send({realtimeInput:{audioStreamEnd:true}})};
     c.getInputVolume=function(){return lvl(aIn)};c.getOutputVolume=function(){return lvl(aOut)};

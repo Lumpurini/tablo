@@ -6,12 +6,13 @@
     ['open_page','Відкрити розділ Платформи, за потреби одразу з періодом, каналом чи товаром. Повертає новий екран.',S({section:s('Ключ або назва розділу, наприклад sales, goods, alr. Порожньо, якщо розділ той самий.'),period:s('Період: цей місяць, минулий місяць, 3 місяці, цей рік, 7 днів.',['cur','prev','q3','y','w7']),from:s('Початок своїх дат, РРРР-ММ-ДД. Лише разом із to.'),to:s('Кінець своїх дат, РРРР-ММ-ДД.'),channel:s('Канал продажу, наприклад Allegro, Shopify, Amazon, TikTok Shop, або «усі».'),product:s('Назва товару, картку якого відкрити.')})],
     ['open_panel','Натиснути плитку, рядок або список на екрані, щоб відкрити подробиці.',S({name:s('Назва плитки чи рядка так, як на екрані.')},['name'])],
     ['close_panel','Закрити відкриту панель.',S({})],
+    ['expand_panel','Розгорнути відкриту панель на весь екран або повернути її збоку.',S({view:s('full: на весь екран; side: збоку.',['full','side'])},['view'])],
     ['draft_remark','Записати зауваження людини у вікно «Зауваження». Дослівно, мовою людини, без скорочень. Надсилає людина сама.',S({text:s('Повний текст слів людини.'),mode:s('add: нове зауваження; replace_last: виправити або доповнити останнє.',['add','replace_last'])},['text','mode'])],
     ['set_view','Змінити вигляд вікна помічниці.',S({view:s('face: показатися; strip: згорнутися; chat: листування; remark: вікно зауваження.',['face','strip','chat','remark'])},['view'])],
     ['skip_turn','Промовчати: людина мовчить, чути шум або вона ще не договорила.',S({})],
     ['get_knowledge','Отримати знання про те, як рахуються цифри розділу. Викликати перед поясненням цифри, якщо цієї теми в розмові ще не було.',S({topic:s('prodazhi: продажі; zarobitok: юніт-економіка, собівартість, ABC; tovar-dostavka-yevropa: товар, запаси, доставка, Європа, повернення; zaluchennia-tryvohy: креативи, соцмережі, воронка, тривоги.',['prodazhi','zarobitok','tovar-dostavka-yevropa','zaluchennia-tryvohy'])},['topic'])]
   ].map(function(d){return {type:'function',name:d[0],description:d[1],parameters:d[2]}});
-  var HELLO='Вітаю! Я Соломія, помічниця Платформи. Чим допомогти?',MAXMIN=15,KNOW={};
+  var HELLO='Людина щойно відкрила розмову. Привітайся одним разом і більше нічого не кажи: «Вітаю, ім\'я! Я Соломія, помічниця Платформи. Чим допомогти?» Ім\'я людини візьми з інструкції й постав у кличний відмінок, а якщо його там немає, привітайся без імені.',MAXMIN=15,KNOW={};
   function err(m){var e=new Error(m);e.human=true;return e}
   function call(b,keep){if(!window.__tabloSolomiia)return Promise.reject(err('Соломію ще підключаємо. Спробуйте трохи згодом.'));
     return window.__tabloSolomiia(b,keep).then(function(r){if(r&&r.ok)return r;var c=r&&r.code;throw err(c==='busy'?'Зараз Соломія розмовляє з іншими. Спробуйте за кілька хвилин.':c==='day_limit'?'Ліміт розмов на сьогодні вичерпано.':c==='no_access'?'Соломія для вас ще не відкрита.':c==='quota'?'Соломія тимчасово недоступна.':'Не вдалося з\'єднатися. Спробуйте ще раз.')})}
@@ -69,7 +70,7 @@
     var ses={type:'realtime',tools:DEF,tool_choice:'auto'};if(text)ses.output_modalities=['text'];send({type:'session.update',session:ses});
     c.sendContextualUpdate=function(t){item({type:'message',role:'system',content:[{type:'input_text',text:String(t)}]})};
     c.sendUserMessage=function(t){note('me',{text:t});item({type:'message',role:'user',content:[{type:'input_text',text:t}]});if(busy&&!text)send({type:'response.cancel'});ask()};
-    c.hello=function(){busy=true;send({type:'response.create',response:{instructions:'Скажи людині рівно це речення й більше нічого: «'+HELLO+'»',tool_choice:'none'}})};
+    c.hello=function(){item({type:'message',role:'system',content:[{type:'input_text',text:HELLO}]});busy=true;send({type:'response.create',response:{tool_choice:'none'}})};
     c.setVolume=function(v){vol=v.volume;if(au)au.volume=vol};
     c.setMicMuted=function(m){if(mic)mic.getAudioTracks().forEach(function(t){t.enabled=!m})};
     c.getInputVolume=function(){return lvl(aIn)};c.getOutputVolume=function(){return lvl(aOut)};
