@@ -20,6 +20,8 @@
   }
 
   // Розділ «Креативи»: окрема функція бази. Без дат база сама бере останні 7 днів по вчора.
+  // Соломія: короткочасний ключ розмови, знання, журнал.
+  window.__tabloSolomiia = function (b, keep) { return fetch(CFG.base + '/functions/v1/assistant-session', { method: 'POST', headers: hdr(), body: JSON.stringify(b), keepalive: !!keep }).then(function (r) { return r.json().catch(function () { return { ok: false, code: r.status === 401 || r.status === 403 ? 'no_access' : 'error' }; }); }); };
   // Розділ «Запаси»: окрема функція бази.
   window.__tabloStock = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_stock', {
