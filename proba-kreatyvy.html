@@ -4824,7 +4824,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   function call(b,keep){if(!window.__tabloSolomiia)return Promise.reject(err('Соломію ще підключаємо. Спробуйте трохи згодом.'));
     return window.__tabloSolomiia(b,keep).then(function(r){if(r&&r.ok)return r;var c=r&&r.code;throw err(c==='busy'?'Зараз Соломія розмовляє з іншими. Спробуйте за кілька хвилин.':c==='day_limit'?'Ліміт розмов на сьогодні вичерпано.':c==='no_access'?'Соломія для вас ще не відкрита.':c==='quota'?'Соломія тимчасово недоступна.':'Не вдалося з\'єднатися. Спробуйте ще раз.',c)})}
   async function startSession(o){
-    var t0=Date.now(),text=!!o.textOnly,k=await call({action:'start',provider:'openai',text:text,history:(o.dynamicVariables||{}).history||'немає'});
+    var t0=Date.now(),text=!!o.textOnly,k=await call({action:'start',provider:'openai',text:text,resume:!!o.resume,history:(o.dynamicVariables||{}).history||'немає'});
     var pc=new RTCPeerConnection(),dc=pc.createDataChannel('oai-events'),au=null,mic=null,ac=null,aIn=null,aOut=null,buf=null,dead=false,busy=false,want=false,talking=false,PT={},LOG=[],US={},cap=0,vol=1,c={};
     function note(who,x){if(LOG.length<400)LOG.push(Object.assign({t:Math.round((Date.now()-t0)/1000),who:who},x))}
     function send(e){if(dc.readyState==='open')dc.send(JSON.stringify(e))}
@@ -4879,6 +4879,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     c.sendUserMessage=function(t){note('me',{text:t});item({type:'message',role:'user',content:[{type:'input_text',text:t}]});if(busy&&!text)send({type:'response.cancel'});ask()};
     c.hello=function(){item({type:'message',role:'system',content:[{type:'input_text',text:HELLO}]});busy=true;send({type:'response.create',response:{tool_choice:'none'}})};
     c.setVolume=function(v){vol=v.volume;if(au)au.volume=vol};
+    c.pause=function(p){if(!p)return;if(busy)send({type:'response.cancel'});send({type:'output_audio_buffer.clear'})};
     c.setMicMuted=function(m){if(mic)mic.getAudioTracks().forEach(function(t){t.enabled=!m})};
     c.getInputVolume=function(){return lvl(aIn)};c.getOutputVolume=function(){return lvl(aOut)};
     c.endSession=function(){close({reason:'user'},true);return Promise.resolve()};
@@ -4899,9 +4900,9 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   async function startSession(o){
     var t0=Date.now(),text=!!o.textOnly,ac=null;
     if(!text){ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(function(){})}
-    var k;try{k=await call({action:'start',provider:'google',text:text,history:(o.dynamicVariables||{}).history||'немає'})}catch(e){if(ac)ac.close();throw e}
+    var k;try{k=await call({action:'start',provider:'google',text:text,resume:!!o.resume,history:(o.dynamicVariables||{}).history||'немає'})}catch(e){if(ac)ac.close();throw e}
     var ws=null,mic=null,aIn=null,aOut=null,gain=null,node=null,buf=new Uint8Array(256),dead=false,ready=false,gen=false,mute=false,handle='',last=0,moving=false,
-      at=0,SRC=[],drain=0,IN='',OUT='',inT=0,flushT=0,CTX=null,SEQ=Promise.resolve(),OFF={},Q=[],LOG=[],US={},ERR='',cap=0,vol=1,c={};
+      at=0,SRC=[],drain=0,IN='',OUT='',inT=0,flushT=0,CTX=null,SEQ=Promise.resolve(),OFF={},Q=[],LOG=[],US={},ERR='',PAUSE=false,SKIP=false,cap=0,vol=1,c={};
     function note(who,x){if(LOG.length<400)LOG.push(Object.assign({t:Math.round((Date.now()-t0)/1000),who:who},x))}
     /* поки з'єднання переходить на нове, слова й дії чекають, а звук тримаємо не довше 4 секунд */
     function send(m,snd){if(ready&&ws&&ws.readyState===1)ws.send(JSON.stringify(m));else if(!dead){if(snd&&Q.filter(function(x){return x[1]}).length>100)Q.splice(Q.findIndex(function(x){return x[1]}),1);Q.push([m,snd])}}
@@ -4913,7 +4914,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     function outIn(){var m=IN.replace(/\s+/g,' ').trim();IN='';if(m&&!text){note('me',{text:m});o.onMessage({source:'user',message:m})}}
     function flush(){clearTimeout(flushT);flushT=0;outIn();var m=OUT.replace(/\s+/g,' ').trim();OUT='';if(m){note('she',{text:m});o.onMessage({source:'ai',message:m})}}
     function hush(){SRC.forEach(function(s){s.onended=null;try{s.stop()}catch(e){}});SRC=[];at=0;clearTimeout(drain);if(play.on){play.on=false;o.onModeChange({mode:'listening'})}}
-    function play(d,mt){if(text||!ac)return;var f=pcm(d);if(!f.length)return;var r=+((/rate=(\d+)/.exec(mt||'')||[])[1]||24000),b=ac.createBuffer(1,f.length,r),s=ac.createBufferSource();b.copyToChannel(f,0);s.buffer=b;s.connect(gain);at=Math.max(at,ac.currentTime+.06);s.start(at);at+=b.duration;SRC.push(s);clearTimeout(drain);
+    function play(d,mt){if(text||!ac||PAUSE||SKIP)return;var f=pcm(d);if(!f.length)return;var r=+((/rate=(\d+)/.exec(mt||'')||[])[1]||24000),b=ac.createBuffer(1,f.length,r),s=ac.createBufferSource();b.copyToChannel(f,0);s.buffer=b;s.connect(gain);at=Math.max(at,ac.currentTime+.06);s.start(at);at+=b.duration;SRC.push(s);clearTimeout(drain);
       s.onended=function(){SRC=SRC.filter(function(x){return x!==s});if(!SRC.length)drain=setTimeout(function(){if(play.on&&!SRC.length){play.on=false;o.onModeChange({mode:'listening'})}},gen?700:120)};
       if(!play.on){play.on=true;o.onModeChange({mode:'speaking'})}}
     async function run(f){var a=f.args||{},n=f.name;
@@ -4933,9 +4934,9 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
       if(s.inputTranscription&&s.inputTranscription.text){IN+=s.inputTranscription.text;inT=Date.now();if(!gen){clearTimeout(flushT);flushT=setTimeout(function(){if(!gen)outIn()},2500)}}
       if(s.outputTranscription&&s.outputTranscription.text){gen=true;OUT+=s.outputTranscription.text}
       if(s.modelTurn)(s.modelTurn.parts||[]).forEach(function(p){if(p.inlineData&&/^audio/.test(p.inlineData.mimeType||'audio')){gen=true;play(p.inlineData.data,p.inlineData.mimeType)}});
-      if(s.interrupted){hush();gen=false;flush();context()}
+      if(s.interrupted){hush();gen=false;SKIP=false;flush();context()}
       /* розшифровка може трохи відстати від кінця відповіді */
-      if(s.turnComplete){gen=false;clearTimeout(flushT);flushT=setTimeout(flush,350);context()}}
+      if(s.turnComplete){gen=false;SKIP=false;clearTimeout(flushT);flushT=setTimeout(flush,350);context()}}
     function open(res){return new Promise(function(ok,no){
       var w=new WebSocket(URL0+encodeURIComponent(k.value)),tm=setTimeout(function(){no(err(BAD));try{w.close()}catch(e){}},15000);w.binaryType='arraybuffer';
       w.onopen=function(){var m=String(k.model||'gemini-3.8-live'),g={responseModalities:['AUDIO']};if(k.voice)g.speechConfig={voiceConfig:{prebuiltVoiceConfig:{voiceName:k.voice}}};
@@ -4964,6 +4965,8 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     c.sendUserMessage=function(t){note('me',{text:t});CTX!=null&&(gen=false,context());turn(t,true)};
     c.hello=function(){gen=true;turn('[Службове від сторінки, не слова людини.] '+K.hello,true)};
     c.setVolume=function(v){vol=v.volume;if(gain)gain.gain.value=vol};
+    /* пауза: обриває її голос; недосказане після повернення не догравати */
+    c.pause=function(p){PAUSE=!!p;if(p){if(gen)SKIP=true;hush()}};
     c.setMicMuted=function(m){if(mute===!!m)return;mute=!!m;if(mic)mic.getAudioTracks().forEach(function(t){t.enabled=!mute});if(mute)send({realtimeInput:{audioStreamEnd:true}})};
     c.getInputVolume=function(){return lvl(aIn)};c.getOutputVolume=function(){return lvl(aOut)};
     c.endSession=function(){close({reason:'user'});return Promise.resolve()};
@@ -5065,12 +5068,12 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
         onDisconnect:function(d){if(c&&C&&C!==c)return;C=null;H.st='off';H.mode='';H.wait=0;if(d&&d.reason==='error'){if(OA&&OA===window.__helperGG&&!d.human){spare(d.why);start(!!text).then(function(){var l=H.log[H.log.length-1];if(C&&l&&l[0]==='me')C.sendUserMessage(l[1])});return}H.err=why(d)}draw()}},c=null,QUIETHI=0;
       if(FIRST&&hi&&!text)o.overrides={agent:{firstMessage:''}};
       o.onConversationCreated=function(z){if(!text&&had&&z.setVolume){QUIETHI=1;z.setVolume({volume:0});setTimeout(function(){if(QUIETHI){QUIETHI=0;z.setVolume({volume:1})}},6000)}};
-      try{c=await(OA||window.__helperSDK).startSession(Object.assign({},o,{why:SPARE.why}))}catch(e){
+      try{c=await(OA||window.__helperSDK).startSession(Object.assign({},o,{why:SPARE.why,resume:had}))}catch(e){
         /* основний голос не відповів (ліміт, обрив): пробуємо запасний, людина цього не помічає */
         if(OA!==window.__helperGG||!OA||/^(busy|day_limit|no_access)$/.test(e&&e.code||'')||/NotAllowed|Permission|NotFound/i.test((e&&e.name||'')+(e&&e.message||''))||H.st!=='wait')throw e;
-        spare(e&&(e.code||e.message));c=await window.__helperOA.startSession(Object.assign({},o,{why:SPARE.why}))}
+        spare(e&&(e.code||e.message));c=await window.__helperOA.startSession(Object.assign({},o,{why:SPARE.why,resume:had}))}
       if(H.st!=='wait'){c.endSession();return}
-      C=c;H.st='on';LASTT=Date.now();c.sendContextualUpdate(past()+'Екран людини зараз.\n'+screen(false));if(c.hello&&!hi)c.hello();draw();meter()
+      C=c;H.st='on';LASTT=Date.now();if(document.hidden&&!text){c.setMicMuted(true);if(c.pause)c.pause(true)}c.sendContextualUpdate(past()+'Екран людини зараз.\n'+screen(false));if(c.hello&&!hi)c.hello();draw();meter()
     }catch(e){C=null;H.st='off';H.err=why(e);draw()}}
   function stop(){var c=C;C=null;H.st='off';H.mode='';H.wait=0;draw();return c?c.endSession().catch(function(){}):Promise.resolve()}
   async function say(){var t=H.txt.trim();if(!t||H.st==='wait')return;H.txt='';add('me',t);H.wait=1;if(C&&!H.text)await stop();H.wait=1;if(H.st==='off')await start(true);if(!C){H.wait=0;draw();return}H.wait=1;LASTT=Date.now();C.sendUserMessage(t);draw()}
@@ -5085,7 +5088,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   TOOLS.draft_remark=tool(async function(a){return draftRemark(a)});TOOLS.set_view=tool(async function(a){return setView(a)});
   /* екран змінила людина: кажемо помічниці, але вона не починає говорити сама */
   setInterval(function(){place();if(!C||RUN||document.hidden)return;var n=sig();if(n!==SIG&&n===start.n){SIG=n;C.sendContextualUpdate('Людина змінила екран.\n'+screen(false))}start.n=n;
-    if(Date.now()-LASTT>180000){stop();H.err='Розмову закінчено, бо було тихо.';draw()}},900);
+    if(Date.now()-LASTT>180000){var tx=H.text;stop();if(!tx)H.err=PAUSED;draw()}},900);
   window.addEventListener('pagehide',function(){if(C)C.endSession().catch(function(){})});
   document.addEventListener('mouseover',function(e){var c=e.target.closest&&e.target.closest('#app .card,#pnl .card');if(!c)return;var h=c.querySelector('.kl,h3,.fdt b');OVER=h?T(h.textContent):''});
   function meter(){if(!C)return;var v=0;try{v=H.mode==='speaking'?C.getOutputVolume():H.mute||H.am?0:C.getInputVolume()}catch(e){}LVL+=(Math.min(1,v*2.2)-LVL)*.35;var e=document.getElementById('hlp');if(e)e.style.setProperty('--lv',LVL.toFixed(3));requestAnimationFrame(meter)}
@@ -5174,7 +5177,10 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   function vplay(e){var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,k=H.mode==='speaking'?'talk':H.st==='on'?'listen':'idle',V=e.querySelectorAll('.hfg img');if(!H.open)return;Array.prototype.forEach.call(V,function(v){var c=v.dataset.src;if(c&&!calm&&!v.src&&(v.className==='v'+k||H.st!=='off')){v.onload=function(){vplay(e)};v.src=c}});
     var x=calm?null:e.querySelector('.hfg .v'+k);if(!x||!x.src||!x.complete)x=V[0];Array.prototype.forEach.call(V,function(v){v.classList.toggle('on',v===x)})}
   /* людина пише чи диктує своїм інструментом у поле: Соломія тим часом не слухає */
-  function mic(){var a=document.activeElement;H.am=a&&a.id==='fbt'&&live()?1:0;if(C&&!H.text)C.setMicMuted(H.mute||!!H.am);draw()}
+  function mic(){var a=document.activeElement;H.am=a&&a.id==='fbt'&&live()?1:0;if(C&&!H.text)C.setMicMuted(H.mute||!!H.am||document.hidden);draw()}
+  /* людина на іншій вкладці (Ігор 31.12): одразу не чує й замовкає, повернулась: та сама розмова далі; за 2 хвилини з'єднання звільняємо */
+  var AWAY=0,PAUSED='Розмову призупинено. Натисніть «Поговорити», і продовжимо.';
+  document.addEventListener('visibilitychange',function(){clearTimeout(AWAY);if(document.hidden)AWAY=setTimeout(function(){if(document.hidden&&H.st!=='off'){var tx=H.text;stop();if(!tx)H.err=PAUSED;draw()}},120000);LASTT=Date.now();if(C&&!H.text){if(C.pause)C.pause(document.hidden);else C.setVolume({volume:document.hidden?0:1});mic()}});
   ['focusin','focusout'].forEach(function(n){document.addEventListener(n,function(e){if(e.target.id==='fbt'&&adm())setTimeout(function(){var a=document.activeElement,o=H.am;if(!!o===!!(a&&a.id==='fbt'&&live()))return;if(o)H.amOff=Date.now();mic()},30)})});
   async function tab(k){/* після листування розмова знову з голосом: текстове з'єднання звуку не має */var vo=k==='talk'&&C&&H.text;if(vo)await stop();if(k==='chat'&&live())await stop();H.err='';H.open=true;H.tab=k;if(k==='fb'){FB.ok=0;FB.err='';FB.view=fbWait()?'log':'form'}try{localStorage.setItem('hlpTab',k)}catch(e){}draw();var f=document.querySelector(k==='chat'?'#hlpt':k==='talk'?'#hlp .hgo':'#fbt');if(f&&innerWidth>820)f.focus();if(vo)await start();if(live())mic()}
   function act(k){if(k==='open'){H.open=true;if(live()&&H.tab==='chat')H.tab='talk';draw();return}
@@ -5183,22 +5189,28 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     if(k==='talk')start();else if(k==='end')stop();else if(k==='mute'&&C){if(H.am||Date.now()-H.amOff<600){H.mute=false;mic();return}H.mute=!H.mute;mic()}}
   (function t(){if(!window.LUMPURINI_DATA||!window.TABLO_USER)return setTimeout(t,1000);draw()})();
 })();
-/* Святковий настрій (Ігор 31.12.2026): ялинка в лівому куті й легкий сніг позаду плиток. Зникає сам 4 січня; вимкнути раніше: false в наступному рядку */
+/* Святковий настрій (Ігор 31.12.2026): велика ялинка в лівому куті й сніг. Хрестик згортає і ялинку, і сніг. Зникає сам 4 січня; вимкнути раніше: false в наступному рядку */
 (function(){var ON=true,TILL=new Date(2027,0,4);
   if(!ON||new Date()>=TILL)return;
-  var B=['#ff5d5d','#ffd45e','#5ec8ff','#ff9f43','#c78bff'],P=[[50,41],[39,50],[60,54],[45,66],[31,72],[66,75],[54,83],[36,92],[24,97],[72,99],[47,103],[62,110],[28,120],[16,125],[82,126],[42,130],[70,133],[55,121]];
-  var L=P.map(function(p,i){return '<circle class="fl" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i%3?2.5:3.2)+'" fill="'+B[i%5]+'" color="'+B[i%5]+'" style="animation-delay:-'+(i*.73%2.8).toFixed(2)+'s"/>'}).join('');
-  var T='<svg viewBox="0 0 100 160" aria-hidden="true"><defs><linearGradient id="fga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fa77d"/><stop offset="1" stop-color="#17604c"/></linearGradient></defs><rect x="44" y="136" width="12" height="17" rx="3" fill="#8a5a3b"/><path d="M50 82C40 104 24 124 8 134q-2 6 5 6h74q7 0 5-6C76 124 60 104 50 82z" fill="url(#fga)"/><path d="M50 52C42 72 30 90 17 99q-2 6 5 6h56q7 0 5-6C70 90 58 72 50 52z" fill="url(#fga)"/><path d="M50 22C44 40 36 56 26 64q-2 6 5 6h38q7 0 5-6C64 56 56 40 50 22z" fill="url(#fga)"/><path d="M29 68q22 4 41-12M20 103q36 4 58-20M11 138q48 2 77-24" fill="none" stroke="#ffe9a8" stroke-opacity=".55" stroke-width="1.2"/>'+L+'<path class="fs" d="M50 6l3.8 8.2 9 1-6.700 6.100 1.900 8.800L50 25.600l-8 4.500 1.900-8.800-6.700-6.100 9-1z" fill="#ffd45e"/></svg>';
-  var st=document.createElement('style');st.textContent='body{isolation:isolate}#fst{position:fixed;z-index:31;pointer-events:none;transition:opacity .3s}#fst svg{display:block;width:100%;height:100%;overflow:visible}#fst .fl{animation:fbl 2.8s ease-in-out infinite;filter:drop-shadow(0 0 3px currentColor)}#fst .fs{filter:drop-shadow(0 0 5px #ffd45e);transform-origin:50px 18px;animation:fsr 3.6s ease-in-out infinite}@keyframes fbl{0%,100%{opacity:1}50%{opacity:.25}}@keyframes fsr{50%{transform:scale(1.14) rotate(8deg)}}#fsn{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}#fsn i{position:absolute;top:-12px;border-radius:50%;background:#a9d6e2;animation:fdn linear infinite}@keyframes fdn{to{transform:translate3d(var(--dx),calc(100vh + 24px),0)}}@media(prefers-reduced-motion:reduce){#fst *,#fsn i{animation:none}#fsn{display:none}}@media print{#fst,#fsn{display:none}}';document.head.appendChild(st);
-  var n=document.createElement('div');n.id='fsn';n.setAttribute('aria-hidden','true');var h='';for(var i=0;i<34;i++){var z=3+i*7%5,d=11+i*13%12;h+='<i style="left:'+(i*37%100)+'%;width:'+z+'px;height:'+z+'px;opacity:'+(.45+i%4*.15).toFixed(2)+';--dx:'+(i%2?1:-1)*(20+i*11%50)+'px;animation-duration:'+d+'s;animation-delay:-'+(i*5.3%d).toFixed(1)+'s"></i>'}n.innerHTML=h;document.body.appendChild(n);
-  var t=document.createElement('div');t.id='fst';t.innerHTML=T;document.body.appendChild(t);
-  /* на комп'ютері ялинка стоїть унизу лівої смуги, якщо там є місце; на телефоні й у низькому вікні маленька вгорі праворуч */
-  function place(){if(document.hidden)return;var s=document.getElementById('side'),m=innerWidth<=820,c=t.style;
-    if(!window.LUMPURINI_DATA||!s||!s.children.length||m&&document.body.classList.contains('sopen')){c.opacity=0;return}
-    if(m){var b=document.getElementById('mbar'),y=b?b.getBoundingClientRect():{top:8,height:40};c.width='26px';c.height='42px';c.left=(innerWidth-46)+'px';c.top=(y.top+(y.height-42)/2)+'px';c.opacity=y.top<-10?0:1;return}
-    var r=s.getBoundingClientRect(),k=0;[].forEach.call(s.children,function(e){k=Math.max(k,e.getBoundingClientRect().bottom)});var f=innerHeight-k-34,hh=Math.min(f,190,(r.width-14)*1.6);if(hh<64){var q=document.querySelector('#app .rsw'),g=q&&q.getBoundingClientRect();if(!g||!g.width){c.opacity=0;return}c.width='32px';c.height='51px';c.left=(g.left-46)+'px';c.top=(g.top+g.height/2-29)+'px';c.opacity=1;return}
-    c.height=hh+'px';c.width=hh/1.6+'px';c.left=(r.left+(r.width-hh/1.6)/2)+'px';c.top=(innerHeight-hh-26)+'px';c.opacity=1}
-  setInterval(place,400);addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+  var SRC='./yalynka.webp',fold=false,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;try{fold=localStorage.getItem('festFold')==='1'}catch(e){}
+  /* вогники: місця у відсотках від картинки */
+  var B=['#ff6b6b','#ffe27a','#7fd4ff','#ffb35c','#d9a3ff','#8dffb0'],P=[[47,19],[54,23],[43,27],[51,30],[59,32],[38,35],[47,37],[56,40],[64,42],[35,42],[43,46],[52,48],[61,50],[69,52],[30,51],[38,54],[47,56],[57,58],[66,60],[74,62],[25,60],[34,63],[43,65],[53,66],[62,68],[71,70],[80,72],[20,69],[29,72],[38,74],[48,75],[57,77],[67,78],[76,79],[86,81],[13,78],[22,79],[33,81],[44,83],[55,83]];
+  var L=P.map(function(p,i){return '<i style="left:'+p[0]+'%;top:'+p[1]+'%;color:'+B[i%6]+';animation-delay:-'+(i*.73%2.6).toFixed(2)+'s"></i>'}).join('');
+  var st=document.createElement('style');st.textContent='#fst{position:fixed;left:0;bottom:0;z-index:36;aspect-ratio:3/4;height:min(54vh,470px);pointer-events:none}body.min #fst{height:min(46vh,400px)}#fst img{display:block;width:100%;height:100%;filter:drop-shadow(0 12px 22px #0005)}#fst>i{position:absolute;width:5px;height:5px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 3px 1px currentColor,0 0 11px 4px currentColor;animation:fbl 2.6s ease-in-out infinite}#fst u{position:absolute;left:50%;top:8%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#ffe48a99,#ffd45e33 45%,#ffd45e00);animation:fsg 3.2s ease-in-out infinite}#fst button{position:absolute;right:9%;top:9%;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--panel,#fff);color:var(--fg,#222);box-shadow:0 3px 12px #0005;cursor:pointer;pointer-events:auto}#fst button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#fst.fo{left:18px;bottom:18px;width:48px;height:48px!important;aspect-ratio:auto}#fst.fo img,#fst.fo>i,#fst.fo>u{display:none}#fst.fo button{inset:0;width:48px;height:48px;overflow:hidden}#fst.fo button img{display:block;width:30px;height:40px;filter:none}#fsn{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}@keyframes fbl{0%,100%{opacity:1}50%{opacity:.12}}@keyframes fsg{50%{opacity:.45}}@media(max-width:820px){#fst,body.min #fst{height:210px}#fst button{right:0;top:4%;width:40px;height:40px}#fst.fo{left:12px;bottom:14px}body.sopen #fst{display:none}}@media(prefers-reduced-motion:reduce){#fst *{animation:none!important}}@media print{#fst,#fsn{display:none}}';document.head.appendChild(st);
+  var t=document.createElement('div');t.id='fst';
+  function draw(){t.className=fold?'fo':'';t.innerHTML=fold?'<button type="button" title="Показати ялинку" aria-label="Показати ялинку"><img src="'+SRC+'" alt=""></button>':'<u></u><img src="'+SRC+'" alt="">'+L+'<button type="button" title="Згорнути ялинку і сніг" aria-label="Згорнути ялинку і сніг"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';snow()}
+  t.addEventListener('click',function(e){e.stopPropagation();if(!e.target.closest('button'))return;fold=!fold;try{localStorage.setItem('festFold',fold?'1':'0')}catch(x){}draw()});
+  /* сніг: одне полотно над сторінкою, натискання проходять крізь нього */
+  var cv=null,g,F=[],raf=0,last=0,W,H,PIC={};
+  function pic(col,arms){var k=col+arms;if(PIC[k])return PIC[k];var c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=48;if(arms){x.translate(24,24);x.strokeStyle=col;x.lineWidth=3;x.lineCap='round';for(var i=0;i<6;i++){x.rotate(Math.PI/3);x.beginPath();x.moveTo(0,0);x.lineTo(0,-20);x.moveTo(0,-11);x.lineTo(6,-17);x.moveTo(0,-11);x.lineTo(-6,-17);x.stroke()}}else{var q=x.createRadialGradient(24,24,2,24,24,23);q.addColorStop(0,col);q.addColorStop(.55,col);q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(0,0,48,48)}return PIC[k]=c}
+  function size(){if(!cv)return;W=innerWidth;H=innerHeight;cv.width=W;cv.height=H;var n=Math.round(Math.min(190,W*H/6500));while(F.length<n){var z=Math.random();F.push({x:Math.random()*W,y:Math.random()*H,z:z,s:z>.82?12+Math.random()*8:3+z*7,v:26+z*46,p:Math.random()*6.3,r:Math.random()*6.3,a:z>.82})}F.length=n}
+  function step(n){raf=0;if(!cv)return;var d=Math.min(.05,(n-last)/1000||0);last=n;g.clearRect(0,0,W,H);var li=document.documentElement.getAttribute('data-rt')==='light',col=li?'#7fb9d6':'#ffffff';
+    F.forEach(function(f){f.y+=f.v*d;f.p+=d;f.x+=Math.sin(f.p*.9)*14*d+6*d;if(f.y>H+16){f.y=-16;f.x=Math.random()*W}if(f.x>W+16)f.x=-16;g.globalAlpha=f.a?.8:.45+f.z*.4;if(f.a){g.save();g.translate(f.x,f.y);g.rotate(f.r+f.p*.3);g.drawImage(pic(col,1),-f.s/2,-f.s/2,f.s,f.s);g.restore()}else g.drawImage(pic(col,0),f.x-f.s/2,f.y-f.s/2,f.s,f.s)});
+    if(!document.hidden)raf=requestAnimationFrame(step)}
+  function snow(){if(fold||calm){if(cv){cv.remove();cv=null}return}if(!cv){cv=document.createElement('canvas');cv.id='fsn';cv.setAttribute('aria-hidden','true');g=cv.getContext('2d');document.body.appendChild(cv);size()}if(!raf)raf=requestAnimationFrame(step)}
+  addEventListener('resize',size);document.addEventListener('visibilitychange',function(){if(!document.hidden&&cv&&!raf)raf=requestAnimationFrame(step)});
+  /* з'являється разом із даними, не на екрані входу */
+  var w=setInterval(function(){if(!window.LUMPURINI_DATA||!document.getElementById('side')||!document.getElementById('side').children.length)return;clearInterval(w);document.body.appendChild(t);draw()},300);
 })();
 
 window.__tabloDebug=function(){return {S:S,months:D&&months()}};/* ПРОБА 2 (Ігор 18.12): анімація появи з режисурою. Кожна картка грає, коли з'являється на екрані: картка, заголовок, осі,
