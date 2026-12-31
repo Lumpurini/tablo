@@ -75,5 +75,5 @@
     c.getInputVolume=function(){return lvl(aIn)};c.getOutputVolume=function(){return lvl(aOut)};
     c.endSession=function(){close({reason:'user'},true);return Promise.resolve()};
     return c}
-  window.__helperOA={startSession:startSession,tools:DEF};
+  window.__helperOA={startSession:startSession,tools:DEF,kit:{err:err,call:call,know:KNOW,hello:HELLO,max:MAXMIN}};
 })();
