@@ -3,7 +3,7 @@ function simSeg(x){var h='',i;for(i=-6;i<=6;i++)h+='<i class="'+(i===0||(x>0&&i>
 var SBL0=simBlock;simBlock=function(sku,chs){var x=Math.round((+S.wx||0)/5)*5;x=Math.max(-30,Math.min(30,x));S.wx=String(x);
   return SBL0(sku,chs).replace(/<input type="range"[^>]*>/,function(){return '<label class="rng"><span id="simSg">'+simSeg(x)+'</span><input type="range" min="-30" max="30" step="5" value="'+x+'" data-sim="p" aria-label="Зміна ціни, %"></label>'}).replace(/Мінус 1 %/g,'Мінус 5 %').replace(/Плюс 1 %/g,'Плюс 5 %')};
 var SUP0=simUp;simUp=function(){SUP0();var p=document.querySelector('input[data-sim="p"]'),g=document.getElementById('simSg');if(p&&g)g.innerHTML=simSeg(+p.value)};
-simBars=function(b,x){var n=simAt(b,x),mx=Math.max(b.p,n.p)||1,C=['var(--h1)','var(--h2)','var(--h4)','var(--h5)','var(--h7)','var(--h6)','var(--h8)'],used={};
+simBars=function(b,x){var n=simAt(b,x),mx=Math.max(b.p,n.p)||1,C=['var(--h1)','var(--h2)','var(--c-ttshop)','var(--h4)','var(--h5)','var(--h7)','var(--h6)','var(--h8)'],used={};
   function row(l,o){var s=0,g=SIMP.map(function(q,i){var v=Math.max(0,o[q[1]]);s+=v;if(!(v>0))return '';used[i]=1;return '<i'+tipAttr(q[0],[[l,zl2(o[q[1]]),C[i]]])+' style="flex:'+(v/mx*100).toFixed(2)+' 0 0;background:'+C[i]+'"></i>'}).join('');
     return '<div><div class="kbh"><span>'+l+' '+zl2(o.p)+'</span><b>лишається '+zl2(o.earn)+'</b></div><div class="seg100">'+g+(s<mx*.995?'<i style="flex:'+((mx-s)/mx*100).toFixed(2)+' 0 0;background:none"></i>':'')+'</div></div>'}
   var h=row('Зараз',Object.assign({p:b.p},b))+row('Нова ціна',n);return '<div class="sbx">'+h+'</div>'+legend(SIMP.map(function(q,i){return {name:q[0],color:C[i],u:used[i]}}).filter(function(q){return q.u}))};

@@ -48,4 +48,4 @@ function ring(items,center,sub){items=items.filter(function(x){return x.value>0}
   return '<div class="ring"><svg viewBox="0 0 220 220">'+g+'</svg><div class="rl">'+items.map(function(x){return '<div><span><i style="background:'+x.color+'"></i>'+esc(x.name)+'</span><b>'+(x.tv?x.tv+' · ':'')+pct(x.value/tot)+'</b></div>'}).join('')+'</div></div>'}
 function chanRing(r){return ring(channels().map(function(c){return {name:c,value:agg(r,isCh(c)).net,color:CH_COLOR[c]}}),short(agg(r).net)+' '+unit(),'продажі без ПДВ')}
 function shopRing(r){var m={};D.daily.forEach(function(x){if(x.channel===SHOP&&inR(x.d,r)){var k=srcLabel(x);m[k]=(m[k]||0)+v(x.net)}});
-  var it=Object.keys(m).map(function(k){return {name:k,value:m[k]}}).sort(function(a,b){return b.value-a.value});return ring(it,short(agg(r,isCh(SHOP)).net)+' '+unit(),'інтернет-магазин')}
+  var it=Object.keys(m).map(function(k){return {name:k,value:m[k]}}).sort(function(a,b){return b.value-a.value});return ring(it,short(agg(r,isCh(SHOP)).net)+' '+unit(),chName(SHOP))}

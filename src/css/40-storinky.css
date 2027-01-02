@@ -116,6 +116,10 @@
 .rk .mc:not(.many) .mcc em{white-space:normal;line-height:1.2}
 #app .crls.mon .crw .crn b{white-space:nowrap}
 @media(max-width:820px){#app .rk .kl:has(>span+.pill){flex-wrap:wrap;row-gap:2px}#app .rk .kl:has(>span+.pill)>span:first-child{flex:1 1 0;min-width:min-content}}
+#app .crw.rkd.abs,.crah{grid-template-columns:38px minmax(0,1fr) 104px 118px 100px 104px!important}
+.crah{display:grid;align-items:center;gap:6px 14px;padding:10px 18px 10px 14px;background:var(--panel2);border-radius:14px;font-size:14px;font-weight:600;color:var(--fg);position:sticky;top:0;z-index:3}.crah span:nth-child(n+3){text-align:right}
+.cabs{text-align:right;line-height:1.15}.cabs b{display:block;font-weight:500;font-size:20px;letter-spacing:-.02em;white-space:nowrap}.cabs small{font-size:13px;color:var(--mute)}.cabs.neg b{color:var(--bad)}.cabs.zero b{color:var(--dim)}.cabs.x b{font-size:16px}
+@media(max-width:820px){#app .crw.rkd.abs,.crah{grid-template-columns:28px minmax(0,1fr) 58px 78px!important;gap:4px 8px}.crah{padding:9px 12px;font-size:12px;top:56px}.cabs.x,.crah span:nth-child(n+5){display:none}.cabs b{font-size:16px}#app .abs .crpl{display:none}#app .abs .crm .st{white-space:normal;margin-left:0}}
 .apch{margin-left:auto;width:18px!important;height:18px!important;opacity:.6;transition:transform .2s}.sb.op .apch{transform:rotate(180deg)}body.min:not(.sopen) .apch{display:none}
 .scm{display:flex;gap:14px;margin-top:8px}.scm>div{flex:1;min-width:0;display:grid;gap:8px;text-align:center}.scm b{font-weight:500;font-size:16px;white-space:nowrap}.scm span{height:130px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border-radius:14px;background:var(--off);overflow:hidden}.scm i{display:block;width:100%}.scm em{font-style:normal;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}.scl{color:var(--c-sales);text-decoration:none}
 @media(max-width:820px){.scm{gap:6px}.scm b{font-size:12px}.scm em{font-size:10px}.scm span{height:100px;border-radius:9px}}
@@ -124,6 +128,7 @@
 :root{--sc-fb:#6fa8ff;--sc-tt:#ff86b3;--sc-pi:#ff7f6f;--sc-yt:#ffc857}:root[data-rt=light]{--sc-fb:#3f7be0;--sc-tt:#d9608f;--sc-pi:#dc5a4c;--sc-yt:#e0a62e}
 .scn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}.scn>div{background:var(--off);border-radius:18px;padding:16px 18px}.scnh{display:flex;align-items:center;gap:8px;font-size:15px}.scnh i{width:10px;height:10px;border-radius:50%}.scn b{display:block;font-size:38px;font-weight:500;letter-spacing:-.03em;line-height:1.1;margin:8px 0 10px}.scn p{display:flex;justify-content:space-between;margin:0;padding:5px 0;font-size:15px;color:var(--mute)}.scn p em{font-style:normal;color:var(--fg)}
 @media(max-width:820px){.scn{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scn>div{padding:12px 14px}.scn b{font-size:30px}}
+a.tab,a.myb{text-decoration:none}#side .subs a.tab{display:block;box-sizing:border-box}
 .socr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.socr>.card{margin:0;display:flex;flex-direction:column}.socr .scm{flex:1;min-height:210px}.socr .scm{gap:8px}.socr .scm>div{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}.socr .scm em{font-size:12px;white-space:nowrap}.socr .scm span{height:auto;min-height:0}
 .scm.m12{gap:8px}.scm.m12 b{font-size:13px}
 @media(max-width:820px){.socr{grid-template-columns:minmax(0,1fr)}.socr .scm{min-height:170px}.scm.m12{gap:4px}.scm.m12 b,.scm.m12 em{font-size:9.5px}}
@@ -131,6 +136,17 @@
 .socr .scm.m12{gap:6px}
 @media(max-width:820px){.socr .scm{gap:6px}.socr .scm em{font-size:10px}.socr .scn>div:not(:first-child){padding:10px 12px}.socr .scn>div:not(:first-child) b{font-size:22px}.socr .scnh{font-size:14px;gap:6px}}
 .socr .hm{--heat0:#33494a}:root[data-rt=light] .socr .hm{--heat0:#e0d5c9}
+/* ціни й націнка: плитки каналів, кнопка таблиці, точки каналів на лінії */
+#app .mqts{grid-template-columns:repeat(5,minmax(0,1fr))!important}.mqt{cursor:pointer;min-height:0!important}.mqt .kv small{font-size:.5em;color:var(--mute);font-weight:400}.mqs{display:flex;gap:3px;margin:4px 0 12px}.mqs i{height:12px;border-radius:99px;min-width:8px}.mqs .r{background:var(--h4)}.mqs .y{background:var(--h2)}.mqs .g{background:var(--c-profit)}.mqs .n{background:var(--off)}
+.mqb{margin:16px 0}#app .mqb .cbb{font-size:17px;padding:14px 28px}
+.mqh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:14px}.mqh h3{margin:0}.mqf button{display:inline-flex;align-items:center;gap:8px}
+.mqd{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--k);vertical-align:-1px}.mqd.o{background:var(--panel);border:3px solid var(--k);box-sizing:border-box}
+.mqr{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 76px;gap:18px;align-items:center;padding:5px 8px;border-radius:12px;font-size:15px;cursor:pointer}.mqr:not(.mqx):hover{background:var(--off)}.mqr b{font-weight:500}.mqx{cursor:default;color:var(--mute);font-size:13px}.mqv{text-align:right}
+.mqg{position:relative;height:24px;margin:0 9px}.mqr:not(.mqx) .mqg:before{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:99px;opacity:.55;background:linear-gradient(90deg,var(--h4) 0 var(--a),var(--h2) var(--a) var(--b),var(--c-profit) var(--b))}.mqg .mqd{position:absolute;top:3px;width:18px;height:18px;margin-left:-9px;box-shadow:0 0 0 2px var(--panel)}.mqg u{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--fg);opacity:.45}.mqg em{position:absolute;font-style:normal;transform:translateX(-50%);white-space:nowrap;top:3px}
+.mqa{font-weight:500;white-space:nowrap}.mqa.u{color:var(--bad)}.mqa.d{color:var(--c-site)}.mqc{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:flex-end;margin-top:4px}.mqtb td{vertical-align:top}.mqtb td .mqd{margin-right:8px}.mqn{color:var(--bad);font-size:15px;font-weight:500;margin-left:auto}.mqm{display:none}.mqtb td .mut{font-size:13px}
+@media(max-width:1100px){#app .mqts{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(max-width:820px){#app .mqts{grid-template-columns:1fr 1fr!important}.mqr{grid-template-columns:92px minmax(0,1fr) 58px;gap:8px;font-size:14px}.mqf{flex-wrap:wrap}}
+@media(max-width:820px){.mqw .tw,.mqw .twh{display:none}.mqm{display:grid;gap:18px}.mqm>div{cursor:pointer;border-bottom:1px solid var(--line);padding-bottom:16px}.mqm h4{margin:0 0 8px;font-size:16px;font-weight:500;display:flex;justify-content:space-between;gap:10px}.mqm h4 span{color:var(--mute);font-weight:400;font-size:14px}.mqm p{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:5px 0;font-size:15px}.mqm p .mqc{margin:0}.mqm p b{font-weight:500}}
+.mqtb td .pill{vertical-align:middle}.mqv .pill{white-space:nowrap}@media(max-width:820px){.mqg .mqd{width:14px;height:14px;top:5px;margin-left:-7px}.mqx .mqg em:first-child{display:none}.mqr .pill{padding:4px 8px;font-size:12px}}
 /* симулятор: усе на одному екрані; вибір товару списком */
 .wfp{display:flex;align-items:center;gap:6px}.wfa{width:42px;height:42px;border:0;border-radius:50%;background:var(--panel);color:var(--fg);display:grid;place-items:center;padding:0}.wfa:hover{background:var(--panel2)}.wfa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.wfp .ddb{min-width:220px;justify-content:space-between;display:flex}
 #app .dd.open .wfm,#pnl .dd.open .wfm{display:grid;gap:8px;width:400px;max-width:calc(100vw - 24px);max-height:none;overflow:hidden;padding:12px}.wfq{width:100%;box-sizing:border-box;border:0;border-radius:99px;background:var(--off);color:var(--fg);font:inherit;padding:11px 18px;outline:none}.wfq:focus{box-shadow:0 0 0 2px var(--c-sales)}
@@ -145,7 +161,10 @@
 .wfr{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}#app .wfq,#pnl .wfq{border-radius:99px;outline:none;border:0;padding:11px 18px}#app .wfq:focus-visible{outline:none}.wfr .dd{margin:0}.sv3l{margin-top:-37px;line-height:24px}
 @media(max-width:820px){.wfr>.dd{flex:1}.wfr .cbtn{flex:none}}
 #app .wfr .cbtn{font-size:14px;font-weight:500;line-height:20px;padding:11px 18px;background:var(--panel);box-shadow:inset 1px 1px 1px -1px var(--edge)}:root[data-rt=light] #app .wfr .cbtn{box-shadow:0 2px 8px #5a453412}
-.mqd{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--k);vertical-align:-1px}.mqd.o{background:var(--panel);border:3px solid var(--k);box-sizing:border-box}
+/* ціни: плашка й чиста таблиця */
+.mqz{display:grid;gap:2px;margin:0 0 16px;padding:14px 22px;border-radius:20px;background:var(--panel);color:var(--mute);font-size:15px;line-height:1.45}.mqz b{color:var(--fg);font-weight:500;font-size:18px}.mqz.bad{background:color-mix(in srgb,var(--h4) 24%,var(--panel));color:var(--fg)}
+.mql.all .mqr{grid-template-columns:minmax(120px,190px) minmax(0,1fr)}#pnl .mqp td{padding-top:11px;padding-bottom:11px;font-size:17px}#pnl .mqp td b{font-weight:500}#pnl .mqp th{white-space:nowrap}
+.mqm p b{margin-left:auto}
 /* застосунок «Ціни й ціноутворення» */
 .pzh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}.pzh h3{margin:0;font-size:22px;font-weight:500}.pzr{display:flex;flex-wrap:wrap;gap:8px}.pzh .cbtn{background:var(--panel)}
 .pzc{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}#app .pzc .card,#pnl .pzj .card{text-align:left;color:var(--fg);font:inherit;border:0;cursor:pointer;display:grid;gap:6px;padding:24px 26px!important;min-height:0!important}.pzc b{font-weight:500;font-size:24px;letter-spacing:-.02em}.pzc b .mqd{margin-right:10px}.pzc span{color:var(--mute);font-size:16px}.pzc .card:hover,.pzj .card:hover{filter:brightness(1.08)}
@@ -158,6 +177,7 @@
 @media(max-width:820px){.pzh .seg{width:100%}.pzo{grid-template-columns:1fr 1fr}.pzo b{font-size:20px}.pzf{border-radius:22px;padding:12px 16px}.pzc{grid-template-columns:1fr}}
 .pzh .seg .mqd{margin-right:7px}#pnl .prt th:first-child{text-align:left}#pnl .cbb{border-radius:99px;font-weight:500}
 .pzg{padding-top:20px}.pzm{top:0;height:auto}.pzm span{bottom:0}.pzm span.t{bottom:auto;top:0}.pzm span.t:before{top:auto;bottom:-10px}.pzm{pointer-events:none}.pzs .simst{align-self:center}.pzo .zr{color:var(--bad)}.pzo .zy{color:var(--h2)}
+
 /* «Ціни й ціноутворення»: таблиця каналу; шапку й товар при прокручуванні тримають спільні правила (stickHeads, .tw.ovf) */
 #app .pzt [data-pn]{cursor:pointer}.pzf .mqd{margin-right:7px}#app .pzt .pill.na{display:block;width:fit-content;margin:3px 0 0 auto;background:color-mix(in srgb,var(--c-sales) 26%,var(--panel));color:var(--fg)}#app .pzt th{white-space:normal;vertical-align:bottom}#app .pzt th:first-child,#app .pzt td:first-child{text-align:left}
 @media(min-width:821px){#app .pzt td{height:50px}}@media(min-width:821px) and (max-width:1150px){#app .pzt td,#app .pzt th{padding-left:6px;padding-right:6px}#app .pzt .orn,#pnl .prt .orn{min-width:110px}#pnl .prt td,#pnl .prt th{padding-left:6px;padding-right:6px}#pnl .prt th:nth-child(4),#pnl .prt td:nth-child(4){display:none}}
@@ -189,6 +209,11 @@ body:not(.fbo):has(#app .pzf) #fbb{bottom:92px}#pnl .pnlb{padding-bottom:84px}
 .fbf{display:flex;gap:8px}.fbf span{position:relative}.fbf img{width:84px;height:62px;object-fit:cover;border-radius:12px;display:block}.fbf button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border:0;border-radius:50%;background:var(--fg);color:var(--panel);line-height:1;cursor:pointer}
 #fbz{position:fixed;inset:0;z-index:420;display:grid;place-items:center;padding:24px;background:#000c;color:#fff;cursor:zoom-out}#fbz img{max-width:100%;max-height:calc(100vh - 48px);border-radius:12px}.fbp{display:flex;flex-wrap:wrap;gap:6px}#fbk .fbp .cbtn{padding:6px 13px;font-size:13px}.fbi.new{box-shadow:inset 3px 0 0 #d93636}.fbi{display:grid;gap:8px;padding:14px 16px;border-radius:18px;background:var(--panel)}.fbh{display:flex;align-items:center;justify-content:space-between;gap:10px}.fbm{display:grid;gap:3px;padding:10px 14px;border-radius:14px;background:var(--off);overflow-wrap:anywhere;white-space:pre-line}.fbm.me{margin-left:28px}.fbe{color:var(--bad)}.fbk{color:var(--ok)}
 @media(max-width:820px){#fbb{right:16px;bottom:16px}body:not(.fbo):has(#app .pzf) #fbb{bottom:136px}#fbk{right:16px;bottom:80px}}
+/* №25: коли меню розгорнуте, рядок вузький: позначка лишається в один рядок, зайві колонки ховаються */
+.crls{container-type:inline-size}
+@container (max-width:800px){#app .crw.rkd.abs,.crah{grid-template-columns:38px minmax(0,1fr) 92px 104px!important}.cabs.x,.crah span:nth-child(n+5){display:none}}
+@container (min-width:421px){#app .crw .crm .st{white-space:nowrap}}
+@container (max-width:420px){#app .crw.rkd.abs,.crah{grid-template-columns:28px minmax(0,1fr) 58px 78px!important}}
 
 /* довге слово в плитці картки (Ігор 29.12, «оформлення»): розмір підлаштовується під ширину плитки */
 #pnl .g3>.card{container-type:inline-size}#pnl .g3>.card .kv{font-size:min(30px,15.5cqi)}
@@ -198,5 +223,6 @@ body:not(.fbo):has(#app .pzf) #fbb{bottom:92px}#pnl .pnlb{padding-bottom:84px}
 
 @media(max-width:820px){.fn.fn5{grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) 50px 50px 64px!important}.fn5 .h{font-size:10.5px}}
 @media(min-width:821px) and (max-width:1250px){#pnl .fn.fn5{grid-template-columns:minmax(120px,1.4fr) minmax(50px,1fr) 60px 70px 76px;column-gap:8px}}
+
 /* телефон: плитка з багатьма стовпчиками не розсуває сторінку, у вузькій плитці підпис через один (02.01.2027) */
 @media(max-width:820px){.rt>.card{min-width:0}.rt>.card:not(.t0) .many .mcc:nth-last-child(even) em{visibility:hidden}}

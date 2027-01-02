@@ -29,9 +29,9 @@ function prBase(){if(PRm&&PRm.u===UE&&PRm.c===COST&&PRm.t===DT&&PRm.s===ST)retur
       if(o.hand==null)o.hand=h0||0;else h0=h0||o.hand;var w={ch:c,sku:s,key:c+'|'+s,o:o,cur:Math.round((prAvg30(c,s,CO[s])||(k?k.last.p:+f.site_price_net_pln))*(1+PRV.PL)),vat:PRV.PL,pace:k?k.pace:0,st:SI[s]||null,miss:[]};
       if(o.kc==null)w.miss.push('комісії');if(o.del==null)w.miss.push('доставки');if(!w.miss.length){w.L=prLine(o);w.min=prMin(w.L,o.cost,PRA.min,w.vat);w.pmin=prMin(w.L,o.cost,PRA.promo,w.vat)}
       prAdv(w);rows[c].push(w)});
-    var E=[];Object.keys(F[s]||{}).forEach(function(cc){var f=F[s][cc];if(!PRN[cc]||!f||f.best_pln==null)return;var g=1+PRV[cc];[['Amazon',{cost:CO[s],r:rAll,ads:PRA.amzAds*g,tar:0,fix:0,kc:PRA.amz*g,kp:0,del:+f.best_pln,hand:h0||0,paid:0,ret:PRA.amzRet*PRA.fx}],['Сайт',{cost:CO[s],r:rAll,ads:ads('shop'),tar:0,fix:PRA.payFix,kc:PRA.pay*g,kp:0,del:+f.best_pln,hand:h0||0,paid:0}]].forEach(function(x){var L=prLine(x[1]);E.push({w:x[0],cc:cc,L:L,o:x[1],vat:PRV[cc],del:+f.best_pln,min:prMin(L,CO[s],PRA.min,PRV[cc])/PRA.fx,pmin:prMin(L,CO[s],PRA.promo,PRV[cc])/PRA.fx})})});
+    var E=[];Object.keys(F[s]||{}).forEach(function(cc){var f=F[s][cc];if(!PRN[cc]||!f||f.best_pln==null)return;var g=1+PRV[cc];[['Amazon',{cost:CO[s],r:rAll,ads:PRA.amzAds*g,tar:0,fix:0,kc:PRA.amz*g,kp:0,del:+f.best_pln,hand:h0||0,paid:0,ret:PRA.amzRet*PRA.fx}],['Shopify EU',{cost:CO[s],r:rAll,ads:ads('shop'),tar:0,fix:PRA.payFix,kc:PRA.pay*g,kp:0,del:+f.best_pln,hand:h0||0,paid:prPaid(f)}]].forEach(function(x){var L=prLine(x[1]);E.push({w:x[0],cc:cc,L:L,o:x[1],vat:PRV[cc],del:+f.best_pln,min:prMin(L,CO[s],PRA.min,PRV[cc])/PRA.fx,pmin:prMin(L,CO[s],PRA.promo,PRV[cc])/PRA.fx})})});
     E=E.filter(function(e){return e.min>0});if(E.length){E.sort(function(a,b){return b.min-a.min});rows.eu.push({ch:'eu',sku:s,key:'eu|'+s,E:E,L:E[0].L,o:E[0].o,vat:E[0].vat,min:E[0].min,pmin:E[0].pmin,cur:null,miss:['поточної ціни'],pace:0,st:SI[s]||null,adv:null})}});
-  return PRm={u:UE,c:COST,t:DT,s:ST,rows:rows,ads:{allegro:ads('allegro'),shop:ads('shop')},months:am}}
+  return PRm={u:UE,c:COST,t:DT,s:ST,aux:{F:F,SI:SI,ret:ret,rAll:rAll},rows:rows,ads:{allegro:ads('allegro'),shop:ads('shop')},months:am}}
 function prAdv(w){w.adv=null;if(w.miss.length||!w.min)return;var s=w.st,q=s?+s.stock||0:0,n;
   if(w.cur<w.min-.5){w.adv={d:1,p:pr89(w.min),t:'Нижче межі 50 %'};return}
   if(s&&s.action==='raise_price'&&q>0){var up=pr89(w.cur*(1+PRA.step)),dn=pr89(w.cur*(1+PRA.step),1);n=dn>w.cur&&w.cur*(1+PRA.step)-dn<up-w.cur*(1+PRA.step)?dn:up;w.adv={d:1,p:n,t:'Закінчиться '+dm(s.endsOn)+', '+(s.nextArrivalDate?'поставка '+dm(s.nextArrivalDate):'поставки немає'),pre:1};return}
@@ -39,5 +39,3 @@ function prAdv(w){w.adv=null;if(w.miss.length||!w.min)return;var s=w.st,q=s?+s.s
 function prNet(w,p){return p*(w.ch==='eu'?PRA.fx:1)/(1+w.vat)}
 function prEarn(w,p){return w.L&&p>0?w.L.a*prNet(w,p)+w.L.b:null}
 function prPc(w,p){var e=prEarn(w,p);return e==null?null:e/w.o.cost}
-function mpM(v,c){return prM(v,c.eu?'eu':'')}
-function mpDot(c){return '<i class="mqd'+(c.ring?' o':'')+'" style="--k:'+CH_COLOR[c.c]+'"></i>'}

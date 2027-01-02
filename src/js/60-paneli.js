@@ -58,7 +58,7 @@
   /* Заробіток: розбір одного каналу (куди йдуть 100 zł продажу, порівняння, товари) */
   function ueBody(nm){if(!UE)return '<div class="card"><div class="mut">Дані ще завантажуються.</div></div>';
     var p=S.ue,ms=ueMonths(p),pm=p==='q3'?shownM().map(function(m){return addM(m,-3)}):p==='y'?null:[prevOf(p)],L={an:isP(p)?(p==='q3'?'3 місяці':'Рік'):cap(mName(p)),bn:p==='q3'?'Попередні':p==='y'?'':cap(mName(prevOf(p)))};
-    var fc=function(x){return x.channel_name===nm},CH=(UE.channels||[]).filter(fc),RW=(UE.rows||[]).filter(fc),a=ueAgg(CH,ms).all||{},b=pm?ueAgg(CH,pm).all||null:null;
+    var fc=function(x){return chName(x.channel_name)===chName(nm)},CH=(UE.channels||[]).filter(fc),RW=(UE.rows||[]).filter(fc),a=ueAgg(CH,ms).all||{},b=pm?ueAgg(CH,pm).all||null:null;
     var after=function(o){var v=ue100(o);return v==null||!o.sale_net_pln?null:v-100*(o.ads_pln||0)/o.sale_net_pln};
     function row(l,x,y,f,neu){var d=b&&y>0&&x!=null?delta(x,y):'';if(neu)d=d.replace(/pill (up|down)/,'pill na');return '<tr><td>'+l+'</td><td class="r"><b>'+f(x)+'</b></td>'+(b?'<td class="r mut">'+f(y)+'</td><td class="r">'+d+'</td>':'')+'</tr>'}
     var h='<div class="card"><h3>Підсумок</h3><table class="pnt"><thead><tr><th></th><th class="r">'+esc(L.an)+'</th>'+(b?'<th class="r">'+esc(L.bn)+'</th><th></th>':'')+'</tr></thead><tbody>'+
@@ -120,7 +120,7 @@
         return '<tr'+(r.country===S.dtc?' class="on"':'')+'><td>'+esc(CCN[r.country]||r.country)+'</td><td class="r">'+(bd?'<b>':'')+pr(r.dpd_pln,r.dpd_problem)+(bd?'</b>':'')+'</td><td class="r">'+(bh?'<b>':'')+pr(r.dhl_pln,r.dhl_problem,r.dhl_is_estimate)+(bh?'</b>':'')+'</td><td class="r"'+(w!=null&&+w>=lim?' style="color:var(--bad);font-weight:600"':'')+'>'+(w==null?'—':nf(+w,0)+' %')+'</td><td class="r">'+(cp==null?'<span class="mut">—</span>':cp<0?'доплачуємо '+z2(-cp):'покриває')+'</td></tr>'}).join('')+
       '</tbody></table></div><div class="note" style="margin-top:10px">Жирним виділено дешевшого перевізника. Покупець у Європі платить '+nf(th.site_eu_delivery_gross_eur||15.95,2)+' € за доставку; «доплачуємо» означає, що тариф вищий за цю суму. Тариф є прогнозом, рахунок складу є фактом.</div></div>';
     var O=((DT.check||{}).orders||[]).filter(function(o){return String(o.skus||'').split(',').indexOf(sku)>=0}).sort(function(x,y){return x.order_date<y.order_date?1:-1});
-    if(O.length)h+='<div style="height:16px"></div><div class="card"><h3>Посилки сайту з цим товаром</h3><div class="tw"><table class="pnt"><thead><tr><th>Дата</th><th>Країна</th><th class="r">Рахунок складу</th><th class="r">Тариф</th><th class="r">Різниця</th></tr></thead><tbody>'+O.map(dpRow.bind(null,0)).join('')+'</tbody></table></div></div>';
+    if(O.length)h+='<div style="height:16px"></div><div class="card"><h3>Посилки Shopify з цим товаром</h3><div class="tw"><table class="pnt"><thead><tr><th>Дата</th><th>Країна</th><th class="r">Рахунок складу</th><th class="r">Тариф</th><th class="r">Різниця</th></tr></thead><tbody>'+O.map(dpRow.bind(null,0)).join('')+'</tbody></table></div></div>';
     return h}
   function dpRow(full,o){var d=+o.diff_pln||0;return '<tr><td>'+dmy(o.order_date)+'</td>'+(full?'<td>'+esc(pname(String(o.skus||'').split(',')[0])||o.items||'')+'</td>':'')+'<td>'+esc(CCN[o.country]||o.country)+(full?'':' <span class="mut">· '+esc(o.carrier_label||'')+'</span>')+'</td><td class="r"><b>'+z2(o.fact_pln)+'</b></td><td class="r mut">'+(o.tariff_pln==null?'—':z2(o.tariff_pln))+'</td><td class="r"'+(o.over?' style="color:var(--bad);font-weight:600"':'')+'>'+(o.tariff_pln==null?'—':(d>0?'+':d<0?'−':'')+z2(Math.abs(d)))+'</td></tr>'}
   /* Доставка: усі посилки сайту (розбір плитки «Рахунок складу») */
@@ -177,13 +177,14 @@
       else if(ty==='a'){t=esc(id.slice(id.indexOf('|')+1));body=aqBody(id)}
       else if(ty==='t'){var tt=TABS.filter(function(x){return x[0]===id})[0],kt=S.tab,kc2=S.card,kg=GX,mpk=GBAR[kt]?PK():'';t=esc(tt?(tt[5]&&!/:$/.test(tt[5])?tt[5]+' · ':'')+tt[1]:({adal:'Реклама: де горить',thr:'Тест порогу',deu:'Доставка в Європу'})[id]||'Деталі');S.tab=id;S.card=null;
         try{var pf=(window.__tabloPages||{})[id],pb=pf?pf():'';body=(GBAR[id]&&PK()!==mpk?gBar():'')+pb}finally{S.tab=kt;S.card=kc2;GX=kg}}
-      else if(ty==='u'){t=esc(id);body=ueBody(id)}
+      else if(ty==='u'){t=esc(chName(id));body=ueBody(id)}
       else if(ty==='y'){t=esc(id);body=YC[S.tab+'|'+id]||(PNB.hasOwnProperty(id)?PNB[id]:'')||'<div class="card"><div class="mut">Дані ще завантажуються.</div></div>'}
       else if(ty==='j'){t=ctTitle(id);body=ctBody(id)}
+      else if(ty==='w'){t=mpTitle(id);body=mpBody(id)}
       else if(ty==='m'){t=prTitle(id);body=prBody(id)}
       else if(ty==='z'){var zi=(typeof ST!=='undefined'&&ST?ST.items||[]:[]).filter(function(i){return i.sku===id})[0];t=esc(zi?(zi.name||zi.title||zi.sku):id);body=stBody(id)}
       else if(ty==='f'){var fr=(typeof DT!=='undefined'&&DT?(DT.forecast||{}).rows||[]:[]).filter(function(r){return r.sku===id})[0],fn=pname(id);t=esc(fn&&fn!==id?fn:(fr&&fr.name)||id)+' · доставка';body=dfBody(id)}
-      else if(ty==='d'){t='Посилки сайту';body=dpBody()}
+      else if(ty==='d'){t='Посилки Shopify';body=dpBody()}
       else if(ty==='o'){var oi=orItems().filter(function(x){return x.sku===id})[0];t=esc(oi?(oi.name||oi.sku):id);body=orCard(id)}
       else if(ty==='e'){var eB=EUD[euPer()],eC=eB&&!eB.err?euC(eB).filter(function(c){return c.cc===id})[0]:null;t=esc(eC?eC._n:id);body=euBody(id)}
       else if(ty==='x'){var sx=SEC[+id];if(!sx||sx.t!==PNT)sx=SEC.filter(function(z){return z.t===PNT})[0];if(!sx){PN=null;e.classList.remove('on','full');document.body.classList.remove('pnopen');return}t=esc(sx.t);body=sx.h}
@@ -206,7 +207,7 @@
   var R1=render;render=function(){var r=R1.apply(this,arguments);try{if(PN&&(S.card||S.tab!==TAB0||!(dataPage()||(S.tab==='order'&&PN.charAt(0)==='o'&&OR)||((S.tab==='ctest'||S.tab==='cnova')&&PN.charAt(0)==='j'&&CT)||(S.tab==='prices'&&PN.charAt(0)==='m')))){PN=null;HIST=[];FULL=false}TAB0=S.tab;mark();if(dataPage())strip();draw()}catch(e){}return r};
   document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
     var b=t.closest('[data-pn]');
-    if(b){var v=b.getAttribute('data-pn');e.stopPropagation();e.preventDefault();if(v==='close'){PN=null;FULL=false;HIST=[]}else if(v==='back'){var hb=HIST.pop();PN=hb[0];PNT=hb[1]}else if(v==='full')FULL=!FULL;else{if(v==='o:')return;if(PN===v&&!b.closest('#pnl')){PN=null;FULL=false;HIST=[]}else if(PN!==v){if(PN&&b.closest('.pnlb')&&/^[yz]:/.test(v))HIST.push([PN,PNT]);else HIST=[];PN=v;PNT=v.charAt(0)==='x'?(SEC[+v.slice(2)]||{}).t||'':'';var o=el&&el.querySelector('.pnlb');if(o)o.scrollTop=0}}draw();return}
+    if(b){var v=b.getAttribute('data-pn');e.stopPropagation();e.preventDefault();if(v==='close'){PN=null;FULL=false;HIST=[]}else if(v==='back'){var hb=HIST.pop();PN=hb[0];PNT=hb[1]}else if(v==='full')FULL=!FULL;else{if(v==='o:')return;if(PN===v&&!b.closest('#pnl')){PN=null;FULL=false;HIST=[]}else if(PN!==v){if(PN&&b.closest('.pnlb')&&/^[yzw]:/.test(v))HIST.push([PN,PNT]);else HIST=[];if(v==='w:all'){FULL=true;setTimeout(function(){try{twMark()}catch(x){}},500)}PN=v;PNT=v.charAt(0)==='x'?(SEC[+v.slice(2)]||{}).t||'':'';var o=el&&el.querySelector('.pnlb');if(o)o.scrollTop=0}}draw();return}
     var g=t.closest('[data-go^="card=p:"],[data-go^="card=c:"],[data-go^="card=s:"],[data-go^="card=q:"]'),inp=!!t.closest('#pnl');
     /* базове правило Ігоря 19.12: посилання на іншу сторінку з блоку чи з панелі відкриває її шаром у панелі; меню й хлібні крихти ведуть як завжди */
     var gt=!g&&t.closest('[data-go^="tab="]');

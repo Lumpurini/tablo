@@ -1,6 +1,6 @@
 /* Юніт-економіка: заробіток з продажу (tablo_unit_economy) */
 var UE=null,UEbusy=0,UEerr=0;
-function ueLoad(){if(UE||UEbusy||!window.__tabloUnit)return;UEbusy=1;window.__tabloUnit().then(function(b){UE=b;UEbusy=0;render()}).catch(function(){UEbusy=0;UEerr=1;render()})}
+function ueLoad(){chLoad();if(UE||UEbusy||!window.__tabloUnit)return;UEbusy=1;window.__tabloUnit().then(function(b){UE=noMag(b);UEbusy=0;render()}).catch(function(){UEbusy=0;UEerr=1;render()})}
 function ueMonths(p){if(p==='q3')return shownM();if(p==='y'){var o=[];(UE.rows||[]).forEach(function(x){var m=x.month.slice(0,7);if(o.indexOf(m)<0&&m<curM())o.push(m)});return o.sort()}return [p]}
 function ueIn(ms){return function(x){return ms.indexOf(String(x.month).slice(0,7))>=0}}
 function ueAdd(o,x,keys){keys.forEach(function(k){o[k]=(o[k]||0)+(+x[k]||0)})}
@@ -22,7 +22,7 @@ function ueLines(cats,ser,o){o=o||{};var W=o.w||640,H=o.h||260,L=60,R=40,T=16,B=
   cats.forEach(function(c,i){var w=(W-L-R)/Math.max(1,n-1);g+='<rect class="hit"'+tipAttr(c,ser.map(function(s){var so=s.out&&s.out[i];return [s.name,so&&so.big?'немає на складі '+so.d+' з '+so.k+' дн.':(s.values[i]==null?'не продавався':money(s.values[i])+(so&&so.d?' · без залишку '+so.d+' дн.':'')),s.color]}))+' x="'+(x(i)-w/2)+'" y="'+T+'" width="'+w+'" height="'+(H-T-B)+'" fill="transparent"/>'});
   return '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+legend(ser)}
 var AL=null,ALbusy=0,ALerr=0;
-function alLoad(){if(AL||ALbusy||!window.__tabloAlerts)return;ALbusy=1;window.__tabloAlerts().then(function(b){AL=b;ALbusy=0;render()}).catch(function(){ALbusy=0;ALerr=1;render()})}
+function alLoad(){if(AL||ALbusy||!window.__tabloAlerts)return;ALbusy=1;window.__tabloAlerts().then(function(b){AL=noMag(b);ALbusy=0;render()}).catch(function(){ALbusy=0;ALerr=1;render()})}
 var ALW={red:['Горить','down'],yellow:['Увага','wa'],green:['Спокійно','up']};
 function dm(d){return d?d.slice(8,10)+'.'+d.slice(5,7):'—'}
 function alWin(c){return c.window.from===c.window.to?dm(c.window.to):dm(c.window.from)+'–'+dm(c.window.to)}
@@ -142,7 +142,7 @@ function pageMonths(){var p=S.m,r=pRange(p),q=pPrev(p),a=total(r),b=q?total(q):n
   return periodSeg('m',p)+kp+'<div class="row">'+ch1+ch2+'</div>'+card('Місяці поруч','Три останні закриті місяці й поточний. Клік по рядку перемикає місяць',t)+'<div style="height:16px"></div>'+dyn}
 
 function pageMSources(){var p=S.m,r=pRange(p),q=pPrev(p),nm=pName(p),nmT=isP(p)?cap(nm):cap(nm)+' цілком';
-  return periodSeg('m',p)+'<div class="row">'+card('Частки каналів','Продажі по каналах продажу · '+nm,chanRing(r))+card('Джерела інтернет-магазину','Звідки прийшли покупці інтернет-магазину · '+nm,shopRing(r))+'</div><div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start"><div><h3>Канали і джерела: '+nmT+'</h3><div class="desc">Канал — де оформлено покупку. Джерело — звідки покупець прийшов на канал. Кнопка «Картка →» відкриває картку каналу'+(q?'':'. '+pWhy(p,q))+'</div></div>'+viewSwitch()+'</div>'+srcTable(r,q,q?pPrevName(p):'—',true)+missing(tree(r,q))+
+  return periodSeg('m',p)+'<div class="row">'+card('Частки каналів','Продажі по каналах продажу · '+nm,chanRing(r))+card('Джерела '+chName(SHOP),'Звідки прийшли покупці Shopify · '+nm,shopRing(r))+'</div><div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start"><div><h3>Канали і джерела: '+nmT+'</h3><div class="desc">Канал — де оформлено покупку. Джерело — звідки покупець прийшов на канал. Кнопка «Картка →» відкриває картку каналу'+(q?'':'. '+pWhy(p,q))+'</div></div>'+viewSwitch()+'</div>'+srcTable(r,q,q?pPrevName(p):'—',true)+missing(tree(r,q))+
    '<div class="note">Валовий прибуток у рядку з рекламою показано вже після витрат на рекламу. Для Allegro прибуток ділиться між «з рекламою» і «без реклами» пропорційно продажам.</div></div>'}
 
 function pageMGoods(){var m=S.m,r=pRange(m),q=pPrev(m),pm=q,p=products(r),pp={};if(q)products(q).forEach(function(x){pp[x.sku]=x});

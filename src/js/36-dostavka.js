@@ -1,6 +1,6 @@
 /* ---------- Доставка: рахунок складу проти тарифу, DPD чи DHL, скільки коштує доставка товару в країну (tablo_delivery_tariff, 10.12) ---------- */
 var DT=null,DTbusy=0,DTerr=0;
-function dtLoad(){if(DT||DTbusy||DTerr||!window.__tabloDelivTariff)return;DTbusy=1;window.__tabloDelivTariff().then(function(b){DT=b;DTbusy=0;render()}).catch(function(){DTbusy=0;DTerr=1;render()})}
+function dtLoad(){if(DT||DTbusy||DTerr||!window.__tabloDelivTariff)return;DTbusy=1;window.__tabloDelivTariff().then(function(b){DT=noMag(b);DTbusy=0;render()}).catch(function(){DTbusy=0;DTerr=1;render()})}
 var CCN={PL:CFG.home.nom,DE:'Німеччина',AT:'Австрія',NL:'Нідерланди',BE:'Бельгія',CZ:'Чехія',SK:'Словаччина',HU:'Угорщина',ES:'Іспанія',FR:'Франція',IT:'Італія',LT:'Литва',EE:'Естонія',LV:'Латвія',RO:'Румунія'};
 function z2(v){return v==null?'—':nf(v,2)+(' '+CUR)}
 function dtBar(l,v,mx,c,r){return '<div class="kb"><div class="kbh"><span class="kbl">'+l+'</span><b>'+(r||z2(v))+'</b></div><span class="kbt"><i style="width:'+Math.max(1.5,(v||0)/mx*100).toFixed(1)+'%;background:'+c+'"></i></span></div>'}
@@ -11,7 +11,7 @@ function pageDeliv2(){var thr=('<button class="card thrl" data-go="tab=thr"><spa
   var sv=M.reduce(function(s,m){return s+Math.max(0,(+m.fact_pln||0)-(+m.best_pln||0))},0),fb=M.reduce(function(s,m){return s+(+m.fact_pln||0)},0);
   var mx1=Math.max(+T.fact_pln||0,+T.tariff_pln||0,1);
   var h='<div class="grid rks g3">'+
-    '<div class="card rk"><div class="kl">Рахунок складу за доставку сайту</div><div class="kv">'+zl(T.fact_pln)+'</div><div class="kbs">'+dtBar('Рахунок складу',+T.fact_pln,mx1,'var(--c-sales)',zl(T.fact_pln))+dtBar('За тарифом',+T.tariff_pln,mx1,'var(--c-prev)',zl(T.tariff_pln))+'</div><div class="ks">'+plN(T.orders||0,['посилка','посилки','посилок'])+' сайту'+dtSpan(meta)+((C.orders||[]).some(function(o){return o.tariff_later})?'<br>тариф діє з '+dtFrom(meta)+', тож для старших посилок це орієнтир':'')+'</div></div>'+
+    '<div class="card rk"><div class="kl">Рахунок складу за доставку Shopify</div><div class="kv">'+zl(T.fact_pln)+'</div><div class="kbs">'+dtBar('Рахунок складу',+T.fact_pln,mx1,'var(--c-sales)',zl(T.fact_pln))+dtBar('За тарифом',+T.tariff_pln,mx1,'var(--c-prev)',zl(T.tariff_pln))+'</div><div class="ks">'+plN(T.orders||0,['посилка','посилки','посилок'])+' сайту'+dtSpan(meta)+((C.orders||[]).some(function(o){return o.tariff_later})?'<br>тариф діє з '+dtFrom(meta)+', тож для старших посилок це орієнтир':'')+'</div></div>'+
     '<div class="card rk"><div class="kl">Дорожче за тариф</div><div class="kv">'+zl(T.over_pln)+'</div><div class="ks">'+plN(T.over_orders||0,['посилка','посилки','посилок'])+' дорожче тарифу більш ніж на '+nf(((th.over_ratio||1.15)-1)*100,0)+' %</div></div>'+
     '<div class="card rk"><div class="kl">Зекономили б з дешевшим перевізником</div><div class="kv">'+zl(sv)+'</div><div class="ks">'+(fb?nf(sv/fb*100,0)+' % від рахунку складу':'')+' · DPD чи DHL за тарифом</div></div></div>';
   // посилки дорожчі за тариф

@@ -2,7 +2,7 @@
    Акція завжди для одного каналу, звичайна ціна береться з цього самого каналу. Знижка перемикачем із кроком 5 % (Ігор 23.12).
    PMA.clear: нижня межа розпродажу (частка від собівартості). null, доки Ігор її не затвердив; тоді діє звичайна акційна межа. */
 var PMA={clear:null,step:5,max:25,def:10},PMS=null,PMst='goods',PMtm=0;
-var PMCH=[['allegro','Allegro'],['shop','Сайт PL'],['amz','Amazon DE'],['eus','Сайт ЄС']],PMG=[['traffic','Продаж і трафік'],['clear','Розпродаж']],PMM=[['disc','Знижка'],['gift','Подарунок'],['one',('Другий товар за 1 '+CUR)],['set','Комплект'],['ship','Безкоштовна доставка']],PMF=[['own','Ми'],['mkt','Майданчик'],['co','Спільно']];
+var PMCH=[['allegro','Allegro'],['shop','Shopify PL'],['amz','Amazon DE'],['eus','Shopify EU']],PMG=[['traffic','Продаж і трафік'],['clear','Розпродаж']],PMM=[['disc','Знижка'],['gift','Подарунок'],['one',('Другий товар за 1 '+CUR)],['set','Комплект'],['ship','Безкоштовна доставка']],PMF=[['own','Ми'],['mkt','Майданчик'],['co','Спільно']];
 function pmGet(){if(!PMS){try{PMS=JSON.parse(localStorage.getItem('tabloPrPromo')||'null')}catch(e){}if(!PMS||!PMS.sel)PMS={goal:'traffic',ch:'allegro',cc:'DE',mech:'disc',fund:'own',sel:{}}}return PMS}
 function pmSave(){try{localStorage.setItem('tabloPrPromo',JSON.stringify(PMS))}catch(e){}}
 function pmN(L,k){return (L.filter(function(x){return x[0]===k})[0]||['',''])[1]}
@@ -10,7 +10,7 @@ function pmLow(){var P=pmGet();return P.goal==='clear'&&PMA.clear!=null?PMA.clea
 function pmEu(){return pmGet().ch==='amz'||pmGet().ch==='eus'}
 function pmTwo(){var m=pmGet().mech;return m==='set'||m==='one'}
 /* рядки обраного каналу в одному вигляді: звичайна ціна, складові заробітку, валюта */
-function pmRows(){var P=pmGet(),R=prBuild().rows,cc=P.ch==='amz'?'DE':P.cc,wh=P.ch==='amz'?'Amazon':'Сайт';
+function pmRows(){var P=pmGet(),R=prBuild().rows,cc=P.ch==='amz'?'DE':P.cc,wh=P.ch==='amz'?'Amazon':'Shopify EU';
   if(!pmEu())return R[P.ch].filter(function(w){return w.L}).map(function(w){return {sku:w.sku,c:'',cur:w.cur,o:w.o,vat:w.vat,fx:1,pace:w.pace,st:w.st}});
   return R.eu.map(function(w){var e=w.E.filter(function(x){return x.cc===cc&&x.w===wh})[0];return e&&{sku:w.sku,c:'eu',cur:null,o:e.o,vat:e.vat,fx:PRA.fx,pace:null,st:w.st}}).filter(Boolean)}
 /* економіка рядка разом із механікою. null, доки бракує ціни, другого товару чи доплати за доставку */
@@ -46,7 +46,7 @@ function pmCond(){var P=pmGet(),it=pmTwo()||P.mech==='gift';return '<div class="
     (it?pmFl(P.mech==='gift'?'Що даруємо':'Другий товар','<select class="orin cni" data-pmf="item">'+pmOpt([['','Виберіть']].concat(pmRows().map(function(w){return [w.sku,pname(w.sku)]})),P.item||'')+'</select>')+pmFl('Доплата за доставку, '+(pmEu()?'€':CUR),pmI('extra','number',' min="0" step="1"')):'')+
     (P.mech==='disc'?pmFl('Хто платить',pmS('fund',PMF))+(P.fund==='co'?pmFl('Частка майданчика, %',pmI('share','number',' min="0" max="100" step="5"')):''):'')+pmFl('Від',pmI('from','date'))+pmFl('До',pmI('to','date',P.from?' min="'+esc(P.from)+'"':''))+'</div></div><div style="height:16px"></div>'}
 function pmGoods(){var P=pmGet(),L=pmRows(),cl=P.goal==='clear',n=pmSel().length;
-  if(pmEu())return pmCond()+'<div class="card"><h3>Ціни '+(P.ch==='amz'?'Amazon':'сайту ЄС')+' ще не отримано</h3><div class="mut">Акцію порахуємо, коли Платформа почне отримувати ціни цього каналу.</div></div>';
+  if(pmEu())return pmCond()+'<div class="card"><h3>Ціни '+(P.ch==='amz'?'Amazon':'Shopify EU')+' ще не отримано</h3><div class="mut">Акцію порахуємо, коли Платформа почне отримувати ціни цього каналу.</div></div>';
   L.sort(function(a,b){var x=cl?(pmLies(b)-pmLies(a))||((b.st&&+b.st.monthsOfStock)||0)-((a.st&&+a.st.monthsOfStock)||0):(b.pace||0)-(a.pace||0);return x||(a.sku<b.sku?-1:1)});
   var G=cl?[['Лежить на складі',L.filter(pmLies)],['Решта',L.filter(function(w){return !pmLies(w)})]]:[['',L]];
   return pmCond()+'<div class="card"><div class="tw"><table class="ort prt"><tr><th></th><th class="pmh">Товар</th><th>На складі</th><th>Вистачить</th><th>Звичайна ціна</th><th>Заробіток зі штуки</th></tr>'+(G.map(function(g){return g[1].length?(g[0]?'<tr class="orgz"><td colspan="6">'+g[0]+' · '+num(g[1].length)+'</td></tr>':'')+g[1].map(function(w){var L1=prLine(w.o),e=L1.a*w.cur/(1+w.vat)+L1.b,s=w.st,ms=s&&s.monthsOfStock!=null?+s.monthsOfStock:null;
