@@ -1,0 +1,13 @@
+# Перевірка сторінки за кожної зміни: index.html зібрано зі src/, усі розділи малюються (дані вигадані)
+name: Перевірка сторінки
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py --check
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1.63.0 && ln -s playwright-core node_modules/playwright
+      - run: node check/check.js
