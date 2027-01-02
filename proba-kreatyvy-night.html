@@ -4864,7 +4864,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   function wipe(){NF=null;BUSY=0;OPS={};OB={};S.nfm='';S.nfc=''}
   function ok(){var w=me();if(w!==WHO){wipe();WHO=w}return !!w&&!!window.__tabloNewfin}
   window.nfOK=ok;
-  function load(){if(NF||BUSY)return;var w=WHO;BUSY=1;window.__tabloNewfin().then(function(b){if(w!==WHO)return;NF=b;BUSY=0;render()}).catch(function(){if(w!==WHO)return;NF={err:1};BUSY=0;render()})}
+  function load(){if(NF||BUSY)return;var w=WHO;BUSY=1;window.__tabloNewfin().then(function(b){if(w!==WHO)return;NF=b;(b.months||[]).forEach(uaFix);BUSY=0;render()}).catch(function(){if(w!==WHO)return;NF={err:1};BUSY=0;render()})}
   function opLoad(m,c){var k=m+'|'+c,w=WHO;if(OPS[k]||OB[k])return;OB[k]=1;window.__tabloNewfinOps(m,c).then(function(b){if(w!==WHO)return;OPS[k]=b;OB[k]=0;render()}).catch(function(){if(w!==WHO)return;OPS[k]={err:1};OB[k]=0;render()})}
   function z(v){return v==null?'—':(v<=-.5?'−':'')+num(Math.abs(v))+' '+CUR}
   function z2(v){return (v<0?'−':'')+nf(Math.abs(v),2)}
@@ -4900,6 +4900,8 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     return '<div class="nfb'+(L.length>6?' x':'')+'">'+L.map(function(m){var v=val(m,f),h=Math.max(2,Math.abs(v)/r*100),b=v<0?(-lo/r*100-h):(-lo/r*100);return '<div class="'+(c.ms.indexOf(m)>=0?'on':'')+(bad(m)?' q':'')+'"'+tipAttr(mo(m.month),[[K[k][3]||K[k][0],k==='ua'?uh(v):z(v),'']],why(m))+'><p><i class="'+(v<0?'n':'')+'" style="height:'+h.toFixed(1)+'%;bottom:'+Math.max(0,b).toFixed(1)+'%"></i></p><span>'+cap(mName(m.month)).slice(0,3)+'</span></div>'}).join('')+'</div>'}
   function tile(k,c,b){var a=K[k],v=c[a[1]],s=(b&&!bad(c)&&!bad(b)?diff(v,b[a[1]],k==='cost'):'')+(a[2]?'<span>'+p1(c.p(a[1]))+' від продажів</span>':'');
     return '<div class="card nft" data-pn="n:'+k+'" tabindex="0"><div class="nfh">'+(a[3]||a[0])+'</div><div class="nfv'+(v<0?' neg':'')+'">'+z(v)+'</div><div class="nfs">'+(s||'&nbsp;')+'</div>'+bars(k,c)+'</div>'}
+  /* частину документів Діловода Finmap може ще не мати: показуємо її окремим рядком, злотих для такого місяця немає */
+  function uaFix(m){var u=m.ua;if(!u||u.fix)return;u.fix=1;var I=u.items=u.items||[],d=+u.uah-I.reduce(function(t,x){return t+(+x.uah)},0);if(Math.abs(d)>=1){u.pln=null;I.push({category:'Ще не рознесено у Finmap',uah:d,pln:null})}}
   function uaTile(c,b){if(!NF.months.some(function(m){return m.ua}))return '';return '<div class="card nft nfua" data-pn="n:ua" tabindex="0"><div><div class="nfh">Передано з України</div><div class="nfv">'+uh(c.ua)+'</div><div class="nfs">'+(b&&!bad(c)&&!bad(b)?diff(c.ua,b.ua).replace(CUR,'₴').replace(/pill (up|down)/,'pill na'):'')+(c.uaz==null?'':'<span>≈ '+z(c.uaz)+'</span>')+'</div></div>'+bars('ua',c)+'</div>'}
   function uaBody(c){var U={},L=[];c.ms.forEach(function(m){((m.ua||{}).items||[]).forEach(function(x){var q=U[x.category];if(!q)L.push(q=U[x.category]={n:x.category,u:0,p:0});q.u+=+x.uah;if(x.pln==null)q.p=null;else if(q.p!=null)q.p+=+x.pln})});L.sort(function(p,q){return q.u-p.u});
     var row=function(t,u,p,k,s){return '<tr'+(k?' class="'+k+'"':'')+'><td>'+t+(s?'<div class="mut">'+s+'</div>':'')+'</td><td class="r">'+uh(u)+'</td><td class="r mut">'+z(p)+'</td></tr>'};
