@@ -1,6 +1,6 @@
 /* Заміна data.js для перевірок: усі цифри й назви вигадані, жодного звернення до бази. */
 window.LUMPURINI_DATA = window.__FIX.data; window.LUMPURINI_SOURCE = 'check';
-window.TABLO_USER = { email: 'test@example.com', full_name: 'Тест', admin: true };
+window.TABLO_USER = { email: 'test@example.com', full_name: 'Тест', admin: true, actions: ['newfin'] };
 window.__calcRpc = function () { return Promise.resolve({ batches: [], rows: [] }); };
 window.__tabloAuth = { logout: function () {}, on: function () { return true; } };
 Object.keys(window.__FIX.calls).forEach(function (k) {

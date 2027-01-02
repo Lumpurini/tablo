@@ -1,0 +1,7 @@
+/* Розділ фінансів */
+.nfg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.nft{grid-column:span 2;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}.nft:nth-child(n+4){grid-column:span 3}
+.nfh{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:16px}.nfv{font-size:40px;font-weight:500;letter-spacing:-.03em;line-height:1.2;white-space:nowrap}.nfv.neg{color:var(--bad)}.nfs{display:flex;align-items:center;gap:8px;min-height:28px;font-size:15px;color:var(--mute)}.nfa{margin-top:auto}
+.nfb{display:flex;gap:8px;margin-top:14px}.nfb>div{flex:1;min-width:0;text-align:center}.nfb p{position:relative;height:72px;margin:0}.nfb i{position:absolute;left:0;right:0;max-width:34px;margin:0 auto;border-radius:5px;background:var(--c-sales);opacity:.55}.nfb i.n{background:var(--bad)}.nfb .on i{opacity:1}.nfb .q i{opacity:.22}.nfb .q.on i{opacity:.5}.nfb span{display:block;padding-top:6px;font-size:13px;color:var(--mute)}.nfb .on span{color:var(--fg)}
+.nfw{align-self:center;white-space:normal}.nfn{margin:0 0 14px;font-size:14px}.nfq td{opacity:.6}.nfgr td{font-weight:600;padding-top:18px}.nfc .pnr{cursor:pointer}.nfc .pnr td:first-child{padding-left:18px}.nfo td{vertical-align:top}.nfo td:nth-child(2){white-space:normal;overflow-wrap:anywhere}.nfo td:first-child{white-space:nowrap}
+body.nfon #hlp,body.nfon #fbb,body.nfon #fbk{display:none!important}
+@media(max-width:820px){.nfg{grid-template-columns:minmax(0,1fr)}.nft,.nft:nth-child(n+4){grid-column:auto}.nfv{font-size:32px}}

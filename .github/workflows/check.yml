@@ -12,3 +12,4 @@ jobs:
       - run: npm install --no-save --no-audit --no-fund playwright-core@1.63.0 && ln -s playwright-core node_modules/playwright
       - run: node check/check.js
       - run: node check/vkhid.js
+      - run: node check/zakryte.js

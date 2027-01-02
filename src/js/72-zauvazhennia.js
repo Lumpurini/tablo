@@ -2,7 +2,7 @@
 var FB={open:false,view:'list',rows:null,err:'',files:[],text:'',busy:0,bad:0,app:''};
 try{FB.text=sessionStorage.getItem('fbText')||''}catch(e){}
 var FBS={'прийнято':['na','Прийнято'],'в роботі':['na','В роботі'],'потрібне підтвердження Ігоря':['wa','Чекає рішення Ігоря'],'виправлено':['up','Виправлено'],'закрито':['','Закрито']};
-function fbOn(){return !!window.__tabloFeedback}
+function fbOn(){return !!window.__tabloFeedback&&S.tab!=='nfin'}
 function fbApp(){return S.tab}
 function fbCtx(){var tb=TABS.filter(function(t){return t[0]===S.tab})[0]||[],p=document.querySelector('#pnl.on .pnlh b'),c={url:location.href.replace(/([?&#](?:access_token|refresh_token|code)=)[^&]*/g,'$1…'),version:document.lastModified,width:innerWidth,screen:tb[1]||fbApp()};
   c.is_app=tb[2]==='act';

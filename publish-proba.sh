@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"; [ -n "${1:-}" ] || { echo 'Напишіть, що змінено'; exit 1; }; T="${2:+
 
 $2}"
-python3 build.py; node check/check.js; node check/vkhid.js
+python3 build.py; node check/check.js & A=$!; node check/vkhid.js; node check/zakryte.js; wait $A
 git add -A; git diff --cached --quiet || git commit -qm "$1$T"; git push -q origin HEAD:claude/nova
 P=$(mktemp -d)/pub; git fetch -q origin main; git worktree add -q --detach "$P" FETCH_HEAD; trap 'git worktree remove --force "$P"' EXIT
 L=$(md5sum < "$P/index.html")
