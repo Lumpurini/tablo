@@ -4865,7 +4865,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
       if(w)h=h.replace(/Усе спокійно: сьогодні тривог немає/,'Уваг зараз немає').replace(/Завантаження тривог/,'Завантаження').replace(/>(тривога|тривоги|тривог)</g,function(m,x){return '>'+W[['тривога','тривоги','тривог'].indexOf(x)]+'<'})}
     return '<div class="mtop"><div class="seg">'+b('','Тривоги',count('горить'),!w&&!ok)+b('w','Уваги',count('увага'),w)+b('ok','Добрі новини',0,ok)+'</div></div>'+h};
 })();
-/* Розділ фінансів (слово Ігоря 02.01): шість плиток за період, статті й операції в панелі. Видно лише з правом newfin; дані тільки в пам'яті вкладки:
+/* Розділ фінансів: шість плиток за період, статті й операції в панелі. Видно лише з правом newfin; дані тільки в пам'яті вкладки:
    нічого не пишемо в браузер, не передаємо Соломії та в зауваження. Плитка і панель беруть готові цифри звіту, тут лише показ */
 (function(){
   var NF=null,BUSY=0,WHO='',OPS={},OB={},GAP='<div style="height:16px"></div>',KEY='nfin',TITLE='New Finmap';
@@ -4935,7 +4935,8 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   function fGroups(){var G=[];(NF.founders||[]).forEach(function(x){var g=G.filter(function(y){return y.p===x.person&&y.k===x.kind})[0];if(!g)G.push(g={p:x.person,k:x.kind,L:[]});g.L.push(x)});G=G.filter(function(g){return g.L.some(function(x){return (x.months||[]).some(function(m){return Math.abs(+m.balance)>=.5||Math.abs(m.plus-m.minus)>=.5})})});
     return G.sort(function(a,b){return fOrd(a.p)-fOrd(b.p)||String(a.p).localeCompare(b.p,'uk')||(a.k==='позика'?-1:1)})}
   function fOrd(p){return p==='Без поділу'?1:0}
-  function fOpen(){return ((NF.meta||{}).notes||[]).some(function(t){return /^founders/.test(t)&&/поділ ще не підтвердив/.test(t)})?'<span class="pill wa nfw">Михайло поділ ще не підтвердив</span>':''}
+  /* позначку сторінки пише база, тут лише показ */
+  function fOpen(){var t='';((NF.meta||{}).notes||[]).forEach(function(x){var q=/^founders/.test(x)&&x.match(/[^.:]*поділ ще не підтвердив/);if(q)t=q[0].trim()});return t?'<span class="pill wa nfw">'+esc(t)+'</span>':''}
   function fAt(x,k){var v=0,b='';(x.months||[]).forEach(function(m){if(m.month<=k&&m.month>=b){b=m.month;v=+m.balance}});return v}
   function fSum(g,k){return g.L.reduce(function(t,x){return t+fAt(x,k)},0)}
   function fWord(k){return k==='позика'?'Позика компанії':k==='вкладення'?'Вкладено в компанію':cap(String(k))}
@@ -4950,7 +4951,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     var P=[];G.forEach(function(g){if(P.indexOf(g.p)<0)P.push(g.p)});
     var T=function(k,t){var v=fTot(k,e);return '<div class="card nft nf3" data-pn="n:'+(k==='позика'?'fk|0':'fm')+'" tabindex="0"><div class="nfh">'+t+'</div><div class="nfv">'+z(v)+'</div><div class="nfs">'+(chg(v-fTot(k,a))||'&nbsp;')+'</div>'+cols(function(m){return fTot(k,m)},c,z,'На кінець місяця')+'</div>'};
     return T('позика','Компанія винна засновникам')+T('вкладення','Вкладено засновниками')+P.map(function(p,i){return '<div class="card nft'+(P.length===2?' nf3':'')+'" data-pn="n:fp|'+i+'" tabindex="0"><div class="nfh">'+esc(p)+'</div>'+G.filter(function(g){return g.p===p}).map(function(g){var v=fSum(g,e);return '<div class="nfpp"><div class="nfs">'+fWord(g.k)+'</div><div class="nfv">'+z(v)+'</div>'+chg(v-fSum(g,a))+'</div>'}).join('')+'</div>'}).join('')}
-  /* хто скільки вніс, місяць за місяцем за весь час: лише суми, без часток (умова Ігоря) */
+  /* внески за місяцями за весь час */
   function fFull(){var G=fOf('вкладення'),K=NF.months.map(function(m){return m.month}),
       add=function(g,ms){var o={p:0,u:0};g.L.forEach(function(x){(x.months||[]).forEach(function(m){if(ms&&m.month!==ms)return;o.p+=m.plus-m.minus;o.u+=(+m.plus_uah||0)-(+m.minus_uah||0)})});return o},
       two=function(o){return Math.abs(o.p)<.5&&Math.abs(o.u)<.5?'<td class="r mut">—</td>':'<td class="r nf2l">'+(Math.abs(o.u)>=.5?'<b>'+uh(o.u)+'</b>':'')+'<span>'+z(o.p)+'</span></td>'},N=[];
@@ -4961,7 +4962,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
       return GAP+'<div class="card"><h3>Позика компанії: '+esc(g.p)+'</h3><table class="pnt nft2 nfmm"><thead><tr><th>Місяць</th><th class="r">Дано</th><th class="r">Повернуто</th><th class="r">Залишок</th></tr></thead><tbody>'+R+'<tr class="on"><td>Разом</td><td class="r">'+z(P)+'</td><td class="r">'+z(M)+'</td><td class="r">'+z(P-M)+'</td></tr></tbody></table></div>'}).join('')}
   function fBody(c,id){if(id==='fm')return fFull();var q=id.split('|'),P=[];fGroups().forEach(function(g){if(P.indexOf(g.p)<0)P.push(g.p)});var G=q[0]==='fp'?fGroups().filter(function(g){return g.p===P[+q[1]]}):fOf(q[1]==='0'?'позика':'вкладення'),e=c.ms[0].month,a=back(c.ms[c.ms.length-1].month,1);
     return G.map(function(g){var T=NF.months.filter(function(m){return g.L.some(function(x){return (x.months||[]).some(function(y){return y.month===m.month})})}),ret=g.k==='позика'&&g.L.some(function(x){return +x.minus>0}),
-        mv=function(k,f){return g.L.reduce(function(t,x){var y=(x.months||[]).filter(function(q){return q.month===k})[0];return t+(y?+y[f]:0)},0)},v=fSum(g,e),I=[];/* рядки з однаковою назвою однією сумою; часток поділу не показуємо (умова Ігоря) */g.L.forEach(function(x){if(I.indexOf(x.item)<0)I.push(x.item)});
+        mv=function(k,f){return g.L.reduce(function(t,x){var y=(x.months||[]).filter(function(q){return q.month===k})[0];return t+(y?+y[f]:0)},0)},v=fSum(g,e),I=[];/* рядки з однаковою назвою однією сумою */g.L.forEach(function(x){if(I.indexOf(x.item)<0)I.push(x.item)});
       return '<div class="card"><h3>'+esc(g.p)+'</h3><div class="mut nfn">'+fWord(g.k)+', на кінець періоду'+'</div><table class="pnt nft2"><thead><tr><th></th><th class="r">Усього</th><th class="r">За період</th></tr></thead><tbody>'+
         (I.length>1?I.map(function(t){var h={L:g.L.filter(function(x){return x.item===t})},q=fSum(h,e);return '<tr><td>'+esc(t)+'</td><td class="r">'+z(q)+'</td><td class="r mut">'+z(q-fSum(h,a))+'</td></tr>'}).join(''):'')+'<tr class="on"><td>'+(I.length>1?'Разом':esc(g.L[0].item))+'</td><td class="r">'+z(v)+'</td><td class="r">'+z(v-fSum(g,a))+'</td></tr></tbody></table>'+
         '<table class="pnt nft2 nffm"><thead><tr><th>Місяць</th><th class="r">'+(ret?'Дано':'За місяць')+'</th>'+(ret?'<th class="r">Повернуто</th>':'')+'<th class="r">Усього</th></tr></thead><tbody>'+T.map(function(m){var k=m.month;return '<tr'+(c.ms.indexOf(m)>=0?' class="on"':'')+'><td>'+mo(k)+'</td><td class="r">'+z(ret?mv(k,'plus'):mv(k,'plus')-mv(k,'minus'))+'</td>'+(ret?'<td class="r">'+z(mv(k,'minus'))+'</td>':'')+'<td class="r">'+z(fSum(g,k))+'</td></tr>'}).join('')+'</tbody></table></div>'}).join(GAP)}
