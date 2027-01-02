@@ -22,8 +22,6 @@
   // Розділ «Креативи»: окрема функція бази. Без дат база сама бере останні 7 днів по вчора.
   // Соломія: короткочасний ключ розмови, знання, журнал.
   window.__tabloSolomiia = function (b, keep) { return fetch(CFG.base + '/functions/v1/assistant-session', { method: 'POST', headers: hdr(), body: JSON.stringify(b), keepalive: !!keep }).then(function (r) { return r.json().catch(function () { return { ok: false, code: r.status === 401 || r.status === 403 ? 'no_access' : 'error' }; }); }); };
-  // Соломія: короткочасний ключ розмови, знання, журнал.
-  window.__tabloSolomiia = function (b, keep) { return fetch(CFG.base + '/functions/v1/assistant-session', { method: 'POST', headers: hdr(), body: JSON.stringify(b), keepalive: !!keep }).then(function (r) { return r.json().catch(function () { return { ok: false, code: r.status === 401 || r.status === 403 ? 'no_access' : 'error' }; }); }); };
   // Розділ «Запаси»: окрема функція бази.
   window.__tabloStock = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_stock', {
@@ -247,7 +245,6 @@
     list: function (app) { return fbCall('action_feedback_list', { p_app: app, p_all: true }); },
     file: function (o) { return fbCall('action_feedback_file', { p_id: o.id, p_file: o.file }); },
     create: function (o) { return fbCall('action_feedback_create', { p_app: o.app, p_screen: o.screen, p_context: o.context, p_text: o.text, p_files: o.files }); },
-    createBatch: function (o) { return fbCall('action_feedback_create_batch', { p_items: o.items, p_batch: o.batch }); },
     createBatch: function (o) { return fbCall('action_feedback_create_batch', { p_items: o.items, p_batch: o.batch }); },
     reply: function (o) { return fbCall('action_feedback_reply', { p_id: o.id, p_text: o.text, p_result: o.result }); }
   };

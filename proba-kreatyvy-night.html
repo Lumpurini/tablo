@@ -1135,6 +1135,9 @@ body:not(.fbo):has(#app .pzf) #fbb{bottom:92px}#pnl .pnlb{padding-bottom:84px}
 
 @media(max-width:820px){.fn.fn5{grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) 50px 50px 64px!important}.fn5 .h{font-size:10.5px}}
 @media(min-width:821px) and (max-width:1250px){#pnl .fn.fn5{grid-template-columns:minmax(120px,1.4fr) minmax(50px,1fr) 60px 70px 76px;column-gap:8px}}
+
+/* телефон: плитка з багатьма стовпчиками не розсуває сторінку, у вузькій плитці підпис через один (02.01.2027) */
+@media(max-width:820px){.rt>.card{min-width:0}.rt>.card:not(.t0) .many .mcc:nth-last-child(even) em{visibility:hidden}}
 /* Аудиторія реклами */
 .aud[data-pn]{cursor:pointer}.aud h3 small{margin-left:8px;font-size:14px;font-weight:400;color:var(--mute)}
 .aur{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:28px;align-items:end}
@@ -1250,10 +1253,10 @@ body.hfig #fbb{display:none}
 <button class="agb" id="agb" data-ag="open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>Агент</button>
 <div class="agw" id="agw"><div class="agz n" data-agz="n"></div><div class="agz s" data-agz="s"></div><div class="agz e" data-agz="e"></div><div class="agz w" data-agz="w"></div><div class="agz ne" data-agz="ne"></div><div class="agz nw" data-agz="nw"></div><div class="agz se" data-agz="se"></div><div class="agz sw" data-agz="sw"></div><div class="agh" id="agh" title="Потягніть, щоб перемістити вікно"><span id="agn"></span><i class="grip"></i><button data-ag="close" title="Згорнути">×</button></div><div class="agm" id="agm"></div><div class="agi" id="agi"></div></div>
 <script src="./config.js?v=380303a2"></script>
-<script src="./data-proba.js?v=6c7932b3"></script>
+<script src="./data-proba.js?v=05c453ac"></script>
 <script src="./europe-map.js?v=af09e49e"></script>
 <script src="./calc-core.js?v=f0a184a4"></script>
-<script src="./calc.js?v=6ae51fe3"></script>
+<script src="./calc.js?v=0a10385a"></script>
 <script>
 (function(){
 'use strict';
