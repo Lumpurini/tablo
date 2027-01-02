@@ -1,0 +1,91 @@
+/* Розділ фінансів (слово Ігоря 02.01): шість плиток за період, статті й операції в панелі. Видно лише з правом newfin; дані тільки в пам'яті вкладки:
+   нічого не пишемо в браузер, не передаємо Соломії та в зауваження. Плитка і панель беруть готові цифри звіту, тут лише показ */
+(function(){
+  var NF=null,BUSY=0,WHO='',OPS={},OB={},GAP='<div style="height:16px"></div>',KEY='nfin',TITLE='New Finmap';
+  function me(){var u=window.TABLO_USER;return u&&(u.actions||[]).indexOf('newfin')>=0?String(u.email||''):''}
+  function wipe(){NF=null;BUSY=0;OPS={};OB={};S.nfm='';S.nfc=''}
+  function ok(){var w=me();if(w!==WHO){wipe();WHO=w}return !!w&&!!window.__tabloNewfin}
+  window.nfOK=ok;
+  function load(){if(NF||BUSY)return;var w=WHO;BUSY=1;window.__tabloNewfin().then(function(b){if(w!==WHO)return;NF=b;(b.months||[]).forEach(uaFix);BUSY=0;render()}).catch(function(){if(w!==WHO)return;NF={err:1};BUSY=0;render()})}
+  function opLoad(m,c){var k=m+'|'+c,w=WHO;if(OPS[k]||OB[k])return;OB[k]=1;window.__tabloNewfinOps(m,c).then(function(b){if(w!==WHO)return;OPS[k]=b;OB[k]=0;render()}).catch(function(){if(w!==WHO)return;OPS[k]={err:1};OB[k]=0;render()})}
+  function z(v){return v==null?'—':(v<=-.5?'−':'')+num(Math.abs(v))+' '+CUR}
+  function z2(v){return (v<0?'−':'')+nf(Math.abs(v),2)}
+  function p1(v){return v==null?'':(v<0?'−':'')+nf(Math.abs(v),1)+' %'}
+  function mo(m){return cap(mName(m))+(m.slice(0,4)===String(new Date().getFullYear())?'':' '+m.slice(0,4))}
+  function bad(m){return !m.complete}
+  function why(m){return m.complete?'':'У Finmap ще не заповнено'}
+  /* Період: один місяць або кілька підряд до останнього заповненого; «рік» з січня. Порівняння: такий самий відрізок перед ним, рік тому або вибраний місяць */
+  function done(){return NF.months.filter(function(m){return m.complete})[0]||NF.months[0]}
+  function at(k){return NF.months.filter(function(m){return m.month===k})[0]}
+  function back(k,n){return addM(k.slice(0,7),-n)+'-01'}
+  function span(k,n){var L=[];for(var i=0;i<n;i++){var m=at(back(k,i));if(!m)return null;L.push(m)}return L}
+  function name(L){var a=L[L.length-1].month,b=L[0].month;return L.length===1?mo(b):cap(mName(a))+(a.slice(0,4)===b.slice(0,4)?'':' '+a.slice(0,4))+' – '+mName(b)+' '+b.slice(0,4)}
+  function tag(L){var a=L[L.length-1].month,b=L[0].month,q=function(m){return cap(mName(m)).slice(0,3)};return (L.length===1?'':q(a)+(a.slice(0,4)===b.slice(0,4)?'':' '+a.slice(2,4))+'–')+q(b)+' '+b.slice(2,4)}
+  function art0(x){return [x.type,x.group,x.category].join('|')}
+  /* сума місяців: цифри звіту складаються, відсотки рахуються від складених продажів */
+  function agg(L){if(!L||!L.length)return null;var o={ms:L,name:name(L),tag:tag(L),complete:L.every(function(m){return m.complete}),sales:0,gross_profit:0,margin_after_variable:0,ebitda:0,income:0,cost:0,ua:0,uaz:0,C:{}};
+    L.forEach(function(m){if(m.ua){o.ua+=+m.ua.uah||0;if(m.ua.pln==null)o.uaz=null;else if(o.uaz!=null)o.uaz+=+m.ua.pln}['sales','gross_profit','margin_after_variable','ebitda'].forEach(function(f){o[f]+=+m[f]||0});(m.categories||[]).forEach(function(x){if(!x.in_report)return;o[x.type==='income'?'income':'cost']+=+x.sum;var k=art0(x);o.C[k]=(o.C[k]||0)+(+x.sum)})});
+    o.p=function(f){return o.sales>0?100*o[f]/o.sales:null};return o}
+  function spans(){var k=done().month,y=+k.slice(5,7);return [[3,'Останні 3 місяці'],[6,'Останні 6 місяців'],[y,'З початку '+k.slice(0,4)+' року','y']].filter(function(x){return x[0]>1&&span(k,x[0])}).map(function(x){return {k:x[2]||String(x[0]),n:x[0],t:x[1]}})}
+  function cur(){var q=spans().filter(function(x){return x.k===S.nfm})[0];return agg(q?span(done().month,q.n):[at(S.nfm)||done()])}
+  function cmps(c){var k=c.ms[0].month,n=c.ms.length,R=[],U={},p=span(back(k,n),n),y=span(back(k,12),n);
+    if(p){R.push({k:'p',L:p});U[p[0].month]=1}if(y&&!U[y[0].month]){R.push({k:'y',L:y});U[y[0].month]=1}
+    if(n===1)NF.months.forEach(function(m){if(m.month!==k&&!U[m.month])R.push({k:m.month,L:[m]})});return R}
+  function prev(c){if(S.nfc==='no')return null;var R=cmps(c),q=R.filter(function(x){return x.k===S.nfc})[0]||R.filter(function(x){return x.k==='p'})[0];return q?agg(q.L):null}
+  var K={sales:['Продажі','sales',0],gross:['Валовий прибуток','gross_profit',1],margin:['Маржа після змінних витрат','margin_after_variable',1,'Маржа'],cost:['Витрати','cost',1],ebitda:['Звіт про прибуток','ebitda',1,'EBITDA'],ua:['Передано з України','ua',0]};
+  function val(m,f){return f==='ua'?(m.ua?+m.ua.uah:0):f==='cost'?(m.categories||[]).reduce(function(t,x){return t+(x.in_report&&x.type==='expense'?+x.sum:0)},0):m[f]}
+  /* різниця: у відсотках, а де було чи стало від'ємне, у грошах; для витрат зростання погане */
+  function diff(v,b,inv){var d=v-b,t=b>0&&v>=0?nf(Math.abs(d)/b*100,Math.abs(d)/b<.1?1:0)+' %':num(Math.abs(d))+' '+CUR;if(Math.abs(d)<.5)return '<span class="pill na">0 %</span>';return '<span class="pill '+((d>0)!==!!inv?'up':'down')+'">'+(d>0?'+':'−')+t+'</span>'}
+  /* гривні, оплачені з України: усе, що вийшло з гривневої каси; не залишок і до грошей на рахунках не входить */
+  function uh(v){return (v<=-.5?'−':'')+num(Math.abs(v))+' ₴'}
+  function bars(k,c){var L=NF.months.slice(0,Math.max(6,Math.min(12,NF.months.indexOf(c.ms[c.ms.length-1])+1))).reverse(),f=K[k][1],V=L.map(function(m){return val(m,f)}).concat([0]),hi=Math.max.apply(null,V),lo=Math.min.apply(null,V),r=(hi-lo)||1;
+    return '<div class="nfb'+(L.length>6?' x':'')+'">'+L.map(function(m){var v=val(m,f),h=Math.max(2,Math.abs(v)/r*100),b=v<0?(-lo/r*100-h):(-lo/r*100);return '<div class="'+(c.ms.indexOf(m)>=0?'on':'')+(bad(m)?' q':'')+'"'+tipAttr(mo(m.month),[[K[k][3]||K[k][0],k==='ua'?uh(v):z(v),'']],why(m))+'><p><i class="'+(v<0?'n':'')+'" style="height:'+h.toFixed(1)+'%;bottom:'+Math.max(0,b).toFixed(1)+'%"></i></p><span>'+cap(mName(m.month)).slice(0,3)+'</span></div>'}).join('')+'</div>'}
+  function tile(k,c,b){var a=K[k],v=c[a[1]],s=(b&&!bad(c)&&!bad(b)?diff(v,b[a[1]],k==='cost'):'')+(a[2]?'<span>'+p1(c.p(a[1]))+' від продажів</span>':'');
+    return '<div class="card nft" data-pn="n:'+k+'" tabindex="0"><div class="nfh">'+(a[3]||a[0])+'</div><div class="nfv'+(v<0?' neg':'')+'">'+z(v)+'</div><div class="nfs">'+(s||'&nbsp;')+'</div>'+bars(k,c)+'</div>'}
+  /* частину документів Діловода Finmap може ще не мати: показуємо її окремим рядком, злотих для такого місяця немає */
+  function uaFix(m){var u=m.ua;if(!u||u.fix)return;u.fix=1;var I=u.items=u.items||[],d=+u.uah-I.reduce(function(t,x){return t+(+x.uah)},0);if(Math.abs(d)>=1){u.pln=null;I.push({category:'Ще не рознесено у Finmap',uah:d,pln:null})}}
+  function uaTile(c,b){if(!NF.months.some(function(m){return m.ua}))return '';return '<div class="card nft nfua" data-pn="n:ua" tabindex="0"><div><div class="nfh">Передано з України</div><div class="nfv">'+uh(c.ua)+'</div><div class="nfs">'+(b&&!bad(c)&&!bad(b)?diff(c.ua,b.ua).replace(CUR,'₴').replace(/pill (up|down)/,'pill na'):'')+(c.uaz==null?'':'<span>≈ '+z(c.uaz)+'</span>')+'</div></div>'+bars('ua',c)+'</div>'}
+  function uaBody(c){var U={},L=[];c.ms.forEach(function(m){((m.ua||{}).items||[]).forEach(function(x){var q=U[x.category];if(!q)L.push(q=U[x.category]={n:x.category,u:0,p:0});q.u+=+x.uah;if(x.pln==null)q.p=null;else if(q.p!=null)q.p+=+x.pln})});L.sort(function(p,q){return q.u-p.u});
+    var row=function(t,u,p,k,s){return '<tr'+(k?' class="'+k+'"':'')+'><td>'+t+(s?'<div class="mut">'+s+'</div>':'')+'</td><td class="r">'+uh(u)+'</td><td class="r mut">'+z(p)+'</td></tr>'};
+    return '<div class="card"><h3>'+c.name+'</h3><table class="pnt"><tbody>'+L.map(function(x){return row(esc(x.n),x.u,x.p)}).join('')+row('Разом',c.ua,c.uaz,'on')+'</tbody></table></div>'+GAP+'<div class="card"><h3>За місяцями</h3><table class="pnt"><tbody>'+NF.months.map(function(m){var u=m.ua;return row(mo(m.month),u?+u.uah:0,u?u.pln:0,c.ms.indexOf(m)>=0?'on':'',u&&!u.closed?'Місяць ще не закрито':'')}).join('')+'</tbody></table></div>'}
+  function asof(){var t=NF.money.as_of?new Date(NF.money.as_of):null;return t&&!isNaN(t)?t.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',timeZone:CFG.tz})+', '+t.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',timeZone:CFG.tz}):''}
+  /* банківські рахунки одним рядком, решта поіменно: з чого складається сума */
+  function money(){var q=NF.money,L=[['Банк',q.bank_pln]].concat(NF.accounts.filter(function(a){return a.in_money&&!a.bank&&Math.abs(a.balance_pln)>=.5}).map(function(a){return [a.account,a.balance_pln]}));return '<div class="card nft" data-pn="n:money" tabindex="0"><div class="nfh">Гроші на рахунках <span class="pill na">оцінка</span></div><div class="nfv'+(q.all_pln<0?' neg':'')+'">'+z(q.all_pln)+'</div><div class="nfl">'+L.map(function(x){return '<div><span>'+esc(x[0])+'</span><b>'+z(x[1])+'</b></div>'}).join('')+'</div><div class="nfs nfa">Станом на '+asof()+'</div></div>'}
+  window.pageNewfin=function(){if(!ok())return '<div class="card"><div class="mut">Немає доступу до цього розділу.</div></div>';load();
+    if(!NF||NF.err)return '<div class="card"><div class="mut">'+(NF?'Не вдалося отримати дані. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div>';
+    if(!NF.months.length)return '<div class="card"><div class="mut">Даних ще немає.</div></div>';
+    var c=cur(),b=prev(c),w=why(c)||(b?why(b):''),ct=(NF.meta||{}).control||{},R=cmps(c);
+    return '<div class="gbar">'+dd('',c.ms.length>1?spans().filter(function(x){return x.k===S.nfm})[0].t:c.name,spans().map(function(x){return {t:x.t,on:x.k===S.nfm,set:'nfm='+x.k}}).concat(NF.months.map(function(m){return {t:mo(m.month),s:why(m),on:c.ms.length===1&&m===c.ms[0],set:'nfm='+m.month}})))+
+      (R.length?dd('Порівняти',b?b.name:'ні',R.map(function(x){return {t:name(x.L),s:x.L.every(function(m){return m.complete})?'':'У Finmap ще не заповнено',on:!!b&&b.ms[0]===x.L[0],set:'nfc='+x.k}}).concat([{t:'Не порівнювати',on:!b,set:'nfc=no'}])):'')+
+      '<button class="nfp" type="button" data-pn="n:ebitda">Звіт за статтями</button>'+(w?'<span class="pill wa nfw">'+w+'</span>':'')+(ct.ok===false?'<span class="pill down nfw">Звірка з контрольними цифрами не сходиться</span>':'')+'</div>'+
+      '<div class="nfx nfz"><div class="nfg">'+tile('sales',c,b)+tile('gross',c,b)+tile('margin',c,b)+tile('cost',c,b)+tile('ebitda',c,b)+money()+uaTile(c,b)+'</div></div>'};
+  /* в адресі сторінки лише місяць і номер статті в загальному переліку, без назв */
+  function list(){if(NF.A)return NF.A;var U={},L=[];NF.months.forEach(function(m){(m.categories||[]).forEach(function(x){var k=art0(x);if(x.in_report&&!U[k]){U[k]=1;L.push(x)}})});return NF.A=L}
+  function art(id){return NF&&NF.months?list()[+id.split('|').pop()]:null}
+  function cell(v,inv){return Math.abs(v)<.5?'<td class="r mut nfd">0</td>':'<td class="r nfd '+((v>0)!==!!inv?'nfu':'nfn1')+'">'+(v>0?'+':'−')+num(Math.abs(v))+'</td>'}
+  function line(t,v,w,o){o=o||{};return '<tr'+(o.cls?' class="'+o.cls+'"':'')+(o.pn?' data-pn="'+o.pn+'" tabindex="0"':'')+'><td>'+t+'</td><td class="r">'+z(v)+'</td>'+(w==null?'':'<td class="r mut nfo1">'+z(w)+'</td>'+cell(v-w,o.inv))+'</tr>'}
+  function head(c,b){return '<thead><tr><th></th><th class="r">'+c.tag+'</th>'+(b?'<th class="r nfo1">'+b.tag+'</th><th class="r">Різниця</th>':'')+'</tr></thead>'}
+  /* статті за групами: вибраний період поруч із тим, з яким порівнюємо; pos: витрати додатними числами */
+  function groups(T,c,b,pos){var G=[];T.forEach(function(x){var k=art0(x),e=(x.type==='income'||pos)?1:-1,v=e*(c.C[k]||0),w=b?e*(b.C[k]||0):null;if(!v&&!w)return;var g=G.filter(function(y){return y.n===x.group&&y.y===x.type})[0];if(!g)G.push(g={n:x.group,y:x.type,L:[],v:0,w:0});g.L.push([x,v,w]);g.v+=v;g.w+=w||0});
+    G.forEach(function(g){g.L.sort(function(p,q){return Math.abs(q[1])-Math.abs(p[1])})});G.sort(function(p,q){return p.y===q.y?Math.abs(q.v)-Math.abs(p.v):p.y==='income'?-1:1});
+    return G.map(function(g){return (g.L.length===1&&g.L[0][0].category===g.n?'':line(esc(g.n),g.v,b?g.w:null,{cls:'nfgr',inv:pos}))+g.L.map(function(x){var n=list().indexOf(x[0]);return line(esc(x[0].category),x[1],x[2],{cls:'pnr',pn:'n:'+(c.ms.length===1&&x[1]?'o|'+c.ms[0].month:'a')+'|'+n,inv:pos})}).join('')}).join('')}
+  function months(k){var a=K[k];return '<div class="card"><h3>За місяцями</h3><table class="pnt"><tbody>'+NF.months.map(function(m){var v=val(m,a[1]);return '<tr'+(bad(m)?' class="nfq"':'')+'><td>'+mo(m.month)+(why(m)?'<div class="mut">'+why(m)+'</div>':'')+'</td>'+(a[2]?'<td class="r mut">'+(m.sales>0?p1(100*v/m.sales):'')+'</td>':'')+'<td class="r"><b>'+z(v)+'</b></td></tr>'}).join('')+'</tbody></table></div>'}
+  function artMonths(x,n,sel){var k=art0(x);return '<div class="card"><h3>За місяцями</h3><table class="pnt nfc"><tbody>'+NF.months.map(function(m){var q=(m.categories||[]).filter(function(y){return art0(y)===k})[0],v=q?+q.sum:0;return '<tr class="'+(v?'pnr':'')+(sel.indexOf(m)>=0?' on':'')+(bad(m)?' nfq':'')+'"'+(v?' data-pn="n:o|'+m.month+'|'+n+'" tabindex="0"':'')+'><td>'+mo(m.month)+'</td><td class="r">'+z(v)+'</td></tr>'}).join('')+'</tbody></table></div>'}
+  window.nfTitle=function(id){return id==='money'?'Гроші на рахунках':/^[oa]\|/.test(id)?esc((art(id)||{}).category||'Деталі'):K[id]?K[id][0]:'Деталі'};
+  window.nfBody=function(id){return '<div class="nfx">'+(S.tab===KEY?body(id):'')+'</div>'};
+  function body(id){if(!ok()||!NF||NF.err||!NF.months.length)return '<div class="card"><div class="mut">Дані ще завантажуються.</div></div>';
+    if(id==='money')return '<div class="mut nfn">Станом на '+asof()+'. Валютні рахунки перераховано за курсом Finmap, тому сума є оцінкою.</div><div class="card"><table class="pnt"><thead><tr><th>Рахунок</th><th class="r">Залишок</th><th class="r">'+CUR+'</th></tr></thead><tbody>'+NF.accounts.map(function(a){return '<tr'+(a.in_money?'':' class="nfq"')+'><td>'+esc(a.account)+(a.in_money?'':'<div class="mut">до суми не входить</div>')+'</td><td class="r">'+z2(a.balance)+' '+esc(a.currency)+'</td><td class="r"><b>'+(a.estimate?'≈ ':'')+(a.balance_pln<=-.5?'−':'')+num(Math.abs(a.balance_pln))+'</b></td></tr>'}).join('')+'<tr class="on"><td>Разом</td><td></td><td class="r">'+z(NF.money.all_pln)+'</td></tr></tbody></table></div>';
+    if(/^a\|/.test(id)){var y=art(id);return y?artMonths(y,+id.slice(2),cur().ms):''}
+    if(/^o\|/.test(id)){var q=art(id),m=id.split('|')[1],c=q&&q.category;if(!c||!at(m))return '';var O=OPS[m+'|'+c];if(!O){opLoad(m,c);return '<div class="card"><div class="mut">Завантаження…</div></div>'}if(O.err)return '<div class="card"><div class="mut">Не вдалося отримати операції. Відкрийте панель за хвилину.</div></div>';
+      var t=0;O.lines.forEach(function(x){t+=x.type==='income'?+x.sum_pln:-x.sum_pln});
+      return '<div class="mut nfn">'+mo(m)+', '+num(O.lines.length)+' '+plu(O.lines.length,'рядок','рядки','рядків')+'</div><div class="card"><table class="pnt nfo"><tbody>'+O.lines.map(function(x){var s=x.type==='income'?+x.sum_pln:-x.sum_pln;return '<tr><td class="mut">'+dm(x.accrual_day)+'</td><td>'+esc(x.counterparty||x.comment||x.account||'Без опису')+(x.counterparty&&x.comment?'<div class="mut">'+esc(x.comment)+'</div>':'')+(x.channel?'<div class="mut">'+esc(x.channel)+'</div>':'')+'</td><td class="r"><b>'+z2(s)+'</b>'+(x.currency&&x.currency!=='PLN'?'<div class="mut">'+z2(+x.sum)+' '+esc(x.currency)+'</div>':'')+'</td></tr>'}).join('')+'<tr class="on"><td></td><td>Разом, '+CUR+'</td><td class="r">'+z2(t)+'</td></tr></tbody></table></div>'+GAP+artMonths(q,+id.split('|')[2],[at(m)])}
+    if(!K[id])return '';if(id==='ua')return uaBody(cur());var c0=cur(),b0=prev(c0),w=why(c0)||(b0?why(b0):''),A=list(),pick=function(f){return A.filter(f)},inc=function(x){return x.type==='income'},tot=function(t,f,i){return line(t,c0[f],b0?b0[f]:null,{cls:'on',inv:i})};
+    var B=id==='ebitda'?groups(pick(inc),c0,b0)+tot('Усі доходи','income')+groups(pick(function(x){return !inc(x)}),c0,b0,1)+tot('Усі витрати','cost',1)+tot('Валовий прибуток','gross_profit')+tot('Маржа після змінних витрат','margin_after_variable')+tot('EBITDA','ebitda'):
+      id==='cost'?groups(pick(function(x){return !inc(x)}),c0,b0,1)+tot('Витрати','cost',1):groups(pick(function(x){return id==='sales'?x.category==='Продажі':id==='gross'?x.in_gross:x.in_margin}),c0,b0)+tot(K[id][0],K[id][1]);
+    return (w?'<div class="nfn"><span class="pill wa nfw">'+w+'</span></div>':'')+'<div class="card"><h3>'+c0.name+'</h3><table class="pnt nfc nft2">'+head(c0,b0)+'<tbody>'+B+'</tbody></table></div>'+GAP+months(id)}
+  /* у розділі немає ні помічниці, ні зауважень; відкрита розмова завершується до показу цифр */
+  var R0=render;render=function(){var on=S.tab===KEY&&!S.card;if(on&&!ok()){S.tab='sales';on=false}
+    if(on&&window.__helper&&window.__helper.state.st!=='off')window.__helper.stop();document.body.classList.toggle('nfon',on);return R0.apply(this,arguments)};
+  window.addEventListener('tablo-user',ok);
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-auth="out"],[data-lg="out"]')){wipe();WHO='';if(S.tab===KEY){var a=document.getElementById('app'),p=document.querySelector('#pnl .pnlb');if(a)a.innerHTML='';if(p)p.innerHTML='';S.tab='sales'}}},true);
+})();

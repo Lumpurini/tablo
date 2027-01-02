@@ -171,7 +171,7 @@
         var ic='<svg class="tbi" viewBox="0 0 16 16" aria-label="таблиця"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 6.2h13M6 6.2v7.3"/></svg>',pl=h.querySelector('.pill,.altm');if(pl)pl.insertAdjacentHTML('beforebegin',ic);else h.insertAdjacentHTML('beforeend',ic)})});
     /* рядки, які відкривають розбір: дрібні цифри є в розборі */
     each('.hbr[data-go] .hbv .mut, .hbr[data-go]>span:first-child>span, .kb[data-go] .kbh .mut, .kb[data-pn] .kbh .mut, .pnk>div:first-child>.mut, .aqr.go .aqn small',function(x){x.remove()})}
-  function draw(){var e=box();document.body.classList.toggle('pnopen',!!PN);e.classList.toggle('on',!!PN);e.classList.toggle('full',!!PN&&FULL);if(!PN)return;
+  function draw(){var e=box();/* панелі закритого розділу живуть лише в ньому, навіть якщо їх відкривають посиланням */if(PN&&(/^t:nfin/.test(PN)||/^n:/.test(PN)&&(S.tab!=='nfin'||S.card))){PN=null;FULL=false}HIST=HIST.filter(function(h){return S.tab==='nfin'||!/^(n:|t:nfin)/.test(h[0]||'')});document.body.classList.toggle('pnopen',!!PN);e.classList.toggle('on',!!PN);e.classList.toggle('full',!!PN&&FULL);if(!PN){if(e.querySelector('.nfx'))e.innerHTML='';return}
     var ty=PN.charAt(0),id=PN.slice(2),t='',body='';
     try{if(ty==='k'){t=KT[+id][1];body=kpiBody(+id)}
       else if(ty==='a'){t=esc(id.slice(id.indexOf('|')+1));body=aqBody(id)}
@@ -179,6 +179,7 @@
         try{var pf=(window.__tabloPages||{})[id],pb=pf?pf():'';body=(GBAR[id]&&PK()!==mpk?gBar():'')+pb}finally{S.tab=kt;S.card=kc2;GX=kg}}
       else if(ty==='u'){t=esc(id);body=ueBody(id)}
       else if(ty==='y'){t=esc(id);body=YC[S.tab+'|'+id]||(PNB.hasOwnProperty(id)?PNB[id]:'')||'<div class="card"><div class="mut">Дані ще завантажуються.</div></div>'}
+      else if(ty==='n'){t=nfTitle(id);body=nfBody(id)}
       else if(ty==='j'){t=ctTitle(id);body=ctBody(id)}
       else if(ty==='m'){t=prTitle(id);body=prBody(id)}
       else if(ty==='z'){var zi=(typeof ST!=='undefined'&&ST?ST.items||[]:[]).filter(function(i){return i.sku===id})[0];t=esc(zi?(zi.name||zi.title||zi.sku):id);body=stBody(id)}
@@ -202,11 +203,11 @@
     if(S.tab==='deliv'){if(typeof DT==='undefined'||!DT)return;var dc=document.querySelector('#app .grid.rks>.card');if(dc&&((DT.check||{}).orders||[]).length){dc.setAttribute('data-pn','d:all');dc.classList.add('pnc')}
       Array.prototype.forEach.call(document.querySelectorAll('#app .kb[data-dfs]'),function(k){k.setAttribute('data-pn','f:'+k.getAttribute('data-dfs'));k.classList.add('pnk')});return}
     if(S.tab!=='sales')return;Array.prototype.forEach.call(document.querySelectorAll('#app .grid.rks>.card'),function(c,i){if(i<3){c.setAttribute('data-pn','k:'+i);c.classList.add('pnc')}})}
-  function dataPage(){return !S.card&&['sal','acq','tov','unit','dlv','eur','alr'].indexOf(secOf())>=0&&['order','whatif','thr'].indexOf(S.tab)<0}
+  function dataPage(){return !S.card&&['sal','acq','tov','unit','dlv','eur','alr','nfn'].indexOf(secOf())>=0&&['order','whatif','thr'].indexOf(S.tab)<0}
   var R1=render;render=function(){var r=R1.apply(this,arguments);try{if(PN&&(S.card||S.tab!==TAB0||!(dataPage()||(S.tab==='order'&&PN.charAt(0)==='o'&&OR)||((S.tab==='ctest'||S.tab==='cnova')&&PN.charAt(0)==='j'&&CT)||(S.tab==='prices'&&PN.charAt(0)==='m')))){PN=null;HIST=[];FULL=false}TAB0=S.tab;mark();if(dataPage())strip();draw()}catch(e){}return r};
   document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
     var b=t.closest('[data-pn]');
-    if(b){var v=b.getAttribute('data-pn');e.stopPropagation();e.preventDefault();if(v==='close'){PN=null;FULL=false;HIST=[]}else if(v==='back'){var hb=HIST.pop();PN=hb[0];PNT=hb[1]}else if(v==='full')FULL=!FULL;else{if(v==='o:')return;if(PN===v&&!b.closest('#pnl')){PN=null;FULL=false;HIST=[]}else if(PN!==v){if(PN&&b.closest('.pnlb')&&/^[yz]:/.test(v))HIST.push([PN,PNT]);else HIST=[];PN=v;PNT=v.charAt(0)==='x'?(SEC[+v.slice(2)]||{}).t||'':'';var o=el&&el.querySelector('.pnlb');if(o)o.scrollTop=0}}draw();return}
+    if(b){var v=b.getAttribute('data-pn');e.stopPropagation();e.preventDefault();if(v==='close'){PN=null;FULL=false;HIST=[]}else if(v==='back'){var hb=HIST.pop();PN=hb[0];PNT=hb[1]}else if(v==='full')FULL=!FULL;else{if(v==='o:')return;if(PN===v&&!b.closest('#pnl')){PN=null;FULL=false;HIST=[]}else if(PN!==v){if(PN&&b.closest('.pnlb')&&/^[yzn]:/.test(v))HIST.push([PN,PNT]);else HIST=[];PN=v;PNT=v.charAt(0)==='x'?(SEC[+v.slice(2)]||{}).t||'':'';var o=el&&el.querySelector('.pnlb');if(o)o.scrollTop=0}}draw();return}
     var g=t.closest('[data-go^="card=p:"],[data-go^="card=c:"],[data-go^="card=s:"],[data-go^="card=q:"]'),inp=!!t.closest('#pnl');
     /* базове правило Ігоря 19.12: посилання на іншу сторінку з блоку чи з панелі відкриває її шаром у панелі; меню й хлібні крихти ведуть як завжди */
     var gt=!g&&t.closest('[data-go^="tab="]');

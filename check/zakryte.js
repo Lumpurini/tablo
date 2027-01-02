@@ -1,0 +1,38 @@
+// Закритий розділ (nfin): без права його не видно й даних ніхто не просить; нічого не йде до Соломії, у зауваження, в адресу чи пам'ять браузера. node check/zakryte.js
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
+const FIX = 'window.__FIX=' + fs.readFileSync(path.join(__dirname, 'data.json')) + ';' + fs.readFileSync(path.join(__dirname, 'zamina.js')) + ";window.__N=0;['__tabloNewfin','__tabloNewfinOps'].forEach(function(k){var f=window[k];window[k]=function(){window.__N++;return f.apply(this,arguments)}});";
+const bad = [], say = (ok, m) => { if (!ok) bad.push(m); };
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const open = async extra => { const p = await (await b.newContext({ viewport: { width: 1400, height: 900 } })).newPage(); await p.route('**/*', r => { const u = r.request().url(); if (/\/data(-proba)?\.js/.test(u)) return r.fulfill({ contentType: 'text/javascript', body: FIX + extra }); return u.startsWith('file:') ? r.continue() : r.abort(); }); await p.goto('file://' + R + '/index.html#tab=nfin'); await p.waitForTimeout(1300); return p; };
+  const p = await open("window.TABLO_USER.actions=['calc'];"); // адміністратор без права
+  const z0 = await p.evaluate(() => [/New Finmap|EBITDA/.test(document.body.innerText), window.__N, document.querySelector("#app h1").innerText]); say(!z0[0] && !z0[1] && /Продажі/.test(z0[2]), "без права розділ видно або дані запитано: " + z0);
+  const q = await open('');
+  say(await q.evaluate(() => /New Finmap/.test(document.querySelector('#side').innerText) && /EBITDA/.test(document.querySelector('#app').innerText)), 'з правом розділ не відкрився');
+  const names = await q.evaluate(async () => {
+    const out = [], H = window.__helper; for (const k of ['margin', 'ebitda']) { const e = document.querySelector('[data-pn="n:' + k + '"]'); e.click(); await new Promise(r => setTimeout(r, 200));
+      out.push(H.screen(true), H.screen(false), H.names().join()); for (const [t, a] of [['read_screen', {}], ['open_panel', { name: 'EBITDA' }], ['open_panel', { name: 'немає' }], ['expand_panel', {}], ['close_panel', {}]]) out.push(await H.tools[t](a)); }
+    document.querySelector('[data-pn="n:margin"]').click(); await new Promise(r => setTimeout(r, 200)); const row = [...document.querySelectorAll('#pnl .pnr')].pop(); const nm = row.innerText; row.click(); await new Promise(r => setTimeout(r, 500));
+    return { ai: out.join('\n'), hash: decodeURIComponent(location.hash), nm, pan: document.querySelector('#pnl').innerText, store: JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }), fb: [...document.querySelectorAll('#fbb,#fbk,#hlp')].some(e => e.offsetHeight) };
+  });
+  say(!/EBITDA|Продаж|Маржа|прибуток|рахунк|Стаття|\d{3}/i.test(names.ai), 'Соломія отримала вміст: ' + names.ai.slice(0, 200));
+  say(/Опис 1/.test(names.pan), 'операції не відкрились'); say(/pn=n:o\|\d{4}-\d\d-\d\d\|\d+/.test(names.hash) && !/[а-яіїє]/i.test(names.hash), 'назва в адресі: ' + names.hash);
+  say(!/Контрагент|Стаття|gross_profit/.test(names.store), 'дані в пам’яті браузера'); say(!names.fb, 'видно помічницю чи зауваження');
+  // суми за три місяці й порівняння з попередніми трьома сходяться з рядками статей
+  const sum = await q.evaluate(async () => {
+    const w = () => new Promise(r => setTimeout(r, 300)), n = e => +e.textContent.replace('−', '-').replace(/[^\d-]/g, ''), M = window.__FIX.calls.__tabloNewfin.months, t = (L, y) => L.reduce((s, m) => s + m.categories.filter(x => x.in_report && x.type === y).reduce((a, x) => a + x.sum, 0), 0);
+    document.querySelector('[data-set="nfm=3"]').click(); await w(); document.querySelector('.nfp').click(); await w();
+    const R = [...document.querySelectorAll('#pnl .nft2 tr.on')], A = M.slice(1, 4), B = M.slice(4, 7), want = [[t(A, 'income'), t(B, 'income')], [t(A, 'expense'), t(B, 'expense')]];
+    const got = [0, 1].map(i => [n(R[i].children[1]), n(R[i].children[2])]), e = R[R.length - 1]; want.push([want[0][0] - want[1][0], want[0][1] - want[1][1]]); got.push([n(e.children[1]), n(e.children[2])]); document.querySelector('#app [data-set="nfm=' + M[1].month + '"]').click(); await w(); return [JSON.stringify(got), JSON.stringify(want)];
+  }); say(sum[0] === sum[1], 'звіт за три місяці не сходиться: ' + sum);
+  const back = await q.evaluate(async () => { document.querySelector('#side [data-go="tab=sales"]').click(); await new Promise(r => setTimeout(r, 600)); return { left: !!document.querySelector('.nfx'), ai: await window.__helper.tools.read_screen({}), hlp: !!document.querySelector('#fbb') && document.querySelector('#fbb').offsetHeight > 0 }; });
+  say(!back.left, 'дані розділу лишились на сторінці після виходу з нього'); say(/Продажі/.test(back.ai) && back.hlp, 'після виходу Соломія не працює: ' + back.hlp + ' ' + back.ai.slice(0, 200));
+  for (const h of ['tab=sales&pn=t:nfin', 'tab=sales&pn=n:ebitda', 'tab=funnel&pn=n:money&pf=1', 'tab=sales&pn=n:o|2026-11-01|1', 'tab=nfin&pn=t:nfin', 'tab=nfin&card=p:SKU-001&pn=n:ebitda']) {
+    const z = await q.evaluate(async h => { location.hash = '#tab=nfin'; await new Promise(r => setTimeout(r, 300)); location.hash = '#' + h; await new Promise(r => setTimeout(r, 500)); const p = document.querySelector('#pnl.on'), H = window.__helper; return { pan: p ? p.innerText : '', ai: [H.screen(true), H.names().join(), await H.tools.read_screen({}), /tab=nfin$/.test(h) ? '' : await H.tools.open_panel({ name: 'EBITDA' })].join(' ') }; }, h);
+    say(!/EBITDA|Стаття|Валовий|Рахунок 1/.test(z.pan), 'панель відкрилась поза розділом: ' + h); say(!/EBITDA[^»]*\d|Стаття|Валовий прибуток|Рахунок 1/.test(z.ai), 'Соломія читає через адресу: ' + h); }
+  await q.goto('file://' + R + '/index.html#tab=sales&pn=' + encodeURIComponent('t:nfin')); await q.reload(); await q.waitForTimeout(1300);
+  say(await q.evaluate(() => !/EBITDA/.test(document.body.innerText)), 'розділ відкрився в панелі за посиланням');
+  await q.evaluate(() => { window.TABLO_USER = { email: 'other@example.com', actions: [] }; window.dispatchEvent(new Event('tablo-user')); }); await q.waitForTimeout(400);
+  say(await q.evaluate(() => !/EBITDA|Контрагент/.test(document.querySelector('#app').innerText + (document.querySelector('#pnl') || {}).innerText) && !/New Finmap/.test(document.querySelector('#side').innerText)), 'дані лишились після зміни людини');
+  await b.close(); console.log(bad.map(x => '✗ ' + x).join('\n') + (bad.length ? '\nНЕ ПУБЛІКУВАТИ' : 'УСЕ ДОБРЕ · закритий розділ')); process.exit(bad.length ? 1 : 0);
+})();

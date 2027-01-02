@@ -258,6 +258,9 @@
 
   // Вік і стать відвідувачів сайту, усі місяці (tablo_site_audience, лише читання).
   window.__tabloSiteAudience = function () { return rpcJ('tablo_site_audience', {}).then(function (b) { if (b && b.months) return b; throw new Error('site_audience'); }); };
+  // Розділ фінансів: лише для людей з окремим правом, база відмовляє решті.
+  window.__tabloNewfin = function () { return rpcJ('tablo_newfin', {}).then(function (b) { if (b && b.months) return b; throw new Error('newfin'); }); };
+  window.__tabloNewfinOps = function (m, c) { return rpcJ('tablo_newfin_operations', { p_month: m, p_category: c }).then(function (b) { if (b && b.lines) return b; throw new Error('newfin'); }); };
   window.__tabloAudience = function (from, to) { return rpcJ('tablo_ad_audience', { p_from: from || null, p_to: to || null }); };
   window.__tabloRetention = function (from, to) { return rpcJ('tablo_ad_retention', { p_from: from || null, p_to: to || null }); };
   window.__tabloSocialAccount = function (from, to) { return rpcJ('tablo_social_account', { p_from: from || null, p_to: to || null }); };
