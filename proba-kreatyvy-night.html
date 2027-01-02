@@ -4142,7 +4142,7 @@ function pageFree(){GX='';var r=gRange(),q=gPrev(),G=aqCalc(r),B=q?aqCalc(q):nul
         var ic='<svg class="tbi" viewBox="0 0 16 16" aria-label="таблиця"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 6.2h13M6 6.2v7.3"/></svg>',pl=h.querySelector('.pill,.altm');if(pl)pl.insertAdjacentHTML('beforebegin',ic);else h.insertAdjacentHTML('beforeend',ic)})});
     /* рядки, які відкривають розбір: дрібні цифри є в розборі */
     each('.hbr[data-go] .hbv .mut, .hbr[data-go]>span:first-child>span, .kb[data-go] .kbh .mut, .kb[data-pn] .kbh .mut, .pnk>div:first-child>.mut, .aqr.go .aqn small',function(x){x.remove()})}
-  function draw(){var e=box();document.body.classList.toggle('pnopen',!!PN);e.classList.toggle('on',!!PN);e.classList.toggle('full',!!PN&&FULL);if(!PN)return;
+  function draw(){var e=box();/* панелі закритого розділу живуть лише в ньому, навіть якщо їх відкривають посиланням */if(PN&&(/^t:nfin/.test(PN)||/^n:/.test(PN)&&(S.tab!=='nfin'||S.card))){PN=null;FULL=false}HIST=HIST.filter(function(h){return S.tab==='nfin'||!/^(n:|t:nfin)/.test(h[0]||'')});document.body.classList.toggle('pnopen',!!PN);e.classList.toggle('on',!!PN);e.classList.toggle('full',!!PN&&FULL);if(!PN){if(e.querySelector('.nfx'))e.innerHTML='';return}
     var ty=PN.charAt(0),id=PN.slice(2),t='',body='';
     try{if(ty==='k'){t=KT[+id][1];body=kpiBody(+id)}
       else if(ty==='a'){t=esc(id.slice(id.indexOf('|')+1));body=aqBody(id)}
@@ -4557,7 +4557,7 @@ pageAlr4=function(){if(!window.__tabloAlertsBot)return pageAlr2();al3Load();
 var FB={open:false,view:'list',rows:null,err:'',files:[],text:'',busy:0,bad:0,app:''};
 try{FB.text=sessionStorage.getItem('fbText')||''}catch(e){}
 var FBS={'прийнято':['na','Прийнято'],'в роботі':['na','В роботі'],'потрібне підтвердження Ігоря':['wa','Чекає рішення Ігоря'],'виправлено':['up','Виправлено'],'закрито':['','Закрито']};
-function fbOn(){return !!window.__tabloFeedback&&S.tab!=='nfin'}
+function fbOn(){return !!window.__tabloFeedback}
 function fbApp(){return S.tab}
 function fbCtx(){var tb=TABS.filter(function(t){return t[0]===S.tab})[0]||[],p=document.querySelector('#pnl.on .pnlh b'),c={url:location.href.replace(/([?&#](?:access_token|refresh_token|code)=)[^&]*/g,'$1…'),version:document.lastModified,width:innerWidth,screen:tb[1]||fbApp()};
   c.is_app=tb[2]==='act';
@@ -4595,19 +4595,20 @@ function fbDraw(){if(FB.open&&FB.view==='log')fbSee();fbMarks();var e=document.g
     (!log?fbForm()+(FB.ok?'<p class="fbk" role="status">Дякуємо, надіслано. Відповідь буде в журналі.</p>':''):(FB.err?'<p class="fbe" role="alert">'+esc(FB.err)+'</p>':'')+
     (FB.rows===null?(FB.bad?'<p class="mut">Не вдалося отримати ваші зауваження.</p>':'<p class="mut">Завантаження…</p>'):FB.rows.filter(fbKeep).length?FB.rows.filter(fbKeep).map(fbRow).join(''):'<p class="mut">Відкритих зауважень немає.</p>'))+'</div>';
   e.querySelector('.fbl').scrollTop=sc;if(act){var n=document.getElementById(act);if(n){n.focus();if(sel)try{n.setSelectionRange(sel[0],sel[1])}catch(x){}}}}
-function fbLoad(){if(!fbOn())return;if(FB.app!==fbApp()){FB.app=fbApp();FB.rows=null}var k=FB.k=(FB.k||0)+1;return window.__tabloFeedback.list(fbApp()).then(function(b){if(k!==FB.k)return;var o=JSON.stringify(FB.rows);FB.rows=(b&&b.rows)||[];FB.bad=0;fbMarks();if(o!==JSON.stringify(FB.rows))fbDraw()}).catch(function(){if(k!==FB.k)return;FB.bad=1;if(FB.rows===null)fbDraw()})}
+function fbLoad(){if(!fbOn()||S.tab==='nfin')return;if(FB.app!==fbApp()){FB.app=fbApp();FB.rows=null}var k=FB.k=(FB.k||0)+1;return window.__tabloFeedback.list(fbApp()).then(function(b){if(k!==FB.k)return;var o=JSON.stringify(FB.rows);FB.rows=(b&&b.rows)||[];FB.bad=0;fbMarks();if(o!==JSON.stringify(FB.rows))fbDraw()}).catch(function(){if(k!==FB.k)return;FB.bad=1;if(FB.rows===null)fbDraw()})}
 /* список живий, доки вікно відкрите й вкладка видима */
 setInterval(function(){if(FB.open&&!document.hidden&&!FB.busy)fbLoad()},20000);
 function fbPic(f){return new Promise(function(ok,no){if(!/^image\//.test(f.type))return no();var u=URL.createObjectURL(f),i=new Image();i.onload=function(){var m=1600,q=.85,c=document.createElement('canvas'),d;do{var k=Math.min(1,m/Math.max(i.width,i.height));c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q).split(',')[1];m*=.8;q=Math.max(.6,q-.1)}while(d.length>7e5&&m>500);URL.revokeObjectURL(u);ok({name:(f.name||'skrinshot').replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data:d})};i.onerror=function(){URL.revokeObjectURL(u);no()};i.src=u})}
-function fbAdd(L){L=[].slice.call(L);var free=3-FB.files.length;FB.err=L.length>free?'Можна додати до трьох скриншотів.':'';Promise.all(L.slice(0,Math.max(0,free)).map(function(f){return fbPic(f).then(function(x){FB.files.push(x)},function(){FB.err='Цей файл не схожий на зображення.'})})).then(fbDraw)}
+function fbAdd(L){if(S.tab==='nfin')return;L=[].slice.call(L);var free=3-FB.files.length;FB.err=L.length>free?'Можна додати до трьох скриншотів.':'';Promise.all(L.slice(0,Math.max(0,free)).map(function(f){return fbPic(f).then(function(x){FB.files.push(x)},function(){FB.err='Цей файл не схожий на зображення.'})})).then(fbDraw)}
 function fbShow(q){var i=q.split('|'),z=document.getElementById('fbz');if(z)z.remove();z=document.createElement('div');z.id='fbz';z.setAttribute('data-fb','unpic');z.innerHTML='<p>Завантаження…</p>';document.body.appendChild(z);
   window.__tabloFeedback.file({id:+i[0]||i[0],file:+i[1]||i[1]}).then(function(f){if(!f||!/^image\/(jpeg|png|webp)$/.test(f.type)||!/^[A-Za-z0-9+\/=\s]+$/.test(f.data))throw 0;z.innerHTML='<img alt="Скриншот" src="data:'+f.type+';base64,'+f.data+'">'}).catch(function(){z.innerHTML='<p>Не вдалося відкрити скриншот.</p>'})}
 function fbErr(e){var m=e&&e.message||'';return 'Не надіслано, текст збережено. '+(/^[А-ЯІЇЄҐ]/.test(m)?m:'Спробуйте ще раз.')}
-function fbSend(){if(FB.busy||!FB.text.trim())return;FB.busy=1;FB.err='';FB.ok=0;var c=fbCtx();fbDraw();window.__tabloFeedback.create({app:fbApp(),screen:c.screen,context:c,text:FB.text.trim(),files:FB.files}).then(function(){FB.busy=0;FB.text='';FB.files=[];FB.ok=1;try{sessionStorage.removeItem('fbText')}catch(e){}fbDraw();return fbLoad()}).catch(function(e){FB.busy=0;FB.err=fbErr(e);fbDraw()})}
+function fbSend(){if(S.tab==='nfin'||FB.busy||!FB.text.trim())return;FB.busy=1;FB.err='';FB.ok=0;var c=fbCtx();fbDraw();window.__tabloFeedback.create({app:fbApp(),screen:c.screen,context:c,text:FB.text.trim(),files:FB.files}).then(function(){FB.busy=0;FB.text='';FB.files=[];FB.ok=1;try{sessionStorage.removeItem('fbText')}catch(e){}fbDraw();return fbLoad()}).catch(function(e){FB.busy=0;FB.err=fbErr(e);fbDraw()})}
 function fbReply(id,text,res){if(FB.busy)return;if(res!=='добре'&&!(text||'').trim()){var q=document.getElementById('fbq');if(q)q.focus();return}FB.busy=1;FB.err='';fbDraw();window.__tabloFeedback.reply({id:id,text:(text||'').trim()||null,result:res}).then(function(){FB.busy=0;if(FB.fresh)delete FB.fresh[id];if(res==='добре')FB.rows=(FB.rows||[]).filter(function(r){return r.id!==id});FB.no=FB.re=null;FB.q='';fbDraw();return fbLoad()}).catch(function(e){FB.busy=0;FB.err=fbErr(e);fbDraw()})}
 document.addEventListener('click',function(e){var x=e.target.closest;if(!x)return;var p=e.target.closest('[data-pn]');if(p&&!/^(close|full|back)$/.test(p.getAttribute('data-pn')))FB.pn=p.getAttribute('data-pn');
   if(FB.open)setTimeout(function(){var c=document.getElementById('fbc');if(!c)return;c.textContent=fbWhere(fbCtx());if(FB.app!==fbApp()){fbLoad();fbDraw()}},350);
   var b=e.target.closest('[data-fb]');if(!b||b.disabled)return;e.stopPropagation();var v=b.getAttribute('data-fb'),i=v.indexOf(':'),k=i<0?v:v.slice(0,i),q=i<0?'':v.slice(i+1),id=/^\d+$/.test(q)?+q:q;
+  if(S.tab==='nfin')return;
   if(k==='open'){if(FB.open){FB.open=false}else{FB.open=true;FB.fresh={};FB.view=fbWait()?'log':'form';FB.ok=0;FB.err='';fbLoad()}fbDraw();var t=document.getElementById('fbt');if(t)t.focus();return}
   if(k==='pic')return fbShow(q);if(k==='unpic'){var z=document.getElementById('fbz');if(z)z.remove();return}
   if(k==='v'){FB.view=q;FB.err='';FB.ok=0;if(q==='log')FB.fresh={}}else if(k==='rm')FB.files.splice(+q,1);else if(k==='send')return fbSend();
@@ -4877,20 +4878,21 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     if(!NF.months.length)return '<div class="card"><div class="mut">Даних ще немає.</div></div>';
     var c=cur(),w=why(c),ct=(NF.meta||{}).control||{};
     return '<div class="gbar">'+dd('',mo(c.month),NF.months.map(function(m){return {t:mo(m.month),s:why(m),on:m===c,set:'nfm='+m.month}}))+(w?'<span class="pill wa nfw">'+w+'</span>':'')+(ct.ok===false?'<span class="pill down nfw">Звірка з контрольними цифрами не сходиться</span>':'')+'</div>'+
-      '<div class="nfg">'+tile('sales',c)+tile('gross',c)+tile('margin',c)+tile('ebitda',c)+money()+'</div>'};
+      '<div class="nfg nfx">'+tile('sales',c)+tile('gross',c)+tile('margin',c)+tile('ebitda',c)+money()+'</div>'};
   /* в адресі сторінки лише місяць і номер рядка, без назв статей */
   function art(id){var q=id.split('|'),m=NF&&NF.months?NF.months.filter(function(y){return y.month===q[1]})[0]:null;return m&&(m.categories||[])[+q[2]]||null}
   function row(x,c){var v=x.type==='income'?x.sum:-x.sum;return '<tr class="pnr" data-pn="n:o|'+esc(c.month)+'|'+c.categories.indexOf(x)+'" tabindex="0"><td>'+esc(x.category)+'</td><td class="r">'+z(v)+'</td></tr>'}
   function months(k){var a=K[k];return '<div class="card"><h3>За місяцями</h3><table class="pnt"><tbody>'+NF.months.map(function(m){return '<tr'+(bad(m)?' class="nfq"':'')+'><td>'+mo(m.month)+(why(m)?'<div class="mut">'+why(m)+'</div>':'')+'</td>'+(a[2]?'<td class="r mut">'+p1(m[a[2]])+'</td>':'')+'<td class="r"><b>'+z(m[a[1]])+'</b></td></tr>'}).join('')+'</tbody></table></div>'}
   window.nfTitle=function(id){return id==='money'?'Гроші на рахунках':id.charAt(0)==='o'?esc((art(id)||{}).category||'Деталі'):K[id]?K[id][0]:'Деталі'};
-  window.nfBody=function(id){if(!ok()||!NF||NF.err||!NF.months.length)return '<div class="card"><div class="mut">Дані ще завантажуються.</div></div>';
+  window.nfBody=function(id){return '<div class="nfx">'+(S.tab===KEY?body(id):'')+'</div>'};
+  function body(id){if(!ok()||!NF||NF.err||!NF.months.length)return '<div class="card"><div class="mut">Дані ще завантажуються.</div></div>';
     if(id==='money')return '<div class="mut nfn">Станом на '+asof()+'. Валютні рахунки перераховано за курсом Finmap, тому сума є оцінкою.</div><div class="card"><table class="pnt"><thead><tr><th>Рахунок</th><th class="r">Залишок</th><th class="r">'+CUR+'</th></tr></thead><tbody>'+NF.accounts.map(function(a){return '<tr'+(a.in_money?'':' class="nfq"')+'><td>'+esc(a.account)+(a.in_money?'':'<div class="mut">до суми не входить</div>')+'</td><td class="r">'+z2(a.balance)+' '+esc(a.currency)+'</td><td class="r"><b>'+(a.estimate?'≈ ':'')+(a.balance_pln<=-.5?'−':'')+num(Math.abs(a.balance_pln))+'</b></td></tr>'}).join('')+'<tr class="on"><td>Разом</td><td></td><td class="r">'+z(NF.money.all_pln)+'</td></tr></tbody></table></div>';
     if(id.charAt(0)==='o'){var q=art(id),m=id.split('|')[1],c=q&&q.category;if(!c)return '';var O=OPS[m+'|'+c];if(!O){opLoad(m,c);return '<div class="card"><div class="mut">Завантаження…</div></div>'}if(O.err)return '<div class="card"><div class="mut">Не вдалося отримати операції. Відкрийте панель за хвилину.</div></div>';
       var t=0;O.lines.forEach(function(x){t+=x.type==='income'?+x.sum_pln:-x.sum_pln});
       return '<div class="mut nfn">'+mo(m)+', '+num(O.lines.length)+' '+plu(O.lines.length,'рядок','рядки','рядків')+'</div><div class="card"><table class="pnt nfo"><tbody>'+O.lines.map(function(x){var s=x.type==='income'?+x.sum_pln:-x.sum_pln;return '<tr><td class="mut">'+dm(x.accrual_day)+'</td><td>'+esc(x.counterparty||x.comment||x.account||'Без опису')+(x.counterparty&&x.comment?'<div class="mut">'+esc(x.comment)+'</div>':'')+(x.channel?'<div class="mut">'+esc(x.channel)+'</div>':'')+'</td><td class="r"><b>'+z2(s)+'</b>'+(x.currency&&x.currency!=='PLN'?'<div class="mut">'+z2(+x.sum)+' '+esc(x.currency)+'</div>':'')+'</td></tr>'}).join('')+'<tr class="on"><td></td><td>Разом, '+CUR+'</td><td class="r">'+z2(t)+'</td></tr></tbody></table></div>'}
     if(!K[id])return '';var c0=cur(),C=(c0.categories||[]).filter(function(x){return x.in_report}),T=id==='sales'?C.filter(function(x){return x.category==='Продажі'}):id==='gross'?C.filter(function(x){return x.in_gross}):id==='margin'?C.filter(function(x){return x.in_margin}):C;
     var G=[];T.forEach(function(x){var g=G.filter(function(y){return y.n===x.group})[0];if(!g)G.push(g={n:x.group,L:[],s:0});g.L.push(x);g.s+=x.type==='income'?+x.sum:-x.sum});
-    return (why(c0)?'<div class="nfn"><span class="pill wa nfw">'+why(c0)+'</span></div>':'')+'<div class="card"><h3>'+mo(c0.month)+'</h3><table class="pnt nfc"><tbody>'+G.map(function(g){return (g.L.length===1&&g.L[0].category===g.n?'':'<tr class="nfgr"><td>'+esc(g.n)+'</td><td class="r">'+z(g.s)+'</td></tr>')+g.L.map(function(x){return row(x,c0)}).join('')}).join('')+'<tr class="on"><td>'+K[id][0]+'</td><td class="r">'+z(c0[K[id][1]])+'</td></tr></tbody></table></div>'+GAP+months(id)};
+    return (why(c0)?'<div class="nfn"><span class="pill wa nfw">'+why(c0)+'</span></div>':'')+'<div class="card"><h3>'+mo(c0.month)+'</h3><table class="pnt nfc"><tbody>'+G.map(function(g){return (g.L.length===1&&g.L[0].category===g.n?'':'<tr class="nfgr"><td>'+esc(g.n)+'</td><td class="r">'+z(g.s)+'</td></tr>')+g.L.map(function(x){return row(x,c0)}).join('')}).join('')+'<tr class="on"><td>'+K[id][0]+'</td><td class="r">'+z(c0[K[id][1]])+'</td></tr></tbody></table></div>'+GAP+months(id)}
   /* у розділі немає ні помічниці, ні зауважень; відкрита розмова завершується до показу цифр */
   var R0=render;render=function(){var on=S.tab===KEY&&!S.card;if(on&&!ok()){S.tab='sales';on=false}
     if(on&&window.__helper&&window.__helper.state.st!=='off')window.__helper.stop();document.body.classList.toggle('nfon',on);return R0.apply(this,arguments)};
@@ -5065,7 +5067,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     return c}
   window.__helperGG={startSession:startSession,tools:DEF};
 })();
-/* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через Google Gemini Live (hlp-goo.js); якщо він не відповідає, сама переходить на OpenAI Realtime (hlp-oai.js). Вибрати вручну: ?solomiia=openai, ?solomiia=elevenlabs, ?solomiia=google. Лише тестова сторінка, лише адміністратор. Ключа тут немає: агент пускає тільки з адреси Платформи */
+/* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через Google Gemini Live (hlp-goo.js); якщо він не відповідає, сама переходить на OpenAI Realtime (hlp-oai.js). Вибрати вручну: ?solomiia=openai, ?solomiia=elevenlabs, ?solomiia=google. Усім, хто увійшов. Ключа тут немає: агент пускає тільки з адреси Платформи */
 (function(){
   var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',MINI='./pomichnytsia-mini.jpg?v=2',FIG='./pomichnytsia-stoyt.webp?v=3',VID={idle:'./pomichnytsia-idle.webp?v=3',listen:'./pomichnytsia-listen.webp?v=3',talk:'./pomichnytsia-talk.webp?v=3'},H={open:false,tab:'talk',st:'off',mode:'',mute:false,log:[],wait:0,err:'',txt:'',text:false,am:0,amOff:0},FIRST=true,C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
   try{H.tab=localStorage.getItem('hlpTab')||'talk'}catch(e){}
@@ -5088,8 +5090,11 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   function per(){var A=SEC[S.tab];if(!A)return '';var k=/^cr[et]$/.test(S.tab)?S.cg:S.gp;if(A.indexOf(k)<0)k='prev';return k==='c'?'з '+S.gf+' по '+S.gt:PER[k]}
   function filt(){return Array.prototype.map.call(document.querySelectorAll('#app .gbar .ddb'),function(b){return T(b.getAttribute('title')||Array.prototype.map.call(b.children,function(c){return c.textContent}).join(' '))}).filter(Boolean).join('; ')}
   function pnl(){return document.querySelector('#pnl.on')}
+  /* закритий розділ або відкрита його панель */
+  function closed0(){return S.tab==='nfin'||!!document.querySelector('.nfx')}
   /* що людина бачить: розділ, період, фільтри, картки з цифрами, відкрита панель */
   function screen(full){
+    if(closed0())return 'Цей розділ закритий для помічниці.';
     if(QUIET.test(S.tab))return 'Розділ: '+name(S.tab)+'. Вміст цього розділу помічниці не передається.';
     var p=pnl(),o=['Розділ: '+name(S.tab)+' (ключ '+S.tab+').'];if(per())o.push('Період: '+per()+'.');var f=filt();if(f)o.push('Перемикачі: '+f+'.');
     if(p){var h=p.querySelector('.pnlh b');o.push('Відкрита панель «'+T(h&&h.textContent)+'»: '+lines(p.querySelector('.pnlb')||p,full?5000:1500,full))}
@@ -5119,7 +5124,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     if(a.product)note+=' '+(await openPanel({name:a.product},1));
     SIG=sig();return T(note)+'\n'+screen(true)}
   /* усе, що можна відкрити на екрані: плитки, рядки, списки, що розкриваються. Кнопок дій (зберегти, підписати) тут немає */
-  function tiles(){if(S.tab==='nfin')return [];var U={},act=/^(order|calc|prices|whatif)$/.test(S.tab),q='[data-pn],[data-go]'+(act?'':',[data-set],summary'),A=Array.prototype.slice,E=A.call(document.querySelectorAll('#pnl.on .pnlb')).concat([document.getElementById('app')]),L=[];
+  function tiles(){if(closed0())return [];var U={},act=/^(order|calc|prices|whatif)$/.test(S.tab),q='[data-pn],[data-go]'+(act?'':',[data-set],summary'),A=Array.prototype.slice,E=A.call(document.querySelectorAll('#pnl.on .pnlb')).concat([document.getElementById('app')]),L=[];
     E.forEach(function(r){if(r)L=L.concat(A.call(r.querySelectorAll(q)))});
     return L.filter(function(e){var dt=e.parentElement&&e.parentElement.closest('details:not([open])');if(dt&&!(e.tagName==='SUMMARY'&&e.parentNode===dt))return false;if(!e.getClientRects().length||e.closest('.gbar,.dd,#hlp,#fbk')||e.disabled)return false;var k=e.dataset.pn||e.dataset.go||e.dataset.set||'';if(/^(close|full|back)$/.test(k)||/^(tab=(cab|admin|people)|cur=)/.test(k))return false;if(k&&U[k])return false;if(k)U[k]=1;return true}).map(function(e){var h=e.querySelector('.kl>span:first-child')||e.querySelector('.kl,h3,.a9k,.a9n b,.fdt b,b'),d=e.dataset.set==null?'':e.classList.contains('card')?'':'п';return [e,T(h?h.textContent:e.textContent).slice(0,70),T(e.textContent),d]}).filter(function(t){return t[1]})}
   function stem(s){return T(s).toLowerCase().replace(/[«»"'’.,:]/g,'').split(' ').filter(function(w){return w.length>2&&!/^(плитк|панел|розділ|плитку|карт)/.test(w)}).map(function(w){return w.slice(0,Math.max(4,w.length-2))})}
@@ -5139,7 +5144,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   async function closePanel(){shut();await wait(function(){return !pnl()},2000);SIG=sig();return 'Панель закрито.\n'+screen(false)}
   async function expandPanel(a){if(QUIET.test(S.tab))return CLOSED;var p=pnl();if(!p)return 'Відкритої панелі немає. Спершу відкрий її.';var w=!(a&&a.view==='side'),is=p.classList.contains('full');if(w!==is){var q=p.querySelector('[data-pn="full"]');if(!q)return 'Цю панель розгорнути не можна.';q.click();await wait(function(){var z=pnl();return z&&z.classList.contains('full')===w},2000)}
     if(w&&H.open&&H.tab==='talk'){H.open=false;place.back=true}SIG=sig();return w?'Панель на весь екран.':'Панель збоку.'}
-  function tool(f){return async function(a){if(S.tab==='nfin')return 'Цей розділ закритий для помічниці. Попроси людину перейти в інший розділ.';LASTT=Date.now();RUN++;try{return await f(a)}catch(e){return 'Не вийшло: '+(e&&e.message||'помилка')+'. Попроси людину відкрити це самостійно.'}finally{RUN--;draw()}}}
+  function tool(f){return async function(a){if(closed0())return 'Цей розділ закритий для помічниці. Попроси людину перейти в інший розділ.';LASTT=Date.now();RUN++;try{return await f(a)}catch(e){return 'Не вийшло: '+(e&&e.message||'помилка')+'. Попроси людину відкрити це самостійно.'}finally{RUN--;draw()}}}
   var TOOLS={open_page:tool(openPage),open_panel:tool(function(a){return openPanel(a)}),close_panel:tool(closePanel),expand_panel:tool(expandPanel),read_screen:tool(async function(){await wait(0,3000);SIG=sig();return screen(true)})};
   window.__helper={stop:function(){return stop()},tools:TOOLS,names:function(){return tiles().map(function(t){return t[1]})},els:function(){return tiles().map(function(t){return t[0]})},screen:screen,state:H};
 
@@ -5190,7 +5195,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
   var WV='<span class="hwv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
   function ic(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'}
   function b(k,l,i,cl){return '<button type="button" class="hlb '+(cl||'')+'" data-h="'+k+'" title="'+l+'" aria-label="'+l+'">'+ic(i)+'</button>'}
-  function adm(){return !!window.LUMPURINI_DATA&&!!(window.TABLO_USER||{}).admin}
+  function adm(){return !!window.LUMPURINI_DATA&&!!(window.TABLO_USER||{}).email}
   function live(){return H.st!=='off'&&!H.text}
   /* Ігор 29.12, №15: Соломія стоїть у куті без вікна; коли виїжджає панель, відходить ліворуч від неї, а як місця немає, згортається один раз. Відкрили самі, більше не ховається */
   function place(){var e=document.getElementById('hlp');if(!e)return;var m=innerWidth<=820,p=pnl(),s=document.getElementById('side'),sr=s&&!m?s.getBoundingClientRect().right:0,fig=H.open&&H.tab==='talk',w=fig?270:346,room=false,l=0;
@@ -5247,7 +5252,7 @@ setTimeout(function t(){if(!fbOn())return;if(!window.LUMPURINI_DATA)return setTi
     if(F.createBatch&&I.length>1)try{return await F.createBatch({items:I,batch:P.id})}catch(e){if(!/could not find the function|schema cache/i.test(e.message||''))throw e}
     while(I.length){await F.create(I[0]);I.shift();if(I.length){P.items.shift();await qSave()}}}
   var FS0=fbSend,SHIFT=0;
-  fbSend=async function(){if(!adm())return FS0();if(FB.busy)return;SHIFT=Date.now();qAdd();if(!Q.length&&!P)return;FB.busy=1;FB.err='';FB.ok=0;fbDraw();
+  fbSend=async function(){if(S.tab==='nfin')return;if(!adm())return FS0();if(FB.busy)return;SHIFT=Date.now();qAdd();if(!Q.length&&!P)return;FB.busy=1;FB.err='';FB.ok=0;fbDraw();
     var sent=0;
     try{while(P||Q.length){if(!P){P={id:crypto.randomUUID(),items:Q.slice(0,20)};Q=Q.slice(20);await qSave()}await pack();sent+=P.items.length;P=null;await qSave()}
       FB.ok=1;if(C)C.sendContextualUpdate('Людина натиснула «Надіслати»: зауважень відправлено '+sent+'. Якщо розмова триває, підтвердь одним реченням.')}
