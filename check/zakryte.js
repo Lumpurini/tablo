@@ -25,6 +25,12 @@ const bad = [], say = (ok, m) => { if (!ok) bad.push(m); };
     const R = [...document.querySelectorAll('#pnl .nft2 tr.on')], A = M.slice(1, 4), B = M.slice(4, 7), want = [[t(A, 'income'), t(B, 'income')], [t(A, 'expense'), t(B, 'expense')]];
     const got = [0, 1].map(i => [n(R[i].children[1]), n(R[i].children[2])]), e = R[R.length - 1]; want.push([want[0][0] - want[1][0], want[0][1] - want[1][1]]); got.push([n(e.children[1]), n(e.children[2])]); document.querySelector('#app [data-set="nfm=' + M[1].month + '"]').click(); await w(); return [JSON.stringify(got), JSON.stringify(want)];
   }); say(sum[0] === sum[1], 'звіт за три місяці не сходиться: ' + sum);
+  // баланс: є = винні + власні; якщо не сходиться, сторінка про це каже
+  const bal = await q.evaluate(async () => {
+    const w = () => new Promise(r => setTimeout(r, 300)), n = e => +e.textContent.replace('−', '-').replace(/[^\d-]/g, ''), T = document.querySelector('#app [data-pn="n:bal"]'); T.click(); await w();
+    const R = [...document.querySelectorAll('#pnl .nft2 tr.on')].map(e => n(e.children[1])), L = window.__FIX.calls.__tabloNewfin.months[1].balance.lines, s = k => L.filter(x => x.side === k).reduce((t, x) => t + x.sum, 0);
+    return [R.join() === [s('asset'), s('debt'), s('equity')].join() && R[0] === R[1] + R[2], !/не сходиться/.test(document.querySelector('#pnl').innerText), /не підтверджено/.test(T.innerText)];
+  }); say(bal.every(Boolean), 'баланс: ' + bal);
   const back = await q.evaluate(async () => { document.querySelector('#side [data-go="tab=sales"]').click(); await new Promise(r => setTimeout(r, 600)); return { left: !!document.querySelector('.nfx'), ai: await window.__helper.tools.read_screen({}), hlp: !!document.querySelector('#fbb') && document.querySelector('#fbb').offsetHeight > 0 }; });
   say(!back.left, 'дані розділу лишились на сторінці після виходу з нього'); say(/Продажі/.test(back.ai) && back.hlp, 'після виходу Соломія не працює: ' + back.hlp + ' ' + back.ai.slice(0, 200));
   for (const h of ['tab=sales&pn=t:nfin', 'tab=sales&pn=n:ebitda', 'tab=funnel&pn=n:money&pf=1', 'tab=sales&pn=n:o|2026-11-01|1', 'tab=nfin&pn=t:nfin', 'tab=nfin&card=p:SKU-001&pn=n:ebitda']) {
