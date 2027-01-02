@@ -11,3 +11,5 @@ body.nfon #hlp,body.nfon #fbb,body.nfon #fbk{display:none!important}
 .nfu{color:var(--ok)}.nfn1{color:var(--bad)}.nft2 th{text-align:right}.nft2 td:first-child{white-space:normal;overflow-wrap:anywhere}.nft2 td.r{font-variant-numeric:tabular-nums}
 .nfb.x{gap:3px}.nfb.x>div:nth-last-child(even) span{visibility:hidden}
 .nft2 th.r{padding-right:10px}.nft2 tr.on .nfu{color:var(--ok)}.nft2 tr.on .nfn1{color:var(--bad)}
+.nft.nfua{grid-column:1/-1;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:16px 48px}.nfua>.nfb{flex:0 1 520px;margin-top:0;padding-top:0}
+@container(max-width:620px){.nft.nfua{flex-direction:column;align-items:stretch}.nfua>.nfb{flex:none;padding-top:14px}}
