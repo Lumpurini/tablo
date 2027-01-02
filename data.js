@@ -256,6 +256,8 @@
     });
   };
 
+  // Вік і стать відвідувачів сайту, усі місяці (tablo_site_audience, лише читання).
+  window.__tabloSiteAudience = function () { return rpcJ('tablo_site_audience', {}).then(function (b) { if (b && b.months) return b; throw new Error('site_audience'); }); };
   window.__tabloAudience = function (from, to) { return rpcJ('tablo_ad_audience', { p_from: from || null, p_to: to || null }); };
   window.__tabloRetention = function (from, to) { return rpcJ('tablo_ad_retention', { p_from: from || null, p_to: to || null }); };
   window.__tabloSocialAccount = function (from, to) { return rpcJ('tablo_social_account', { p_from: from || null, p_to: to || null }); };
