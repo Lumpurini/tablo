@@ -1,0 +1,35 @@
+/* Адмін-панель (Ігор, Тетяна, Андрій: access_me().admin). Вітрини без редагування, крім людей і прав на дії. */
+var ADMT=[['people','Люди й доступи','Хто входить на платформу, зона «Економіка»'],['acts','Права на дії','Хто дивиться й хто працює в кожній дії'],['ajr','Журнал','Зміни доступів, права, замовлення; які розділи відкривають'],['aint','Інтеграції','Звідки беруться дані й де слабкі місця'],['abot','Боти','Які боти працюють і коли востаннє вдало'],['adoc','Скіли й документи','Скіли платформи, архітектура, інструкції']];
+function pageAdmin(){return '<div class="grid g3 admt">'+ADMT.map(function(x){return '<div class="card atile" data-go="tab='+x[0]+'"><div class="atk">'+esc(x[1])+'</div><div class="mut" style="margin-top:6px">'+esc(x[2])+'</div></div>'}).join('')+'</div>'}
+var AJR=null,AJRbusy=0,AJRerr='',AIG=null,AIGbusy=0,AIGerr='';
+function ajrLoad(){if(AJR||AJRbusy||!window.__tabloAdminJournal)return;AJRbusy=1;window.__tabloAdminJournal(14).then(function(b){AJR=b||{};AJRbusy=0;render()}).catch(function(x){AJRbusy=0;AJRerr=(x&&x.message)||'помилка';AJR={err:1};render()})}
+function aigLoad(){if(AIG||AIGbusy||!window.__tabloAdminIntegr)return;AIGbusy=1;window.__tabloAdminIntegr().then(function(b){AIG=b||{};AIGbusy=0;render()}).catch(function(x){AIGbusy=0;AIGerr=(x&&x.message)||'помилка';AIG={err:1};render()})}
+function admWait(o,e){return '<div class="card"><div class="mut">'+(o&&o.err?'Не вдалося відкрити: '+esc(e):'Завантаження…')+'</div></div>'}
+function dtm(t){if(!t)return '—';var d=new Date(t);if(isNaN(d))return esc(String(t));return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+/* журнал людською мовою: імена замість пошт, назви дій замість ключів (критик 12.12) */
+var JRACT={order:'Замовлення товару',calc:'Калькулятор собівартості'},JRWHAT={user_created:'додано людину',user_disabled:'вимкнено людину',user_enabled:'увімкнено людину','дії: право':''},JRK={order_id:'',status:'стан'};
+function pplName(m){if(!m)return '';var P=(ADM.d&&ADM.d.people)||[],l=String(m).toLowerCase();for(var i=0;i<P.length;i++)if(String(P[i].email||'').toLowerCase()===l&&P[i].name)return P[i].name;return m}
+function jrDet(d){if(!d)return '';if(typeof d!=='object')return esc(String(d));var o=[];if(d.for)o.push('для '+esc(pplName(d.for)));if(d.action)o.push(esc(JRACT[d.action]||d.action)+(d.level?': '+esc(d.level):''));Object.keys(d).forEach(function(k){if(['for','action','level','order_id'].indexOf(k)<0&&d[k]!=null&&typeof d[k]!=='object')o.push(esc(JRK[k]!=null?JRK[k]:k)+' '+esc(d[k]))});return o.join(' · ')}
+function jrWho(w){w=String(w||'');var m=/^(.*?)\s*(\(через Claude\))\s*$/.exec(w);return m?pplName(m[1])+' '+m[2]:pplName(w)}
+function pageAjr(){ajrLoad();admLoad();if(!AJR||AJR.err)return admWait(AJR,AJRerr);
+  var E=AJR.events||[],U=AJR.usage_by_section||[];
+  var t1=E.length?'<div class="tw"><table class="adt"><tr><th>Коли</th><th>Що</th><th>Хто</th><th>Подробиці</th></tr>'+E.map(function(e){return '<tr><td>'+dtm(e.at)+'</td><td><span class="pill na">'+esc(e.kind||'')+'</span> '+esc(e.what in JRWHAT?JRWHAT[e.what]:(e.what||''))+'</td><td>'+esc(jrWho(e.who))+'</td><td>'+jrDet(e.detail)+'</td></tr>'}).join('')+'</table></div>':'<div class="mut">Подій за цей час немає.</div>';
+  var t2=U.length?'<div class="tw"><table class="adt"><tr><th>Розділ</th><th>Звідки</th><th>Відкриттів</th><th>Людей</th><th>Востаннє</th></tr>'+U.map(function(u){return '<tr><td>'+esc(u.section)+'</td><td>'+esc(u.via)+'</td><td>'+num(u.opens)+'</td><td>'+num(u.people)+'</td><td>'+dtm(u.last_at)+'</td></tr>'}).join('')+'</table></div>':'<div class="mut">Даних ще немає.</div>';
+  return card('Події','За '+num(AJR.days||14)+' днів, нові зверху',t1)+'<div style="height:16px"></div>'+card('Які розділи відкривають','Разом, без розбивки по людях',t2,(AJR.notes||[]).map(esc).join(' '))}
+var STRC={'сильна':'up','середня':'wa','слабка':'down'};
+function strP(l,v){return v?'<span class="pill '+(STRC[v]||'na')+'">'+l+': '+esc(v)+'</span>':''}
+function pageAint(){aigLoad();if(!AIG||AIG.err)return admWait(AIG,AIGerr);
+  var I=AIG.integrations||[],G={},ord=[];I.forEach(function(i){var k=i.topic||i.kind||'Інше';if(!G[k]){G[k]=[];ord.push(k)}G[k].push(i)});
+  var weak=I.filter(function(i){return i.link_strength==='слабка'||i.data_quality==='слабка'});
+  var h=weak.length?'<div class="card adweak"><h3>Слабкі місця · '+num(weak.length)+'</h3><div class="mut">'+weak.map(function(i){return esc(i.name)}).join(', ')+'</div></div><div style="height:16px"></div>':'';
+  ord.forEach(function(k){h+=card(esc(cap(k)),plN(G[k].length,['інтеграція','інтеграції','інтеграцій']),'<div class="aig">'+G[k].map(function(i){var f=i.fresh||{},wk=i.link_strength==='слабка'||i.data_quality==='слабка';
+      return '<div class="aigr'+(wk?' wk':'')+'"><div class="aigh"><b>'+esc(i.name)+'</b>'+(i.status&&i.status!=='працює'?'<span class="pill na">'+esc(i.status)+'</span>':'')+(i.key_state?'<span class="pill '+(i.key_state==='ключ підключено'?'up':'wa')+'">'+esc(i.key_state)+'</span>':'')+'<span class="aigf'+(f.ok===false?' bad':'')+'">'+(f.ok===false?'збій':f.ok?'працює':'')+(f.last_success?' · вдало '+dtm(f.last_success):'')+'</span></div>'+
+        '<div class="aigd">'+esc(i.how_it_works||'')+(i.schedule?' <span class="mut">· '+esc(i.schedule)+'</span>':'')+'</div>'+
+        (i.human_process?'<div class="aigd"><span class="mut">Людина:</span> '+esc(i.human_process)+'</div>':'')+
+        '<div class="aigp">'+strP('Зв’язок',i.link_strength)+strP('Дані',i.data_quality)+(i.owner?'<span class="mut">відповідає '+esc(i.owner)+'</span>':'')+(i.bot_card_url?'<a href="'+esc(i.bot_card_url)+'" target="_blank" rel="noopener">картка →</a>':'')+'</div>'+(i.note?'<div class="aigd mut">'+esc(i.note)+'</div>':'')+'</div>'}).join('')+'</div>')+'<div style="height:16px"></div>'});
+  return h+'<div class="mut al3f">Це вітрина: реєстр веде Інженер, вимкнені інтеграції сюди не потрапляють. Поле для ключів з’явиться окремим кроком.</div>'}
+function pageAbot(){aigLoad();if(!AIG||AIG.err)return admWait(AIG,AIGerr);var B=AIG.bots||[];
+  return card('Боти',num(B.length)+' у реєстрі','<div class="tw"><table class="adt"><tr><th>Бот</th><th>Стан</th><th>Останній запуск</th><th>Востаннє вдало</th></tr>'+B.map(function(b){return '<tr><td style="text-align:left;white-space:normal">'+esc(b.bot)+'</td><td><span class="pill '+(b.ok?'up':'down')+'">'+(b.ok?'працює':'збій')+'</span></td><td>'+esc(b.last_run||'—')+'</td><td>'+dtm(b.last_success)+'</td></tr>'}).join('')+'</table></div>')}
+function pageAdoc(){aigLoad();if(!AIG||AIG.err)return admWait(AIG,AIGerr);var L=AIG.links||{};
+  function ls(a){return (a||[]).length?'<div class="adl">'+a.map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+' →</a>'}).join('')+'</div>':'<div class="mut">Поки порожньо.</div>'}
+  return card('Скіли','Для Claude у команді',ls(L.skills))+'<div style="height:16px"></div>'+card('Документи','Архітектура й інструкції',ls(L.docs))}
