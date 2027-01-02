@@ -25,11 +25,28 @@ const bad = [], say = (ok, m) => { if (!ok) bad.push(m); };
     const R = [...document.querySelectorAll('#pnl .nft2 tr.on')], A = M.slice(1, 4), B = M.slice(4, 7), want = [[t(A, 'income'), t(B, 'income')], [t(A, 'expense'), t(B, 'expense')]];
     const got = [0, 1].map(i => [n(R[i].children[1]), n(R[i].children[2])]), e = R[R.length - 1]; want.push([want[0][0] - want[1][0], want[0][1] - want[1][1]]); got.push([n(e.children[1]), n(e.children[2])]); document.querySelector('#app [data-set="nfm=' + M[1].month + '"]').click(); await w(); return [JSON.stringify(got), JSON.stringify(want)];
   }); say(sum[0] === sum[1], 'звіт за три місяці не сходиться: ' + sum);
+  // баланс: є = винні + власні; якщо не сходиться, сторінка про це каже
+  const bal = await q.evaluate(async () => {
+    const w = () => new Promise(r => setTimeout(r, 300)), n = e => +e.textContent.replace('−', '-').replace(/[^\d-]/g, ''), T = document.querySelector('#app [data-pn="n:bal"]'); T.click(); await w();
+    const R = [...document.querySelectorAll('#pnl .nft2 tr.on')].map(e => n(e.children[1])), L = window.__FIX.calls.__tabloNewfin.months[1].balance.lines, s = k => L.filter(x => x.side === k).reduce((t, x) => t + x.sum, 0);
+    return [R.join() === [s('asset'), s('debt'), s('equity')].join() && R[0] === R[1] + R[2], !/не сходиться/.test(document.querySelector('#pnl').innerText), /не підтверджено/.test(T.innerText)];
+  }); say(bal.every(Boolean), 'баланс: ' + bal);
+  // засновники й виплати: суми сходяться з базою, імен немає ні в Соломії, ні в адресі, ні в пам'яті браузера
+  const pay = await q.evaluate(async () => {
+    const w = () => new Promise(r => setTimeout(r, 300)), n = e => +e.textContent.replace('−', '-').replace(/[^\d-]/g, ''), N = window.__FIX.calls.__tabloNewfin, m = N.months[1].month, H = window.__helper, out = [], ai = [];
+    const see = async () => { ai.push(H.screen(true), H.screen(false), H.names().join(), await H.tools.read_screen({}), decodeURIComponent(location.hash), JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage })); };
+    const P = k => N.payouts.filter(x => !k || x.kind === k).reduce((s, x) => s + x.months.filter(y => y.month === m).reduce((a, y) => a + (y.pln || 0), 0), 0), F = k => N.founders.filter(x => x.kind === k).reduce((s, x) => { const y = x.months.filter(z => z.month <= m).sort((a, b) => a.month < b.month ? 1 : -1)[0]; return s + (y ? y.balance : 0); }, 0);
+    document.querySelector('[data-set="nfv=p"]').click(); await w(); const v = s => n(document.querySelector('#app [data-pn="' + s + '"] .nfv'));
+    out.push([v('n:yg'), P()], [v('n:ys|0'), P('зарплата')], [v('n:yg'), v('n:ys|0') + v('n:ys|1')], [n(document.querySelector('#app [data-pn="n:yg"] .nfs span:last-child')), N.payouts.reduce((s, x) => s + x.months.filter(y => y.month === m).reduce((a, y) => a + (y.uah || 0), 0), 0)]); await see();
+    document.querySelector('#app [data-pn="n:yg"]').click(); await w(); out.push([n([...document.querySelector('#pnl .nft2').querySelectorAll('tr.on')].pop().children[2]), P()]); await see(); document.querySelector('#pnl .pnr').click(); await w(); await see();
+    document.querySelector('[data-set="nfv=f"]').click(); await w(); out.push([v('n:fk|0'), F('позика')], [v('n:fk|1'), F('вкладення')]); document.querySelector('#app [data-pn="n:fp|0"]').click(); await w(); await see();
+    document.querySelector('[data-set="nfv="]').click(); await w(); return [out.filter(x => Math.abs(x[0] - x[1]) > 1).join(' | '), /Людина \d|Сервіс \d|Засновник|зарплата|\d ₴/i.exec(ai.join(' '))];
+  }); say(!pay[0], 'виплати чи засновники не сходяться: ' + pay[0]); say(!pay[1], 'імена чи суми вийшли за межі розділу: ' + pay[1]);
   const back = await q.evaluate(async () => { document.querySelector('#side [data-go="tab=sales"]').click(); await new Promise(r => setTimeout(r, 600)); return { left: !!document.querySelector('.nfx'), ai: await window.__helper.tools.read_screen({}), hlp: !!document.querySelector('#fbb') && document.querySelector('#fbb').offsetHeight > 0 }; });
   say(!back.left, 'дані розділу лишились на сторінці після виходу з нього'); say(/Продажі/.test(back.ai) && back.hlp, 'після виходу Соломія не працює: ' + back.hlp + ' ' + back.ai.slice(0, 200));
-  for (const h of ['tab=sales&pn=t:nfin', 'tab=sales&pn=n:ebitda', 'tab=funnel&pn=n:money&pf=1', 'tab=sales&pn=n:o|2026-11-01|1', 'tab=nfin&pn=t:nfin', 'tab=nfin&card=p:SKU-001&pn=n:ebitda']) {
+  for (const h of ['tab=sales&pn=t:nfin', 'tab=sales&pn=n:ebitda', 'tab=funnel&pn=n:money&pf=1', 'tab=sales&pn=n:o|2026-11-01|1', 'tab=sales&nfv=p&pn=n:yn|0', 'tab=sales&pn=n:fp|0', 'tab=nfin&nfv=p&pn=t:nfin', 'tab=nfin&pn=t:nfin', 'tab=nfin&card=p:SKU-001&pn=n:ebitda']) {
     const z = await q.evaluate(async h => { location.hash = '#tab=nfin'; await new Promise(r => setTimeout(r, 300)); location.hash = '#' + h; await new Promise(r => setTimeout(r, 500)); const p = document.querySelector('#pnl.on'), H = window.__helper; return { pan: p ? p.innerText : '', ai: [H.screen(true), H.names().join(), await H.tools.read_screen({}), /tab=nfin$/.test(h) ? '' : await H.tools.open_panel({ name: 'EBITDA' })].join(' ') }; }, h);
-    say(!/EBITDA|Стаття|Валовий|Рахунок 1/.test(z.pan), 'панель відкрилась поза розділом: ' + h); say(!/EBITDA[^»]*\d|Стаття|Валовий прибуток|Рахунок 1/.test(z.ai), 'Соломія читає через адресу: ' + h); }
+    say(!/EBITDA|Стаття|Валовий|Рахунок 1|Людина|Засновник/.test(z.pan), 'панель відкрилась поза розділом: ' + h); say(!/EBITDA[^»]*\d|Стаття|Валовий прибуток|Рахунок 1|Людина|Засновник/.test(z.ai), 'Соломія читає через адресу: ' + h); }
   await q.goto('file://' + R + '/index.html#tab=sales&pn=' + encodeURIComponent('t:nfin')); await q.reload(); await q.waitForTimeout(1300);
   say(await q.evaluate(() => !/EBITDA/.test(document.body.innerText)), 'розділ відкрився в панелі за посиланням');
   await q.evaluate(() => { window.TABLO_USER = { email: 'other@example.com', actions: [] }; window.dispatchEvent(new Event('tablo-user')); }); await q.waitForTimeout(400);
