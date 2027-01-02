@@ -1,7 +1,6 @@
 // Табло продажів Lumpurini: завантаження живих даних із бази.
 // Цифри беруться лише з бази. Якщо база не відповіла, сторінка показує повідомлення, а не приклад.
-// Якщо база просить пароль, сторінка питає його й передає в базу.
-// У цьому файлі немає ні цифр, ні пароля. Ключ нижче — відкритий (publishable), сам по собі доступу до даних не дає.
+// Вхід: код на робочу пошту, доступ дає список людей у базі. У цьому файлі немає ні цифр, ні паролів. Ключ нижче — відкритий (publishable), сам по собі доступу до даних не дає.
 (function () {
   // сторінка без config.js (стара версія в кеші): беремо налаштування самі
   if (!window.CFG) { var cx = new XMLHttpRequest(); cx.open('GET', './config.js', false); cx.send(); var cs = document.createElement('script'); cs.textContent = cx.responseText; document.head.appendChild(cs); }
@@ -9,9 +8,7 @@
   window.__tabloLoader = true;
   var API = CFG.base + '/rest/v1/rpc/tablo_data';
   var KEY = CFG.key;
-  var STORE = 'lumpurini_tablo_password';
   var API_CRE = CFG.base + '/rest/v1/rpc/tablo_creatives_analysis';
-  var lastPw = '';
   // Заголовки для функцій бази: відкритий ключ + токен людини, яка ввійшла (вхід кодом на пошту).
   function hdr() {
     var h = { 'apikey': KEY, 'Content-Type': 'application/json' };
@@ -27,7 +24,7 @@
     return fetch(CFG.base + '/rest/v1/rpc/tablo_stock', {
       method: 'POST',
       headers: hdr(),
-      body: JSON.stringify({ p_password: lastPw })
+      body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) {
         if (res.ok && body && body.meta) return body;
@@ -38,7 +35,7 @@
 
   // Демо калькулятора собівартості: функції бази calc_demo_load і calc_demo_save (лише демо-копія, не робочі дані).
   window.__calcRpc = function (fn, args) {
-    var b = Object.assign({}, args || {}, { p_password: lastPw });
+    var b = Object.assign({}, args || {}, { p_password: null }); // у calc_demo_save параметр ще обов'язковий
     return fetch(CFG.base + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: hdr(),
@@ -91,7 +88,7 @@
     return fetch(CFG.base + '/rest/v1/rpc/tablo_funnel', {
       method: 'POST',
       headers: hdr(),
-      body: JSON.stringify({ p_password: lastPw })
+      body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) {
         if (res.ok && body && body.meta) return body;
@@ -105,7 +102,7 @@
     return fetch(CFG.base + '/rest/v1/rpc/tablo_cost', {
       method: 'POST',
       headers: hdr(),
-      body: JSON.stringify({ p_password: lastPw })
+      body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) {
         if (res.ok && body && body.items) return body;
@@ -116,14 +113,14 @@
 
   window.__tabloAlerts = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_ad_alerts', {
-      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+      method: 'POST', headers: hdr(), body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.channels) return body; throw new Error('alerts'); });
     });
   };
   window.__tabloThreshold = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_threshold_test', {
-      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+      method: 'POST', headers: hdr(), body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.meta) return body; throw new Error('threshold'); });
     });
@@ -178,14 +175,14 @@
   };
   window.__tabloDelivTariff = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_delivery_tariff', {
-      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+      method: 'POST', headers: hdr(), body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.check) return body; throw new Error('tariff'); });
     });
   };
   window.__tabloAlertsBot = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_alerts', {
-      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+      method: 'POST', headers: hdr(), body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.rules) return body; throw new Error('alerts'); });
     });
@@ -194,7 +191,7 @@
     return fetch(CFG.base + '/rest/v1/rpc/tablo_europe', {
       method: 'POST',
       headers: hdr(),
-      body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null })
+      body: JSON.stringify({ p_from: from || null, p_to: to || null })
     }).then(function (res) {
       return res.json().then(function (body) {
         if (res.ok && body && body.meta) return body;
@@ -213,7 +210,7 @@
   };
   window.__tabloUnit = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_unit_economy', {
-      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+      method: 'POST', headers: hdr(), body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('unit'); });
     });
@@ -251,7 +248,7 @@
   // Застосунок «Ціноутворення»: розрахунок по товару й каналу (tablo_price_calc, лише читання).
   window.__tabloPriceCalc = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_price_calc', {
-      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+      method: 'POST', headers: hdr(), body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('price_calc'); });
     });
@@ -260,7 +257,7 @@
   // «Ціни й націнка»: звичайні ціни з BaseLinker по каналах і собівартість останньої партії (tablo_prices, лише читання).
   window.__tabloPriceList = function () {
     return fetch(CFG.base + '/rest/v1/rpc/tablo_prices', {
-      method: 'POST', headers: hdr(), body: JSON.stringify({ p_password: lastPw })
+      method: 'POST', headers: hdr(), body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { if (res.ok && body && body.rows) return body; throw new Error('prices'); });
     });
@@ -270,7 +267,7 @@
     return fetch(CFG.base + '/rest/v1/rpc/tablo_social', {
       method: 'POST',
       headers: hdr(),
-      body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null })
+      body: JSON.stringify({ p_from: from || null, p_to: to || null })
     }).then(function (res) {
       return res.json().then(function (body) {
         if (res.ok && body && body.meta) return body;
@@ -279,16 +276,16 @@
     });
   };
 
-  window.__tabloAudience = function (from, to) { return rpcJ('tablo_ad_audience', { p_password: lastPw, p_from: from || null, p_to: to || null }); };
-  window.__tabloRetention = function (from, to) { return rpcJ('tablo_ad_retention', { p_password: lastPw, p_from: from || null, p_to: to || null }); };
-  window.__tabloSocialAccount = function (from, to) { return rpcJ('tablo_social_account', { p_password: lastPw, p_from: from || null, p_to: to || null }); };
-  window.__tabloSocialBuyers = function (from, to) { return rpcJ('tablo_social_buyers', { p_password: lastPw, p_from: from || null, p_to: to || null }); };
-  window.__tabloAudienceCreative = function (key, platform, from, to) { return rpcJ('tablo_ad_audience_creative', { p_password: lastPw, p_key: key, p_platform: platform || null, p_from: from || null, p_to: to || null }); };
+  window.__tabloAudience = function (from, to) { return rpcJ('tablo_ad_audience', { p_from: from || null, p_to: to || null }); };
+  window.__tabloRetention = function (from, to) { return rpcJ('tablo_ad_retention', { p_from: from || null, p_to: to || null }); };
+  window.__tabloSocialAccount = function (from, to) { return rpcJ('tablo_social_account', { p_from: from || null, p_to: to || null }); };
+  window.__tabloSocialBuyers = function (from, to) { return rpcJ('tablo_social_buyers', { p_from: from || null, p_to: to || null }); };
+  window.__tabloAudienceCreative = function (key, platform, from, to) { return rpcJ('tablo_ad_audience_creative', { p_password: null, p_key: key, p_platform: platform || null, p_from: from || null, p_to: to || null }); };
   window.__tabloCreatives = function (from, to) {
     return fetch(API_CRE, {
       method: 'POST',
       headers: hdr(),
-      body: JSON.stringify({ p_password: lastPw, p_from: from || null, p_to: to || null })
+      body: JSON.stringify({ p_from: from || null, p_to: to || null })
     }).then(function (res) {
       return res.json().then(function (body) {
         if (res.ok && body && body.meta) return body;
@@ -297,68 +294,23 @@
     });
   };
 
-  function saved() { try { return localStorage.getItem(STORE); } catch (e) { return null; } }
-  function save(v) { try { v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); } catch (e) {} }
-
-  var box;
-  function overlay(message) {
-    if (!box) {
-      box = document.createElement('div');
-      box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b0d12;display:flex;align-items:center;justify-content:center;font-family:Onest,system-ui,sans-serif;color:#e8eaf2';
-      box.innerHTML =
-        '<form id="tablo-login" style="background:#14171f;border:1px solid #262b38;border-radius:14px;padding:28px 28px 24px;width:320px;max-width:90vw;box-sizing:border-box">' +
-        '<div style="font-size:20px;font-weight:700">' + CFG.company + '</div>' +
-        '<div style="font-size:14px;color:#9aa1b5;margin:2px 0 18px">Платформа</div>' +
-        '<input type="text" name="username" autocomplete="username" value="tablo" style="display:none">' +
-        '<label for="tablo-pw" style="font-size:13px;color:#9aa1b5">Пароль</label>' +
-        '<input id="tablo-pw" type="password" name="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:10px 12px;border:1px solid #262b38;border-radius:8px;font-size:15px;background:#0b0d12;color:#e8eaf2">' +
-        '<div id="tablo-msg" style="min-height:18px;font-size:13px;color:#f87171;margin-bottom:10px"></div>' +
-        '<button id="tablo-go" type="submit" style="width:100%;padding:10px 12px;border:0;border-radius:8px;background:#3b82f6;color:#fff;font-size:15px;font-weight:600;cursor:pointer">Увійти</button>' +
-        '</form>';
-      (document.body || document.documentElement).appendChild(box);
-      box.querySelector('#tablo-login').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        var v = box.querySelector('#tablo-pw').value;
-        if (v) load(v);
-      });
-    }
-    box.style.display = 'flex';
-    box.querySelector('#tablo-msg').textContent = message || '';
-    var go = box.querySelector('#tablo-go');
-    go.disabled = false; go.textContent = 'Увійти';
-    var pw = box.querySelector('#tablo-pw');
-    setTimeout(function () { pw.focus(); }, 50);
-  }
-  function busy() {
-    if (!box) return;
-    var go = box.querySelector('#tablo-go');
-    go.disabled = true; go.textContent = 'Завантаження…';
-    box.querySelector('#tablo-msg').textContent = '';
-  }
-  function hide() { if (box) box.style.display = 'none'; }
-
   // Збій бази чи зв'язку: людина вже ввійшла, тому пароля не просимо, лише даємо спробувати ще раз.
-  function fail(m) { if (LOGIN_ON) { hide(); lview('fail', m); } else overlay(m); }
-  function load(password) {
-    busy();
+  function fail(m) { lview('fail', m); }
+  function load() {
     fetch(API, {
       method: 'POST',
       headers: hdr(),
-      body: JSON.stringify({ p_password: password })
+      body: '{}'
     }).then(function (res) {
       return res.json().then(function (body) { return { ok: res.ok, body: body }; });
     }).then(function (r) {
       if (r.ok && r.body && r.body.meta) {
-        save(password);
-        lastPw = password;
         window.LUMPURINI_SOURCE = 'db';
         window.LUMPURINI_DATA = r.body;
-        hide(); if (lbox) lbox.style.display = 'none';
+        if (lbox) lbox.style.display = 'none';
         try { window.dispatchEvent(new Event('tablo-data')); } catch (e) {}
       } else if (r.body && r.body.code === '28P01') {
-        save(null);
-        if (LOGIN_ON) { sSet(null); hide(); lview('mail', 'Увійдіть, щоб побачити платформу.'); return; }
-        overlay(password ? 'Невірний пароль.' : '');
+        sSet(null); lview('mail', 'Увійдіть, щоб побачити платформу.');
       } else {
         fail('Не вдалося отримати дані. Спробуйте ще раз за хвилину.');
       }
@@ -367,13 +319,9 @@
     });
   }
 
-  // Спершу пробуємо без вікна входу: якщо табло відкрите (режим тестування) або пароль уже збережено,
-  // цифри з'являться одразу. Вікно входу показуємо лише тоді, коли база просить пароль.
-
-  // ---------- Вхід кодом на пошту (Supabase Auth). Вмикається прапорцем LOGIN_ON або посиланням ?login=1 (для перевірки). ----------
-  // Поки вхід вимкнено, табло працює як раніше (спільний пароль). Ключів і паролів тут немає: лише відкритий ключ вище.
-  var BASE = CFG.base, SESS = 'tabloSession', LOGIN_ON = true;
-  try { localStorage.removeItem('tabloLoginTest'); } catch (e) {}
+  // ---------- Вхід кодом на пошту (Supabase Auth). ----------
+  var BASE = CFG.base, SESS = 'tabloSession';
+  try { localStorage.removeItem('tabloLoginTest'); localStorage.removeItem('lumpurini_tablo_password'); } catch (e) {}
   // Токен живе годину: оновлюємо заздалегідь, щоб розділи, які довантажуються пізніше, не впиралися у прострочений вхід.
   setInterval(function () { if (sGet()) fresh(); }, 5 * 60 * 1000);
   function sGet() { try { return JSON.parse(localStorage.getItem(SESS) || 'null'); } catch (e) { return null; } }
@@ -450,13 +398,12 @@
   function logout() {
     var s = sGet(); sSet(null); window.TABLO_USER = null;
     if (s && s.access_token) aPost('/auth/v1/logout', {}, s.access_token).catch(function () {});
-    if (LOGIN_ON) { lview('mail'); } else location.reload();
+    lview('mail');
   }
-  window.__tabloAuth = { logout: logout, on: function () { return LOGIN_ON; } };
+  window.__tabloAuth = { logout: logout, on: function () { return true; } };
 
-  function start0() { load(saved() || ''); }
+  function start0() { load(); }
   function start() {
-    if (!LOGIN_ON) { start0(); return; }
     lview('busy', 'Завантаження…');
     fresh().then(function (s) { if (!s) { lview('mail'); return; } return afterSignIn(s); })
       .catch(function () { lview('mail', 'Немає зв’язку з базою. Перевірте інтернет і спробуйте ще раз.'); });
