@@ -16,19 +16,20 @@
   function why(m){return m.complete?'':'У Finmap ще не заповнено'}
   /* без вибору людини: останній повністю заповнений місяць */
   function cur(){var L=NF.months;return L.filter(function(m){return m.month===S.nfm})[0]||L.filter(function(m){return m.complete})[0]||L[0]}
-  var K={sales:['Продажі','sales',null],gross:['Валовий прибуток','gross_profit','gross_pct'],margin:['Маржа після змінних витрат','margin_after_variable','margin_pct'],ebitda:['EBITDA','ebitda','ebitda_pct']};
-  function bars(k,c){var L=NF.months.slice(0,8).reverse(),f=K[k][1],hi=Math.max.apply(null,L.map(function(m){return m[f]}).concat([0])),lo=Math.min.apply(null,L.map(function(m){return m[f]}).concat([0])),r=(hi-lo)||1;
+  var K={sales:['Продажі','sales',null],gross:['Валовий прибуток','gross_profit','gross_pct'],margin:['Маржа після змінних витрат','margin_after_variable','margin_pct','Маржа'],ebitda:['EBITDA','ebitda','ebitda_pct']};
+  function bars(k,c){var L=NF.months.slice(0,6).reverse(),f=K[k][1],hi=Math.max.apply(null,L.map(function(m){return m[f]}).concat([0])),lo=Math.min.apply(null,L.map(function(m){return m[f]}).concat([0])),r=(hi-lo)||1;
     return '<div class="nfb">'+L.map(function(m){var v=m[f],h=Math.max(2,Math.abs(v)/r*100),b=v<0?(-lo/r*100-h):(-lo/r*100);return '<div class="'+(m===c?'on':'')+(bad(m)?' q':'')+'"'+tipAttr(mo(m.month),[[K[k][0],z(v),'']],why(m))+'><p><i class="'+(v<0?'n':'')+'" style="height:'+h.toFixed(1)+'%;bottom:'+Math.max(0,b).toFixed(1)+'%"></i></p><span>'+cap(mName(m.month)).slice(0,3)+'</span></div>'}).join('')+'</div>'}
   function tile(k,c){var a=K[k],v=c[a[1]],s='';if(a[2])s=p1(c[a[2]])+' від продажів';else{var i=NF.months.indexOf(c),q=NF.months[i+1];if(q&&q.sales>0&&!bad(c)&&!bad(q))s=delta(v,q.sales)+' до '+MGEN[+q.month.slice(5,7)-1]}
-    return '<div class="card nft" data-pn="n:'+k+'" tabindex="0"><div class="nfh">'+a[0]+'</div><div class="nfv'+(v<0?' neg':'')+'">'+z(v)+'</div><div class="nfs">'+(s||'&nbsp;')+'</div>'+bars(k,c)+'</div>'}
+    return '<div class="card nft" data-pn="n:'+k+'" tabindex="0"><div class="nfh">'+(a[3]||a[0])+'</div><div class="nfv'+(v<0?' neg':'')+'">'+z(v)+'</div><div class="nfs">'+(s||'&nbsp;')+'</div>'+bars(k,c)+'</div>'}
   function asof(){var t=NF.money.as_of?new Date(NF.money.as_of):null;return t&&!isNaN(t)?t.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',timeZone:CFG.tz})+', '+t.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',timeZone:CFG.tz}):''}
-  function money(){var q=NF.money;return '<div class="card nft" data-pn="n:money" tabindex="0"><div class="nfh">Гроші на рахунках <span class="pill na">оцінка</span></div><div class="nfv'+(q.all_pln<0?' neg':'')+'">'+z(q.all_pln)+'</div><div class="nfs">у банку '+z(q.bank_pln)+'</div><div class="nfs nfa">Станом на '+asof()+'</div></div>'}
+  /* банківські рахунки одним рядком, решта поіменно: з чого складається сума */
+  function money(){var q=NF.money,L=[['Банк',q.bank_pln]].concat(NF.accounts.filter(function(a){return a.in_money&&!a.bank&&Math.abs(a.balance_pln)>=.5}).map(function(a){return [a.account,a.balance_pln]}));return '<div class="card nft" data-pn="n:money" tabindex="0"><div class="nfh">Гроші на рахунках <span class="pill na">оцінка</span></div><div class="nfv'+(q.all_pln<0?' neg':'')+'">'+z(q.all_pln)+'</div><div class="nfl">'+L.map(function(x){return '<div><span>'+esc(x[0])+'</span><b>'+z(x[1])+'</b></div>'}).join('')+'</div><div class="nfs nfa">Станом на '+asof()+'</div></div>'}
   window.pageNewfin=function(){if(!ok())return '<div class="card"><div class="mut">Немає доступу до цього розділу.</div></div>';load();
     if(!NF||NF.err)return '<div class="card"><div class="mut">'+(NF?'Не вдалося отримати дані. Оновіть сторінку за хвилину.':'Завантаження…')+'</div></div>';
     if(!NF.months.length)return '<div class="card"><div class="mut">Даних ще немає.</div></div>';
     var c=cur(),w=why(c),ct=(NF.meta||{}).control||{};
     return '<div class="gbar">'+dd('',mo(c.month),NF.months.map(function(m){return {t:mo(m.month),s:why(m),on:m===c,set:'nfm='+m.month}}))+(w?'<span class="pill wa nfw">'+w+'</span>':'')+(ct.ok===false?'<span class="pill down nfw">Звірка з контрольними цифрами не сходиться</span>':'')+'</div>'+
-      '<div class="nfg nfx">'+tile('sales',c)+tile('gross',c)+tile('margin',c)+tile('ebitda',c)+money()+'</div>'};
+      '<div class="nfx nfz"><div class="nfg">'+tile('sales',c)+tile('gross',c)+tile('margin',c)+tile('ebitda',c)+money()+'</div></div>'};
   /* в адресі сторінки лише місяць і номер рядка, без назв статей */
   function art(id){var q=id.split('|'),m=NF&&NF.months?NF.months.filter(function(y){return y.month===q[1]})[0]:null;return m&&(m.categories||[])[+q[2]]||null}
   function row(x,c){var v=x.type==='income'?x.sum:-x.sum;return '<tr class="pnr" data-pn="n:o|'+esc(c.month)+'|'+c.categories.indexOf(x)+'" tabindex="0"><td>'+esc(x.category)+'</td><td class="r">'+z(v)+'</td></tr>'}
