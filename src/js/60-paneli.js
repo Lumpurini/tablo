@@ -171,7 +171,7 @@
         var ic='<svg class="tbi" viewBox="0 0 16 16" aria-label="таблиця"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 6.2h13M6 6.2v7.3"/></svg>',pl=h.querySelector('.pill,.altm');if(pl)pl.insertAdjacentHTML('beforebegin',ic);else h.insertAdjacentHTML('beforeend',ic)})});
     /* рядки, які відкривають розбір: дрібні цифри є в розборі */
     each('.hbr[data-go] .hbv .mut, .hbr[data-go]>span:first-child>span, .kb[data-go] .kbh .mut, .kb[data-pn] .kbh .mut, .pnk>div:first-child>.mut, .aqr.go .aqn small',function(x){x.remove()})}
-  function draw(){var e=box();document.body.classList.toggle('pnopen',!!PN);e.classList.toggle('on',!!PN);e.classList.toggle('full',!!PN&&FULL);if(!PN)return;
+  function draw(){var e=box();/* панелі закритого розділу живуть лише в ньому, навіть якщо їх відкривають посиланням */if(PN&&(/^t:nfin/.test(PN)||/^n:/.test(PN)&&(S.tab!=='nfin'||S.card))){PN=null;FULL=false}HIST=HIST.filter(function(h){return S.tab==='nfin'||!/^(n:|t:nfin)/.test(h[0]||'')});document.body.classList.toggle('pnopen',!!PN);e.classList.toggle('on',!!PN);e.classList.toggle('full',!!PN&&FULL);if(!PN){if(e.querySelector('.nfx'))e.innerHTML='';return}
     var ty=PN.charAt(0),id=PN.slice(2),t='',body='';
     try{if(ty==='k'){t=KT[+id][1];body=kpiBody(+id)}
       else if(ty==='a'){t=esc(id.slice(id.indexOf('|')+1));body=aqBody(id)}

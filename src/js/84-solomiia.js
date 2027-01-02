@@ -1,4 +1,4 @@
-/* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через Google Gemini Live (hlp-goo.js); якщо він не відповідає, сама переходить на OpenAI Realtime (hlp-oai.js). Вибрати вручну: ?solomiia=openai, ?solomiia=elevenlabs, ?solomiia=google. Лише тестова сторінка, лише адміністратор. Ключа тут немає: агент пускає тільки з адреси Платформи */
+/* Помічниця Платформи (Ігор 29.12): вікно внизу ліворуч, голос і текст через Google Gemini Live (hlp-goo.js); якщо він не відповідає, сама переходить на OpenAI Realtime (hlp-oai.js). Вибрати вручну: ?solomiia=openai, ?solomiia=elevenlabs, ?solomiia=google. Усім, хто увійшов. Ключа тут немає: агент пускає тільки з адреси Платформи */
 (function(){
   var AGENT='agent_1401mb1525hbf4avrf7cpe4hx3br',MINI='./pomichnytsia-mini.jpg?v=2',FIG='./pomichnytsia-stoyt.webp?v=3',VID={idle:'./pomichnytsia-idle.webp?v=3',listen:'./pomichnytsia-listen.webp?v=3',talk:'./pomichnytsia-talk.webp?v=3'},H={open:false,tab:'talk',st:'off',mode:'',mute:false,log:[],wait:0,err:'',txt:'',text:false,am:0,amOff:0},FIRST=true,C=null,SIG='',LASTT=0,OVER='',RUN=0,LVL=0;
   try{H.tab=localStorage.getItem('hlpTab')||'talk'}catch(e){}
@@ -21,8 +21,11 @@
   function per(){var A=SEC[S.tab];if(!A)return '';var k=/^cr[et]$/.test(S.tab)?S.cg:S.gp;if(A.indexOf(k)<0)k='prev';return k==='c'?'з '+S.gf+' по '+S.gt:PER[k]}
   function filt(){return Array.prototype.map.call(document.querySelectorAll('#app .gbar .ddb'),function(b){return T(b.getAttribute('title')||Array.prototype.map.call(b.children,function(c){return c.textContent}).join(' '))}).filter(Boolean).join('; ')}
   function pnl(){return document.querySelector('#pnl.on')}
+  /* закритий розділ або відкрита його панель */
+  function closed0(){return S.tab==='nfin'||!!document.querySelector('.nfx')}
   /* що людина бачить: розділ, період, фільтри, картки з цифрами, відкрита панель */
   function screen(full){
+    if(closed0())return 'Цей розділ закритий для помічниці.';
     if(QUIET.test(S.tab))return 'Розділ: '+name(S.tab)+'. Вміст цього розділу помічниці не передається.';
     var p=pnl(),o=['Розділ: '+name(S.tab)+' (ключ '+S.tab+').'];if(per())o.push('Період: '+per()+'.');var f=filt();if(f)o.push('Перемикачі: '+f+'.');
     if(p){var h=p.querySelector('.pnlh b');o.push('Відкрита панель «'+T(h&&h.textContent)+'»: '+lines(p.querySelector('.pnlb')||p,full?5000:1500,full))}
@@ -52,7 +55,7 @@
     if(a.product)note+=' '+(await openPanel({name:a.product},1));
     SIG=sig();return T(note)+'\n'+screen(true)}
   /* усе, що можна відкрити на екрані: плитки, рядки, списки, що розкриваються. Кнопок дій (зберегти, підписати) тут немає */
-  function tiles(){if(S.tab==='nfin')return [];var U={},act=/^(order|calc|prices|whatif)$/.test(S.tab),q='[data-pn],[data-go]'+(act?'':',[data-set],summary'),A=Array.prototype.slice,E=A.call(document.querySelectorAll('#pnl.on .pnlb')).concat([document.getElementById('app')]),L=[];
+  function tiles(){if(closed0())return [];var U={},act=/^(order|calc|prices|whatif)$/.test(S.tab),q='[data-pn],[data-go]'+(act?'':',[data-set],summary'),A=Array.prototype.slice,E=A.call(document.querySelectorAll('#pnl.on .pnlb')).concat([document.getElementById('app')]),L=[];
     E.forEach(function(r){if(r)L=L.concat(A.call(r.querySelectorAll(q)))});
     return L.filter(function(e){var dt=e.parentElement&&e.parentElement.closest('details:not([open])');if(dt&&!(e.tagName==='SUMMARY'&&e.parentNode===dt))return false;if(!e.getClientRects().length||e.closest('.gbar,.dd,#hlp,#fbk')||e.disabled)return false;var k=e.dataset.pn||e.dataset.go||e.dataset.set||'';if(/^(close|full|back)$/.test(k)||/^(tab=(cab|admin|people)|cur=)/.test(k))return false;if(k&&U[k])return false;if(k)U[k]=1;return true}).map(function(e){var h=e.querySelector('.kl>span:first-child')||e.querySelector('.kl,h3,.a9k,.a9n b,.fdt b,b'),d=e.dataset.set==null?'':e.classList.contains('card')?'':'п';return [e,T(h?h.textContent:e.textContent).slice(0,70),T(e.textContent),d]}).filter(function(t){return t[1]})}
   function stem(s){return T(s).toLowerCase().replace(/[«»"'’.,:]/g,'').split(' ').filter(function(w){return w.length>2&&!/^(плитк|панел|розділ|плитку|карт)/.test(w)}).map(function(w){return w.slice(0,Math.max(4,w.length-2))})}
@@ -72,7 +75,7 @@
   async function closePanel(){shut();await wait(function(){return !pnl()},2000);SIG=sig();return 'Панель закрито.\n'+screen(false)}
   async function expandPanel(a){if(QUIET.test(S.tab))return CLOSED;var p=pnl();if(!p)return 'Відкритої панелі немає. Спершу відкрий її.';var w=!(a&&a.view==='side'),is=p.classList.contains('full');if(w!==is){var q=p.querySelector('[data-pn="full"]');if(!q)return 'Цю панель розгорнути не можна.';q.click();await wait(function(){var z=pnl();return z&&z.classList.contains('full')===w},2000)}
     if(w&&H.open&&H.tab==='talk'){H.open=false;place.back=true}SIG=sig();return w?'Панель на весь екран.':'Панель збоку.'}
-  function tool(f){return async function(a){if(S.tab==='nfin')return 'Цей розділ закритий для помічниці. Попроси людину перейти в інший розділ.';LASTT=Date.now();RUN++;try{return await f(a)}catch(e){return 'Не вийшло: '+(e&&e.message||'помилка')+'. Попроси людину відкрити це самостійно.'}finally{RUN--;draw()}}}
+  function tool(f){return async function(a){if(closed0())return 'Цей розділ закритий для помічниці. Попроси людину перейти в інший розділ.';LASTT=Date.now();RUN++;try{return await f(a)}catch(e){return 'Не вийшло: '+(e&&e.message||'помилка')+'. Попроси людину відкрити це самостійно.'}finally{RUN--;draw()}}}
   var TOOLS={open_page:tool(openPage),open_panel:tool(function(a){return openPanel(a)}),close_panel:tool(closePanel),expand_panel:tool(expandPanel),read_screen:tool(async function(){await wait(0,3000);SIG=sig();return screen(true)})};
   window.__helper={stop:function(){return stop()},tools:TOOLS,names:function(){return tiles().map(function(t){return t[1]})},els:function(){return tiles().map(function(t){return t[0]})},screen:screen,state:H};
 
@@ -123,7 +126,7 @@
   var WV='<span class="hwv" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
   function ic(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'}
   function b(k,l,i,cl){return '<button type="button" class="hlb '+(cl||'')+'" data-h="'+k+'" title="'+l+'" aria-label="'+l+'">'+ic(i)+'</button>'}
-  function adm(){return !!window.LUMPURINI_DATA&&!!(window.TABLO_USER||{}).admin}
+  function adm(){return !!window.LUMPURINI_DATA&&!!(window.TABLO_USER||{}).email}
   function live(){return H.st!=='off'&&!H.text}
   /* Ігор 29.12, №15: Соломія стоїть у куті без вікна; коли виїжджає панель, відходить ліворуч від неї, а як місця немає, згортається один раз. Відкрили самі, більше не ховається */
   function place(){var e=document.getElementById('hlp');if(!e)return;var m=innerWidth<=820,p=pnl(),s=document.getElementById('side'),sr=s&&!m?s.getBoundingClientRect().right:0,fig=H.open&&H.tab==='talk',w=fig?270:346,room=false,l=0;
@@ -180,7 +183,7 @@
     if(F.createBatch&&I.length>1)try{return await F.createBatch({items:I,batch:P.id})}catch(e){if(!/could not find the function|schema cache/i.test(e.message||''))throw e}
     while(I.length){await F.create(I[0]);I.shift();if(I.length){P.items.shift();await qSave()}}}
   var FS0=fbSend,SHIFT=0;
-  fbSend=async function(){if(!adm())return FS0();if(FB.busy)return;SHIFT=Date.now();qAdd();if(!Q.length&&!P)return;FB.busy=1;FB.err='';FB.ok=0;fbDraw();
+  fbSend=async function(){if(S.tab==='nfin')return;if(!adm())return FS0();if(FB.busy)return;SHIFT=Date.now();qAdd();if(!Q.length&&!P)return;FB.busy=1;FB.err='';FB.ok=0;fbDraw();
     var sent=0;
     try{while(P||Q.length){if(!P){P={id:crypto.randomUUID(),items:Q.slice(0,20)};Q=Q.slice(20);await qSave()}await pack();sent+=P.items.length;P=null;await qSave()}
       FB.ok=1;if(C)C.sendContextualUpdate('Людина натиснула «Надіслати»: зауважень відправлено '+sent+'. Якщо розмова триває, підтвердь одним реченням.')}
