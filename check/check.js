@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), FILE = path.resolve(process.argv[2] || path.join(ROOT, 'index.html'));
 const FIX = 'window.__FIX=' + fs.readFileSync(path.join(__dirname, 'data.json'), 'utf8') + ';\n' + fs.readFileSync(path.join(__dirname, 'zamina.js'), 'utf8');
-const TABS = 'nfin sales acq cre crt adsm gads free soc funnel adal abc stock soon surplus goods price whatif cost deliv thr ret europe alr order calc prices people acts admin cab cabd home months cbat sales&gp=q3 sales&gp=y sales&cur=eur goods&gp=y abc&gp=y europe&gp=q3'.split(' ');
+const TABS = 'nfin sales acq cre crt adsm gads free soc funnel adal abc stock soon surplus goods price whatif cost deliv thr ret europe alr order calc prices people acts admin cab cabd home months cbat nfin&nfv=f nfin&nfv=p sales&gp=q3 sales&gp=y sales&cur=eur goods&gp=y abc&gp=y europe&gp=q3'.split(' ');
 const VIEWS = [['темна', 'teal', 1400], ['світла', 'light', 1400], ['телефон', 'teal', 390]];
 const NOW = new Date('2026-12-27T10:00:00'); const bad = []; let n = 0;
 const fail = (w, m) => { bad.push(w + ': ' + m); console.log('✗', w, m); };

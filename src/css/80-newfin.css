@@ -16,5 +16,8 @@ body.nfon #hlp,body.nfon #fbb,body.nfon #fbk{display:none!important}
 .nft.nfh2,.nft.nfbt{grid-column:span 3}.nft.nfh2{flex-direction:column;align-items:stretch}.nfh2>.nfb{flex:none;margin-top:auto;padding-top:14px}.nfbn{display:flex;flex-wrap:wrap;gap:8px}.nft .nfbn{margin-top:auto}.nfin1 td:first-child{padding-left:18px}.nft3 th{text-align:right}.pnlb .nft3 td{padding-left:6px;padding-right:6px}
 @media(max-width:820px){.nft.nfh2,.nft.nfbt,.nft.nfua{grid-column:auto}}
 .nfc .pnr.nfgr td:first-child{padding-left:10px}
-.nft.nffd{grid-column:1/-1}.nffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 40px;margin-top:6px}.nffp{font-size:16px}.nffs .nfs{flex-wrap:wrap}.nffm{margin-top:20px}.nffm th:first-child{text-align:left}
-@media(max-width:820px){.nft.nffd{grid-column:auto}}
+.nffm{margin-top:20px}.nffm th:first-child{text-align:left}
+.nfvw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.nfvw button{min-height:40px;padding:0 18px;border:0;border-radius:99px;background:none;color:var(--mute);font:inherit;font-size:16px;cursor:pointer}.nfvw button:hover{color:var(--fg)}.nfvw .on{background:var(--panel2);color:var(--fg)}
+.nft.nf3{grid-column:span 3}.nfpp{margin-top:10px}.nfpp .nfv{font-size:32px}.nft .pill.na{padding-left:0;background:none}.nfyc{cursor:default}
+.nfy{display:grid;gap:4px;margin-top:10px}.nfy>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:8px 10px;margin:0 -10px;border-radius:12px;cursor:pointer;font-size:16px}.nfy>div:hover{background:var(--off)}.nfy b{font-weight:500;white-space:nowrap}.nfy span{overflow-wrap:anywhere}.nfy i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--off)}.nfy u{display:block;height:100%;border-radius:4px;background:var(--c-sales)}
+@media(max-width:820px){.nft.nf3{grid-column:auto}.nfpp .nfv{font-size:28px}}
